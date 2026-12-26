@@ -2,6 +2,8 @@
     $stories = \App\Support\FamilyStory::all();
     $card = 'rounded-3xl border border-slate-200/80 bg-white/70 p-6 dark:border-white/10 dark:bg-white/3';
     $muted = 'text-slate-600 dark:text-white/70';
+    // Where people sign in: hub.hel.ink on hel.ink, this hub's own host when self-hosted.
+    $hubHost = preg_replace('#^https?://#', '', rtrim(hub_url(), '/'));
 @endphp
 <x-marketing-layout :title="__('About HOP') . ' · HOP'" :description="__('HOP is a small family of free apps for short links, link pages, images, notes and files, all opened with one HOP ID and built in the open.')" :themed="true">
     <section class="mx-auto max-w-4xl px-4 py-14 sm:px-6">
@@ -11,7 +13,7 @@
             </span>
             <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl dark:text-white">{{ __('About HOP') }}</h1>
             <p class="text-lg leading-relaxed {{ $muted }}">
-                {!! __('<strong>HOP</strong> stands for Hop Easy Link: a small, independent family of privacy-first web services that share one central account, one database, and one home at <strong>hel.ink</strong>.', ['hub' => 'hel.ink']) !!}
+                {!! __('<strong>HOP</strong> is a small, independent family of privacy-first web services. They share one account, your <strong>HOP ID</strong>, one database, and one home at <strong>HEL.ink</strong>.', ['hub' => 'hel.ink']) !!}
             </p>
         </div>
 
@@ -34,7 +36,7 @@
                 </div>
                 <div>
                     <h3 class="text-lg font-bold text-slate-900 dark:text-white">{{ __('HOP ID — One Account Everywhere') }}</h3>
-                    <p class="text-xs font-mono text-indigo-600 dark:text-indigo-400">hub.hel.ink</p>
+                    <p class="text-xs font-mono text-indigo-600 dark:text-indigo-400">{{ $hubHost }}</p>
                 </div>
             </div>
             <p class="mt-4 text-sm leading-relaxed {{ $muted }}">

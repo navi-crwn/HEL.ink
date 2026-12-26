@@ -33,11 +33,11 @@ Dari hasil clone: `./install.sh` · perbarui: `./update.sh` · hapus: `./uninsta
 
 ## Apa itu HEL.ink?
 
-**HEL.ink** (Hop Easy Link) adalah beranda dan portal akun bagi keluarga aplikasi web **HOP** yang menjaga privasi dan dapat dipasang mandiri.
+**HEL.ink** adalah beranda dan portal akun bagi keluarga aplikasi web **HOP** yang menjaga privasi dan dapat dipasang mandiri.
 
 Repositori ini bertindak sebagai **pusat ekosistem**:
 1. **Beranda publik (`hel.ink`)**: Memperkenalkan keluarga aplikasi, panduan pengguna, serta melayani aset merek dan tipografi terpusat.
-2. **Portal akun (`hub.hel.ink`)**: Menerbitkan tiket SSO bertanda tangan, mengelola profil HOP ID, 2FA, pemulihan kata sandi, dan pemutusan sesi.
+2. **HOP ID (`hub.hel.ink`)**: Portal akun. Menerbitkan tiket SSO bertanda tangan, mengelola profil HOP ID, 2FA, pemulihan kata sandi, dan pemutusan sesi.
 3. **Paket bersama (`hop-auth`, `hop-ui`, `hop-safety`)**: Fondasi autentikasi, layout antarmuka, dan pemindaian ancaman.
 
 <a id="fitur-utama"></a>

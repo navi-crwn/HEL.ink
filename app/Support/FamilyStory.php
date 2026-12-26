@@ -118,7 +118,7 @@ final class FamilyStory
         ];
         $out = [];
         foreach ($manifest as $slug => $app) {
-            // Only the apps this install runs (HUB2-01): a self-hosted hub never advertises hel.ink's apps.
+            // Only the apps this install runs: a self-hosted hub never advertises hel.ink's apps.
             if (! ($app['public'] ?? false) || ! isset($text[$slug]) || ! Apps::installed($slug)) {
                 continue;
             }

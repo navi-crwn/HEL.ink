@@ -26,7 +26,7 @@ class ProfileController extends Controller
 {
     public function __construct(private readonly UserDeletion $deletion) {}
 
-    /** The old Breeze account page is gone (HUB2-07): one account page, Settings → Account. Old links and bookmarks land there. */
+    /** The old Breeze account page is gone: one account page, Settings → Account. Old links and bookmarks land there. */
     public function edit(Request $request): RedirectResponse
     {
         return redirect()->to(route('settings').'#account', 301);

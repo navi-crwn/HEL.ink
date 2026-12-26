@@ -1,6 +1,8 @@
 @php
     $card = 'rounded-3xl border border-slate-200/80 bg-white/70 p-6 dark:border-white/10 dark:bg-white/3';
     $muted = 'text-slate-600 dark:text-white/70';
+    // Where people sign in: hub.hel.ink on hel.ink, this hub's own host when self-hosted.
+    $hubHost = preg_replace('#^https?://#', '', rtrim(hub_url(), '/'));
 @endphp
 <x-marketing-layout :title="__('Help Center') . ' · HOP'" :description="__('Practical guides for HOP ID and every HOP app: registering, two-factor codes, opening apps, shortening links, and backing up or deleting your data.')" :themed="true">
     <section class="mx-auto max-w-4xl px-4 py-14 sm:px-6 space-y-12">
@@ -21,13 +23,13 @@
                 <span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-indigo-600 text-white font-bold text-sm shadow-md">ID</span>
                 <div>
                     <h2 class="text-lg font-bold text-slate-900 dark:text-white">{{ __('Getting Started: Your HOP ID') }}</h2>
-                    <p class="text-xs text-indigo-600 dark:text-indigo-400 font-mono">hub.hel.ink</p>
+                    <p class="text-xs text-indigo-600 dark:text-indigo-400 font-mono">{{ $hubHost }}</p>
                 </div>
             </div>
             <ol class="space-y-3 ps-5 list-decimal text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-                <li><strong>{{ __('Account Registration:') }}</strong> {{ __('Sign up once at hub.hel.ink/register using your email address or Google Sign-In. You only need one account for the entire family.') }}</li>
+                <li><strong>{{ __('Account Registration:') }}</strong> {{ __('Sign up once at :host/register using your email address or Google Sign-In. You only need one account for the entire family.', ['host' => $hubHost]) }}</li>
                 <li><strong>{{ __('Security & Two-Factor Authentication (2FA):') }}</strong> {{ __('Enable two-factor authentication in your HOP ID Settings under Security. Scan the QR code with an authenticator app (e.g. Aegis, 1Password, Google Authenticator) and save your emergency recovery codes in a safe place.') }}</li>
-                <li><strong>{{ __('Opening Member Apps:') }}</strong> {{ __('From the central Launcher at hub.hel.ink/dashboard, click on any member app to sign in seamlessly without re-entering your credentials.') }}</li>
+                <li><strong>{{ __('Opening Member Apps:') }}</strong> {{ __('From the central Launcher at :host/dashboard, click on any member app to sign in seamlessly without re-entering your credentials.', ['host' => $hubHost]) }}</li>
                 <li><strong>{{ __('Data Backup & Deletion:') }}</strong> {{ __('Under Settings → Backup & Export, you can export your account data as JSON. If you wish to leave, Account Deletion purges all your data across all connected services immediately.') }}</li>
             </ol>
         </div>

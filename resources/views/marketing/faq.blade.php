@@ -1,6 +1,8 @@
 @php
     $card = 'rounded-3xl border border-slate-200/80 bg-white/70 p-6 dark:border-white/10 dark:bg-white/3';
     $muted = 'text-slate-600 dark:text-white/70';
+    // Where people sign in: hub.hel.ink on hel.ink, this hub's own host when self-hosted.
+    $hubHost = preg_replace('#^https?://#', '', rtrim(hub_url(), '/'));
 @endphp
 <x-marketing-layout :title="__('Master FAQ') . ' · HOP'" :description="__('Answers to common questions about HOP: accounts, privacy, languages, open source and how the apps work together.')" :themed="true">
     <section class="mx-auto max-w-4xl px-4 py-14 sm:px-6 space-y-12">
@@ -34,12 +36,12 @@
             <div class="space-y-3">
                 <details class="{{ $card }}">
                     <summary class="cursor-pointer font-semibold text-slate-900 dark:text-white">{{ __('What is HOP and what apps belong to the family?') }}</summary>
-                    <p class="mt-3 text-sm leading-relaxed {{ $muted }}">{{ __('HOP stands for Hop Easy Link. It is a family of independent, open-source web services: LinkHop (short links & QR codes), BioHop (link-in-bio pages), PixelHop (image and document hosting), NoteHop (zero-knowledge encrypted notes), FileHop (file conversion in the browser), and PayHop (payment QR codes and bill splitting). They are tied together by one account system: your HOP ID.') }}</p>
+                    <p class="mt-3 text-sm leading-relaxed {{ $muted }}">{{ __('HOP is a family of independent, open-source web services: LinkHop (short links & QR codes), BioHop (link-in-bio pages), PixelHop (image and document hosting), NoteHop (zero-knowledge encrypted notes), FileHop (file conversion in the browser), and PayHop (payment QR codes and bill splitting). They are tied together by one account system: your HOP ID.') }}</p>
                 </details>
 
                 <details class="{{ $card }}">
                     <summary class="cursor-pointer font-semibold text-slate-900 dark:text-white">{{ __('How does Single Sign-On (SSO) work with my HOP ID?') }}</summary>
-                    <p class="mt-3 text-sm leading-relaxed {{ $muted }}">{{ __('You sign in once at hub.hel.ink. When you open LinkHop, BioHop, PixelHop, NoteHop, FileHop, or PayHop, you are automatically recognized via signed cryptographic session tickets. You never have to create separate accounts or remember multiple passwords.') }}</p>
+                    <p class="mt-3 text-sm leading-relaxed {{ $muted }}">{{ __('You sign in once at :host. When you open LinkHop, BioHop, PixelHop, NoteHop, FileHop, or PayHop, you are automatically recognized via signed cryptographic session tickets. You never have to create separate accounts or remember multiple passwords.', ['host' => $hubHost]) }}</p>
                 </details>
 
                 <details class="{{ $card }}">
@@ -59,7 +61,7 @@
 
                 <details class="{{ $card }}">
                     <summary class="cursor-pointer font-semibold text-slate-900 dark:text-white">{{ __('How do I export my data or delete my account?') }}</summary>
-                    <p class="mt-3 text-sm leading-relaxed {{ $muted }}">{{ __('Visit Settings in hub.hel.ink. Under "Backup & Export", you can download a full JSON dump of your account data. Under "Delete Account", you can permanently erase your profile and all associated data across LinkHop, BioHop, PixelHop, NoteHop, FileHop, and PayHop with zero recovery delay.') }}</p>
+                    <p class="mt-3 text-sm leading-relaxed {{ $muted }}">{{ __('Visit Settings in :host. Under "Backup & Export", you can download a full JSON dump of your account data. Under "Delete Account", you can permanently erase your profile and all associated data across LinkHop, BioHop, PixelHop, NoteHop, FileHop, and PayHop with zero recovery delay.', ['host' => $hubHost]) }}</p>
                 </details>
 
                 <details class="{{ $card }}">

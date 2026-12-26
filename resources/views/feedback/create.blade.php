@@ -4,7 +4,7 @@
 
     $val = fn (string $key, mixed $default = '') => $input[$key] ?? old($key, $default);
     $chosenApp = $val('app', $app);
-    // "Problem" is ticked to start with, so Send never silently waits for a choice nobody saw (HUB2-08).
+    // "Problem" is ticked to start with, so Send never silently waits for a choice nobody saw.
     $chosenKind = $val('kind', 'problem');
     $typed = $val('message');
     $typed = is_string($typed) ? $typed : '';

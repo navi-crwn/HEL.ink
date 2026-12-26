@@ -42,7 +42,7 @@ LinkHop and BioHop share the hub's database: the hub owns the account tables (`u
 ### Shared pieces
 
 - **hop/auth, hop/ui, hop/safety.** LinkHop and BioHop list these public GitHub repositories in `composer.json`, so `composer install` fetches them with no token. The hub carries its own copies under `packages/`.
-- **Family assets (fonts, the floating app tiles, app marks).** The hub serves them under `/hop-assets/`. The apps link to the copies on `https://hel.ink/hop-assets/` with integrity hashes and also bundle the manifest, so nothing has to be installed for them. If a visitor's browser cannot reach hel.ink, pages still work, with system fonts and without the floating tiles.
+- **Family assets (fonts, the floating app tiles, app marks).** The hub serves them under `/hop-assets/`. A hub that does not run on hel.ink also uses that copy for its own pages, so they make no request to hel.ink (set `HOP_ASSETS_BASE` in the hub's `.env` to change the address, or to an empty value to load them from hel.ink). The apps link to the copies on `https://hel.ink/hop-assets/` with integrity hashes and also bundle the manifest, so nothing has to be installed for them. If a visitor's browser cannot reach hel.ink, pages still work, with system fonts and without the floating tiles.
 - **Imperium.** The admin panel for the whole family: users, content, abuse reports, settings, health, backups and error reports. LinkHop, BioHop and PixelHop moved their admin pages there. Without Imperium their `/admin` shows a page that says so. You can still manage accounts in the hub's own admin pages (`/admin` on the hub) and use each app's command line (`php artisan …`, `pixelhop user add …`, `notehop takedown …`) and signed API. Imperium is only useful together with a hub.
 
 ## Install order
@@ -87,12 +87,15 @@ HOP_APP=linkhop                         # BioHop: biohop
 HOP_HUB_URL=https://hub.example.org
 HOP_SSO_SECRET=<the hub's HOP_SSO_SECRET>
 DB_*=<the hub's database>
+HOP_HUB_APP_KEY=<the hub's APP_KEY>     # reads the app secrets the hub keeps in that database
 DB_MIGRATIONS_TABLE=migrations          # BioHop: migrations_bio (the hub keeps migrations_hub)
 HOP_TRUSTED_HOSTS=hub.example.org,link.example.org,bio.example.org
 HOP_CONTROL_URL=https://imperium.example.org   # only with Imperium
 ```
 
 `HOP_TRUSTED_HOSTS` matters on your own domain: by default hop/auth trusts only the hel.ink hosts for the sign-out chain.
+
+`HOP_HUB_APP_KEY` is needed when the app's own `APP_KEY` differs from the hub's (every new install). The hub encrypts the app secrets in the shared `apps` table with its key, and without it Imperium's requests to the app are refused. `install.sh` and `update.sh` copy it from the hub's `.env` when the hub is on the same computer.
 
 **PixelHop, NoteHop, FileHop, PayHop (environment)**
 
@@ -139,6 +142,28 @@ At the hub, set `HOP_CONTROL_URL` and `HOP_SSO_SECRET_IMPERIUM`, then run the se
 The Feedback form at `/feedback` is on by default and only works once Imperium is registered as above, because Imperium is where the reports are read. Set `HOP_FEEDBACK_ENABLED=false` to switch it off: the page then answers not found and the hub shows no link to it. Screenshots are kept on the private disk in `storage/app/private/feedback` (never on a public address); `HOP_FEEDBACK_MAX_MB` (1024 by default) limits that folder, and over it a report is kept without its picture. Back up that folder together with the database if you want to keep screenshots: `scripts/backup.sh` copies only the database. The daily `hop:prune-logs` empties the IP address after 30 days and deletes finished reports after 180 days and any report after 365 days.
 
 Imperium is a control panel: keep it off the open internet (a VPN such as Tailscale or WireGuard, or an access proxy) and serve it over HTTPS. `deploy/imperium.service` is a hardened systemd unit you can reuse. The other files in `deploy/` and `scripts/` (nginx for `imperium.hel.ink`, the Cloudflare tunnel, `tahap*.sh`, `deploy-*.sh`, `hop-backup.sh`) are the hel.ink production setup: read them as examples, not as an installer.
+
+## An app with its own accounts joins the hub
+
+An app that ran on its own (PixelHop, NoteHop) already has accounts. After it joins, people sign in with their HOP ID, and an account is linked when the e-mail addresses match. Before switching, the installer can show who will be linked:
+
+```http
+POST /api/apps/{app}/match-emails
+Content-Type: application/json
+X-HOP-App: {app}  (plus X-HOP-Timestamp, X-HOP-Nonce, X-HOP-Signature)
+
+{"emails": ["rani@example.org", "budi@example.org"]}
+```
+
+```json
+{"ok": true, "data": {"matched": ["rani@example.org"], "missing": ["budi@example.org"],
+  "count": {"sent": 2, "matched": 1, "missing": 1}}}
+```
+
+- The request is signed like every HOP App Protocol call, with the app's own secret from the hub (Admin → Apps or `php artisan hop:app-add`). Only the owner of the hub hands out that secret, and `{app}` must be the app that signed. Anything else answers `404 not_configured`.
+- `matched` lists the addresses that belong to a HOP ID with a confirmed e-mail. Everything else is in `missing`: no account, or an account whose e-mail is not confirmed. The answer holds nothing but the addresses that were sent, lower-cased and without duplicates or invalid entries.
+- Up to 500 addresses per request and 10 requests per minute per app (`429 too_many_requests` with `retry_after` in seconds).
+- People in `missing` sign up at the hub with the same e-mail before they sign in to the app again.
 
 ## Running one app, or the family
 

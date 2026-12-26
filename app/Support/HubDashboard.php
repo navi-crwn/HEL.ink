@@ -103,7 +103,7 @@ final class HubDashboard
     }
 
     /**
-     * The owner's "Set up your hub" card (HUB2-02, HUB2-11): the four steps from a fresh install to a hub people use.
+     * The owner's "Set up your hub" card: the four steps from a fresh install to a hub people use.
      * Shown while a step is open. `apps` are the visible apps, `status` the watchdog summary. `notes` are the
      * server-side things only the owner can fix (mail goes to the log, the status checks never ran).
      *

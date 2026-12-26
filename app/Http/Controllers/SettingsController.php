@@ -13,6 +13,10 @@ use Illuminate\Support\Facades\Schema;
 
 class SettingsController extends Controller
 {
+    public const ACTIVITY_PER_PAGE = 25;
+
+    public const ACTIVITY_TYPES = ['created', 'updated', 'deleted', 'suspended', 'activated'];
+
     public function index(Request $request)
     {
         $user = $request->user();
@@ -35,11 +39,23 @@ class SettingsController extends Controller
         if ($to = Input::text($request->query('activity_to'))) {
             $activityQuery->whereDate('created_at', '<=', $to);
         }
+        // The type filter offers only the kinds of entry this account's log holds (sign-ins have their own tab).
+        $activityTypes = DB::table('activity_logs')->where('user_id', $user->id)->distinct()->orderBy('action')->pluck('action')
+            ->intersect(self::ACTIVITY_TYPES)->values()->all();
+        $activityType = Input::text($request->query('activity_type'));
+        if (in_array($activityType, self::ACTIVITY_TYPES, true)) {
+            $activityQuery->where('action', $activityType);
+        } else {
+            $activityType = '';
+        }
 
         return view('settings', [
             'loginHistories' => $loginHistories,
             'appSignIns' => $appSignIns,
-            'activityLogs' => $activityQuery->limit(50)->get(),
+            // 25 a page with Back and Next; the filters ride along in the page links.
+            'activityLogs' => $activityQuery->simplePaginate(self::ACTIVITY_PER_PAGE, ['*'], 'activity_page')->withQueryString()->fragment('activity'),
+            'activityTypes' => $activityTypes,
+            'activityType' => $activityType,
             'apps' => HopApps::all(),
         ]);
     }

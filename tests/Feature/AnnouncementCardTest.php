@@ -89,7 +89,7 @@ test('a guest cannot hide anything', function () {
     test()->postJson('/reminders/dismiss', ['key' => 'ann-'.$a->id])->assertUnauthorized();
 });
 
-test('the existing reminder keys still work and the dashboard has no Delete account button (HUB2-16)', function () {
+test('the existing reminder keys still work and the dashboard has no Delete account button', function () {
     $user = User::factory()->create();
     test()->actingAs($user)->withSession(['2fa_verified' => true])->postJson('/reminders/dismiss', ['key' => 'two-factor'])->assertOk();
     $html = annDashboard($user);

@@ -86,7 +86,9 @@ Route::get('/legal/terms/{version}', [LegalArtifactController::class, 'show'])
 
 Route::domain(config('hop.hub_host'))->group(function () use ($marketing) {
     Route::get('/', fn () => auth()->check() ? redirect()->route('dashboard') : redirect()->route('login'))->name('hub.home');
-    Route::get('/goodbye', fn () => view('goodbye'))->name('goodbye');
+    // Shown after an account is deleted (the browser is signed out by then). Someone still signed in
+    // has an account, so the page would be wrong for them: they go to their launcher.
+    Route::get('/goodbye', fn () => auth()->check() ? redirect()->route('dashboard') : view('goodbye'))->name('goodbye');
     // Onboarding needs a signed-in user: the page reads the account and the POSTs change it.
     Route::middleware(['auth', '2fa'])->group(function () {
         Route::get('/onboarding', fn () => view('auth.onboarding'))->name('onboarding');

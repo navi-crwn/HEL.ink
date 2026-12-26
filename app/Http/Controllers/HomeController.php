@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\QueryException;
 use Illuminate\View\View;
 
-/** hel.ink: Hop Easy Link, one hop to every app. */
+/** hel.ink: the HOP home page, one hop to every app. */
 class HomeController extends Controller
 {
     public function __invoke(Watchdog $watchdog): View

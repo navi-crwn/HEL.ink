@@ -29,7 +29,7 @@
         $turnstileKey = config('services.turnstile.site_key');
         $turnstileFormAttributes = $turnstileKey ? 'x-data="turnstileForm('.e(json_encode($turnstileKey)).')" x-on:submit="handleSubmit($event)"' : '';
     @endphp
-    {{-- "Continue with Google" only when Google sign-in is set up (HUB2-05). --}}
+    {{-- "Continue with Google" only when Google sign-in is set up. --}}
     @if (\App\Http\Controllers\Auth\GoogleAuthController::configured())
     <div class="mb-6">
         <a href="{{ route('auth.google', ['from_register' => 0]) }}"

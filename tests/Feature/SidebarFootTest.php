@@ -31,7 +31,7 @@ test('the foot folds Help, Feedback, Terms, Privacy, Changelog, GitHub under Mor
     expect($foot)->toContain('Part of')->toContain('HEL.ink')->not->toContain('Hop Easy Link');
 });
 
-test('the duplicate Announcement link and the colour picker are gone from the foot (HUB2-17)', function () {
+test('the duplicate Announcement link and the colour picker are gone from the foot', function () {
     $foot = sidebarFoot();
     preg_match_all('#<li><a href="([^"]+)"[^>]*>(.*?)</a></li>#', $foot, $m);
     expect($m[2])->toBe(['Help', 'Terms', 'Privacy', 'Changelog', 'GitHub'])

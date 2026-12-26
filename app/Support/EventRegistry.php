@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Cache;
 final class EventRegistry
 {
     /**
-     * The same checks as warnings(), as data for a banner in plain words (HUB2-14): which app, what is wrong, and for
+     * The same checks as warnings(), as data for a banner in plain words: which app, what is wrong, and for
      * missed events how many, the last kind of change and when. `detail` is the technical line from warnings().
      *
      * @return list<array{slug: string, app: string, problem: string, count: int, type: string|null, at: Carbon|null, detail: string}>

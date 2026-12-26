@@ -1,4 +1,4 @@
-{{-- The first page after the verification link: a short HOP ID welcome (HUB2-04), not the old LinkHop tour.
+{{-- The first page after the verification link: a short HOP ID welcome, not the old LinkHop tour.
      Three steps: what the account is, the apps it opens, how to keep it safe. The owner gets the hub's own next steps. --}}
 @php
     $user = auth()->user();

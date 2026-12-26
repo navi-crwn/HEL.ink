@@ -46,7 +46,7 @@ function something()
 }
 
 /**
- * The public family pages (home tabs, /apps/{app}) list only the apps this install runs (HUB2-01).
+ * The public family pages (home tabs, /apps/{app}) list only the apps this install runs.
  * Tests about the hel.ink product site say that every public app of the manifest is installed.
  */
 function wholeFamilyInstalled(): void

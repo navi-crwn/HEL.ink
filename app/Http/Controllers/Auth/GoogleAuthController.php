@@ -90,7 +90,7 @@ class GoogleAuthController extends Controller
 
     /**
      * Is "Continue with Google" set up (GOOGLE_CLIENT_ID)? Without it the button is hidden and these routes answer 404,
-     * instead of sending people to a Google error page (HUB2-05).
+     * instead of sending people to a Google error page.
      */
     public static function configured(): bool
     {

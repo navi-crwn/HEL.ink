@@ -60,7 +60,7 @@ class TwoFactorController extends Controller
     }
 
     /**
-     * DELETE /settings/2fa/pending: drop a setup that was started but never confirmed (HUB2-09), so the QR code and the
+     * DELETE /settings/2fa/pending: drop a setup that was started but never confirmed, so the QR code and the
      * key stop showing. A confirmed setup is left alone: turning that off is disable(), with the password.
      */
     public function cancel(Request $request)

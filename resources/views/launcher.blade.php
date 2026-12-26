@@ -18,7 +18,7 @@
     <div class="min-w-0">
         {{-- Without a saved timezone the server cannot know the hour: the browser picks the greeting. --}}
         <h1 class="page-title" @unless ($user->timezone) x-data x-init="const h = new Date().getHours(); $el.innerHTML = @js($greetings)[h < 11 ? 'morning' : h < 18 ? 'afternoon' : 'evening']" @endunless>{!! $greetings[$period] !!}</h1>
-        {{-- Nothing alarming for people while no check has run; the owner's setup card says what to do (HUB2-11). --}}
+        {{-- Nothing alarming for people while no check has run; the owner's setup card says what to do. --}}
         @if ($apps !== [] && ($summary['state'] !== 'unknown' || $setup))
             <p class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-muted" role="status">
                 <span class="inline-block h-2 w-2 shrink-0 rounded-full {{ $tone }}" aria-hidden="true"></span>
@@ -81,7 +81,7 @@
         </section>
     @endif
 
-    {{-- The owner's "Set up your hub" card (HUB2-02): while a step is open. On a hub without apps it takes the place of
+    {{-- The owner's "Set up your hub" card: while a step is open. On a hub without apps it takes the place of
          "My apps", which would be an empty heading. --}}
     @if ($setup && $setup['done'] < $setup['total'])
         <section class="glass-card min-w-0" aria-labelledby="setup-title" data-hub-setup>
@@ -257,7 +257,7 @@
             <section class="glass-card min-w-0" aria-labelledby="data-title">
                 <h2 id="data-title" class="section-title">{{ __('Data and privacy') }}</h2>
                 <p class="mt-1 text-xs text-muted">{{ __('Your account data is yours: download a copy, or delete the account for good.') }}</p>
-                {{-- No red Delete button on the launcher (HUB2-16): account actions live in Settings. --}}
+                {{-- No red Delete button on the launcher: account actions live in Settings. --}}
                 <div class="mt-3 flex flex-wrap items-center gap-2">
                     <a href="{{ $settings }}#backup" class="btn-outline btn-sm">{{ __('Export my data') }}</a>
                     <a href="{{ $settings }}#backup" class="btn-link btn-sm" data-manage-data>{{ __('Manage data') }} <span aria-hidden="true">&rarr;</span></a>

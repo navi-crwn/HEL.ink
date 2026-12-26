@@ -8,7 +8,7 @@ use App\Support\HubDashboard;
 use App\Support\HubNav;
 
 /**
- * Round 3 (HUB2-01 … HUB2-17): a fresh self-hosted hub shows only what exists, the owner gets "Set up your hub",
+ * A fresh self-hosted hub shows only what exists, the owner gets "Set up your hub",
  * and the small papercuts of sign-up, onboarding, 2FA, Feedback and the admin pages are gone.
  */
 function emptyHub(): void
@@ -51,7 +51,7 @@ test('a member of an empty hub reads that there are no apps yet, not an empty he
     expect($html)->toContain('data-no-apps')->toContain('No apps yet')->not->toContain('data-hub-setup');
 });
 
-test('an empty hub lists no apps and no production link anywhere on the dashboard (HUB2-01, HUB2-10)', function () {
+test('an empty hub lists no apps and no production link anywhere on the dashboard', function () {
     emptyHub();
     $html = page(firstRunOwner(), '/dashboard');
 
@@ -76,7 +76,7 @@ test('admins get the Admin menu and an Admin entry in the account menu; members 
     expect(page(User::factory()->create(), '/dashboard'))->not->toContain('data-nav-admin')->not->toContain('data-hop-account-admin');
 });
 
-test('Google sign-in is hidden and its routes answer 404 when it is not set up (HUB2-05)', function () {
+test('Google sign-in is hidden and its routes answer 404 when it is not set up', function () {
     config()->set('services.google.client_id', null);
 
     $this->withoutVite()->get('/login')->assertOk()->assertDontSee('Continue with Google');
@@ -87,7 +87,7 @@ test('Google sign-in is hidden and its routes answer 404 when it is not set up (
     $this->withoutVite()->get('/login')->assertOk()->assertSee('Continue with Google');
 });
 
-test('register: the terms open in a new tab outside the tick label, and the tick survives a failed submit (HUB2-06)', function () {
+test('register: the terms open in a new tab outside the tick label, and the tick survives a failed submit', function () {
     $html = $this->withoutVite()->get('/register')->assertOk()->getContent();
     expect($html)->toMatch('#<a href="[^"]*/terms"[^>]*target="_blank"[^>]*data-terms-link#')
         ->and($html)->not->toMatch('#<label[^>]*>(?:(?!</label>).)*data-terms-link#s')
@@ -99,7 +99,7 @@ test('register: the terms open in a new tab outside the tick label, and the tick
     expect($again)->toContain('tosAccepted: true')->toContain('value="Dewi"');
 });
 
-test('onboarding is a short translated HOP ID welcome, not the LinkHop tour (HUB2-04)', function () {
+test('onboarding is a short translated HOP ID welcome, not the LinkHop tour', function () {
     $html = page(User::factory()->create(), '/onboarding');
     expect($html)->toContain('Welcome to your HOP ID')->toContain('Open my launcher')
         ->not->toContain('link shortening')->not->toContain('Organize with folders')->not->toContain('Skip');
@@ -108,7 +108,7 @@ test('onboarding is a short translated HOP ID welcome, not the LinkHop tour (HUB
     expect(page(firstRunOwner(), '/onboarding'))->toContain('You own this hub');
 });
 
-test('a started two-factor setup can be cancelled, a confirmed one is left alone (HUB2-09)', function () {
+test('a started two-factor setup can be cancelled, a confirmed one is left alone', function () {
     $user = User::factory()->create(['two_factor_secret' => encrypt('JBSWY3DPEHPK3PXP'), 'two_factor_recovery_codes' => encrypt('[]')]);
     expect(page($user, '/settings'))->toContain('data-cancel-2fa')->toContain('Cancel setup');
 
@@ -127,19 +127,19 @@ test('a wrong 2FA code is shown under the code field', function () {
     expect($html)->toContain('id="fsettin-8-error"');
 });
 
-test('Feedback starts with "Problem" ticked (HUB2-08)', function () {
+test('Feedback starts with "Problem" ticked', function () {
     HopApp::create(['slug' => 'imperium', 'name' => 'Imperium', 'url' => 'https://imperium.example.test', 'callback_path' => '/auth/sso/callback',
         'start_path' => '/login', 'status' => 'active', 'secret' => 'local-test-imperium-secret-long-enough', 'capabilities' => ['admin_client'], 'hidden' => true]);
     $html = $this->withoutVite()->get('/feedback')->assertOk()->getContent();
     expect($html)->toMatch('#name="kind" value="problem" required\s+checked#');
 });
 
-test('a photo that does not load falls back to the initial (HUB2-15)', function () {
+test('a photo that does not load falls back to the initial', function () {
     $user = User::factory()->create(['name' => 'Uma', 'avatar' => 'https://example.com/missing.png']);
     expect(page($user, '/settings'))->toContain('x-on:error="broken = true"')->toMatch('#data-avatar-initial>U<#');
 });
 
-test('the accounts list shows unverified and two-factor, in the reader language, with cards on phones (HUB2-12, HUB2-13)', function () {
+test('the accounts list shows unverified and two-factor, in the reader language, with cards on phones', function () {
     $admin = User::factory()->admin()->create();
     User::factory()->create(['name' => 'Nadia Pending', 'email_verified_at' => null]);
     User::factory()->create(['name' => 'Sekar Secure', 'two_factor_secret' => encrypt('JBSWY3DPEHPK3PXP'), 'two_factor_confirmed_at' => now()]);

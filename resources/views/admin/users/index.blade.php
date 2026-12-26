@@ -2,7 +2,7 @@
     <x-slot name="pageTitle">{{ __('Accounts') }} · HOP</x-slot>
     <x-page-header :title="__('Accounts')" :subtitle="__('Every HOP ID. Suspending here signs the account out of every app.')" />
     <x-flash />
-    {{-- App trouble in plain words (HUB2-14); the technical line stays one click away. --}}
+    {{-- App trouble in plain words; the technical line stays one click away. --}}
     @if ($registryProblems !== [])
         @php
             $types = ['profile.updated' => __('a profile change'), 'user.suspended' => __('a suspension'), 'user.activated' => __('a reinstatement'), 'user.deleted' => __('an account deletion'), 'session.revoked' => __('a sign-out')];
@@ -63,7 +63,7 @@
             ? '<span class="chip-green">'.e(__('On')).'</span>'
             : '<span class="text-xs text-muted">'.e(__('Off')).'</span>';
     @endphp
-    {{-- Phones: one card per account, nothing cut off (HUB2-13). From sm up: the table. --}}
+    {{-- Phones: one card per account, nothing cut off. From sm up: the table. --}}
     <ul class="grid gap-2 sm:hidden" data-accounts-cards>
         @forelse ($users as $u)
             <li class="glass rounded-2xl p-3">

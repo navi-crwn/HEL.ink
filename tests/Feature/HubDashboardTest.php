@@ -230,7 +230,7 @@ test('the status line follows the watchdog', function () {
     $down = HubDashboard::status($summary([true, false] + array_fill(0, count($apps), true)));
     expect($down['state'])->toBe('problem')->and($down['down'])->toBe([$apps[1]->name]);
 
-    // Before any check: nothing alarming for a member; the owner reads it in plain words (HUB2-11).
+    // Before any check: nothing alarming for a member; the owner reads it in plain words.
     signIn();
     $this->get('/dashboard')->assertDontSee('Status checks have not run yet')->assertDontSee('We have not checked your apps yet');
     $owner = User::factory()->create();

@@ -27,9 +27,9 @@
     @php
         $turnstileKey = config('services.turnstile.site_key');
     @endphp
-    {{-- The tick survives a failed submit (old input), and the button stays usable: pressing it without the tick says why (HUB2-06). --}}
+    {{-- The tick survives a failed submit (old input), and the button stays usable: pressing it without the tick says why. --}}
     <div x-data="{ tosAccepted: @js((bool) old('tos_accepted')), showTosError: false }">
-        {{-- "Continue with Google" only when Google sign-in is set up (HUB2-05). --}}
+        {{-- "Continue with Google" only when Google sign-in is set up. --}}
         @if (\App\Http\Controllers\Auth\GoogleAuthController::configured())
         <div class="mb-6">
             <a href="{{ $termsVersion ? route('auth.google.consent') : route('auth.google', ['from_register' => 1]) }}"

@@ -14,7 +14,7 @@
         ['label' => __('Status'), 'icon' => 'pulse', 'href' => route('status'), 'active' => 'status'],
         ['label' => __('Settings'), 'icon' => 'settings', 'href' => route('settings'), 'active' => 'settings'],
     ];
-    // The hub's own admin pages, for admins and the owner (HUB2-12). Apps: the owner's page to add and check apps.
+    // The hub's own admin pages, for admins and the owner. Apps: the owner's page to add and check apps.
     $admin = [];
     if (auth()->user()?->isAdmin()) {
         $admin[] = ['label' => __('Accounts'), 'icon' => 'users', 'href' => route('admin.users.index'), 'active' => 'admin.users.*'];

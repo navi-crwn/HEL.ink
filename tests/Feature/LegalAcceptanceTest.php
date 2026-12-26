@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Testing\TestResponse;
 
-// "Continue with Google" exists only when Google sign-in is set up (HUB2-05); these tests are about that path.
+// "Continue with Google" exists only when Google sign-in is set up; these tests are about that path.
 beforeEach(fn () => config()->set('services.google.client_id', 'test-client.apps.googleusercontent.com'));
 use Laravel\Socialite\Facades\Socialite;
 

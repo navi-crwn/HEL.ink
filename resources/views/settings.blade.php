@@ -99,28 +99,36 @@
                             <p class="mt-1 text-xs text-muted">{{ __('One profile for every HOP app: :apps. Changing the email asks you to verify it again.', ['apps' => collect($apps)->pluck('name')->join(', ')]) }}</p>
                         </div>
                         <div class="space-y-5 md:col-span-2">
-                            <div class="flex items-center gap-4">
+                            {{-- A photo that does not load (file missing, storage not linked) falls back to the initial, like the top bar (HUB2-15). --}}
+                            <div class="flex items-center gap-4" x-data="{ broken: false }">
+                                @php $initial = mb_strtoupper(mb_substr($u->name, 0, 1)); @endphp
                                 @if ($u->avatarUrl())
-                                    <img src="{{ $u->avatarUrl() }}" alt="" class="h-16 w-16 rounded-full object-cover ring-1 ring-slate-500/20">
+                                    <img src="{{ $u->avatarUrl() }}" alt="" class="h-16 w-16 shrink-0 rounded-full object-cover ring-1 ring-slate-500/20" x-show="!broken" x-on:error="broken = true" data-avatar-img>
+                                    <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-slate-500/15 text-xl font-semibold text-ink" x-show="broken" x-cloak data-avatar-initial>{{ $initial }}</div>
                                 @else
-                                    <div class="flex h-16 w-16 items-center justify-center rounded-full bg-slate-500/15 text-xl font-semibold text-ink">{{ mb_strtoupper(mb_substr($u->name, 0, 1)) }}</div>
+                                    <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-slate-500/15 text-xl font-semibold text-ink">{{ $initial }}</div>
                                 @endif
-                                <form method="POST" action="{{ route('profile.avatar') }}" enctype="multipart/form-data" class="flex flex-wrap items-center gap-2">
-                                    @csrf
-                                    <label class="btn-outline btn-sm cursor-pointer">
-                                        <input type="file" name="avatar" accept="image/png,image/jpeg,image/webp,image/gif" class="sr-only" @change="$el.form.requestSubmit()">
-                                        {{ __('Change photo') }}
-                                    </label>
-                                    <button type="submit" class="sr-only">{{ __('Save') }}</button>
-                                    <span class="text-xs text-muted">{{ __('JPG, PNG or WebP, up to :max. Shown as a 400×400 square.', ['max' => \App\Support\Avatar::maxLabel()]) }}</span>
-                                </form>
-                                @if ($u->avatar_path)
-                                    <form method="POST" action="{{ route('profile.avatar.destroy') }}">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn-ghost btn-sm">{{ __('Remove') }}</button>
-                                    </form>
-                                @endif
+                                <div class="min-w-0 space-y-1.5">
+                                    {{-- Change and Remove side by side, the hint under them. --}}
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <form method="POST" action="{{ route('profile.avatar') }}" enctype="multipart/form-data">
+                                            @csrf
+                                            <label class="btn-outline btn-sm cursor-pointer">
+                                                <input type="file" name="avatar" accept="image/png,image/jpeg,image/webp,image/gif" class="sr-only" @change="$el.form.requestSubmit()">
+                                                {{ __('Change photo') }}
+                                            </label>
+                                            <button type="submit" class="sr-only">{{ __('Save') }}</button>
+                                        </form>
+                                        @if ($u->avatar_path)
+                                            <form method="POST" action="{{ route('profile.avatar.destroy') }}">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="btn-ghost btn-sm">{{ __('Remove') }}</button>
+                                            </form>
+                                        @endif
+                                    </div>
+                                    <p class="text-xs text-muted">{{ __('JPG, PNG or WebP, up to :max. Shown as a 400×400 square.', ['max' => \App\Support\Avatar::maxLabel()]) }}</p>
+                                </div>
                             </div>
                             @error('avatar')<p class="text-sm text-rose-600">{{ $message }}</p>@enderror
                             <form method="POST" action="{{ route('profile.update') }}" class="space-y-4"
@@ -334,18 +342,27 @@
                                     {!! QrCode::size(200)->generate($qrCodeUrl) !!}
                                 </div>
                                 <div class="glass-inset mt-4 rounded-xl p-3">
-                                    <p class="text-center text-xs text-muted">{{ __('Secret key (manual entry)') }}</p>
+                                    <p class="text-center text-xs text-muted">{{ __("Can't scan? Type this code into the app") }}</p>
                                     <p class="text-center font-mono text-sm text-ink">{{ $secret }}</p>
                                 </div>
                                 <form method="POST" action="{{ route('settings.2fa.confirm') }}" class="mt-4 space-y-3">
                                     @csrf
                                     <div class="field-short">
                                         <label for="fsettin-8" class="label">{{ __('Enter the 6-digit code from your app') }}</label>
-                                        <input id="fsettin-8" type="text" name="code" maxlength="6" pattern="[0-9]{6}" inputmode="numeric" autocomplete="one-time-code" class="input tabular-nums" required>
+                                        <input id="fsettin-8" type="text" name="code" maxlength="6" pattern="[0-9]{6}" inputmode="numeric" autocomplete="one-time-code" class="input tabular-nums" required @error('code') aria-invalid="true" aria-describedby="fsettin-8-error" @enderror>
+                                        {{-- The error sits under the field it is about, not at the top of the page. --}}
+                                        @error('code')<p id="fsettin-8-error" class="mt-1.5 text-sm text-rose-600 dark:text-rose-400">{{ $message }}</p>@enderror
                                     </div>
-                                    <button type="submit" class="btn-primary">
-                                        {{ __('Confirm and activate') }}
-                                    </button>
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <button type="submit" class="btn-primary">
+                                            {{ __('Confirm and activate') }}
+                                        </button>
+                                        <button type="submit" form="cancel-2fa-setup" class="btn-ghost" data-cancel-2fa>{{ __('Cancel setup') }}</button>
+                                    </div>
+                                </form>
+                                <form id="cancel-2fa-setup" method="POST" action="{{ route('settings.2fa.cancel') }}" class="hidden">
+                                    @csrf
+                                    @method('DELETE')
                                 </form>
                             </div>
                         @else

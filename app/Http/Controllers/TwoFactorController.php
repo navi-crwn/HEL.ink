@@ -56,7 +56,23 @@ class TwoFactorController extends Controller
             return back()->with('success', 'Two-factor authentication has been confirmed successfully.')->with('active_tab', '2fa');
         }
 
-        return back()->withErrors(['code' => 'The provided code is invalid.'])->with('active_tab', '2fa');
+        return back()->withErrors(['code' => __('That code did not work. Check the time on your phone and enter the newest code.')])->with('active_tab', '2fa');
+    }
+
+    /**
+     * DELETE /settings/2fa/pending: drop a setup that was started but never confirmed (HUB2-09), so the QR code and the
+     * key stop showing. A confirmed setup is left alone: turning that off is disable(), with the password.
+     */
+    public function cancel(Request $request)
+    {
+        $user = $request->user();
+        if (! $user->two_factor_confirmed_at && $user->two_factor_secret) {
+            $user->update(['two_factor_secret' => null, 'two_factor_recovery_codes' => null]);
+
+            return back()->with('success', __('Two-factor setup cancelled. Nothing was changed.'))->with('active_tab', '2fa');
+        }
+
+        return back()->with('active_tab', '2fa');
     }
 
     public function disable(Request $request)

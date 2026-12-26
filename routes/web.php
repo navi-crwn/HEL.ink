@@ -126,6 +126,7 @@ Route::domain(config('hop.hub_host'))->group(function () use ($marketing) {
         Route::post('/settings/2fa/enable', [TwoFactorController::class, 'enable'])->middleware('settings.tab:2fa')->name('settings.2fa.enable');
         Route::post('/settings/2fa/confirm', [TwoFactorController::class, 'confirm'])->middleware('settings.tab:2fa')->name('settings.2fa.confirm');
         Route::delete('/settings/2fa/disable', [TwoFactorController::class, 'disable'])->middleware('settings.tab:2fa')->name('settings.2fa.disable');
+        Route::delete('/settings/2fa/pending', [TwoFactorController::class, 'cancel'])->middleware('settings.tab:2fa')->name('settings.2fa.cancel');
         Route::post('/settings/2fa/recovery-codes', [TwoFactorController::class, 'regenerateRecoveryCodes'])->middleware('settings.tab:2fa')->name('settings.2fa.recovery-codes');
         Route::post('/api-tokens', [ApiTokenController::class, 'store'])->middleware(['verified', 'settings.tab:api'])->name('api-tokens.store');
         Route::delete('/api-tokens/{apiToken}', [ApiTokenController::class, 'destroy'])->middleware('settings.tab:api')->name('api-tokens.destroy');

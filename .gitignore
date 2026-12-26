@@ -43,3 +43,6 @@ docs/AI_BRIEFING.md
 # Any other .env variant or backup copy (secrets); only the example is tracked
 .env.*
 !.env.example
+
+# Written by the installers: what is installed on this computer (start-all.sh reads it)
+/family.list

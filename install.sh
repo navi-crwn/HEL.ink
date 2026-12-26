@@ -144,9 +144,8 @@ Options:
       --url URL         Public address (default http://localhost:PORT)
       --port N          Port for the built-in server (default $PORT_DEFAULT)
       --run MODE        $RUN_MODES
-      --hub MODE        existing | new | standalone$HUB_NOTE
-      --hub-url URL     Address of the HOP ID hub (with --hub existing)
-      --hub-secret S    Shared app secret (or set HOP_SSO_SECRET in the environment)
+      --apps LIST       Then install these HOP apps next to the hub (comma list, "all" or "none"):
+                        linkhop,biohop,pixelhop,notehop,filehop,payhop,imperium. Without it you get a checklist.
       --star / --no-star
       --dry-run         Show the steps without running them
   -h, --help
@@ -162,7 +161,7 @@ SELF="${BASH_SOURCE[0]:-$0}"
 SELF_DIR="$(cd "$(dirname "$SELF")" 2>/dev/null && pwd || pwd)"
 DIR=''; NAME=''; URL=''; PORT=''; RUN=''; HUB=''; HUB_URL=''; HUB_SECRET="${HOP_SSO_SECRET:-}"
 DB=''; DB_PATH=''; DB_HOST=''; DB_PORT=''; DB_NAME=''; DB_USER=''; DB_PASS="${HOP_DB_PASSWORD:-}"
-ADMIN=''; HUB_DIR=''; PUBLIC_URL=''; MAIL_HOST=''; MAIL_PORT=''; MAIL_USER=''; MAIL_FROM=''; MAIL_PASS="${HOP_MAIL_PASSWORD:-}"
+ADMIN=''; HUB_DIR=''; APPS=''; APPS_SET=0; PUBLIC_URL=''; MAIL_HOST=''; MAIL_PORT=''; MAIL_USER=''; MAIL_FROM=''; MAIL_PASS="${HOP_MAIL_PASSWORD:-}"
 RUN_MODES='serve (built-in server, default) | none (I will set up nginx or Apache myself)'
 HUB_NOTE='  (the hub is the account server)'
 
@@ -171,7 +170,6 @@ usage() { say "Usage: ./install.sh [options]"; say ""; common_usage; cat <<U
       --db-path FILE      SQLite file (default database/database.sqlite)
       --db-host H --db-port N --db-name N --db-user U   MySQL/MariaDB (password: HOP_DB_PASSWORD)
       --admin EMAIL       Owner e-mail
-      --hub-dir DIR       Where to install the hub (with --hub new)
       --mail-host H --mail-port N --mail-user U --mail-from ADDR   Outgoing e-mail (password: HOP_MAIL_PASSWORD)
 U
 }
@@ -181,7 +179,7 @@ while [ $# -gt 0 ]; do
     --dir) DIR="$2"; shift ;; --name) NAME="$2"; shift ;; --url) URL="$2"; shift ;; --port) PORT="$2"; shift ;;
     --run) RUN="$2"; shift ;; --hub) HUB="$2"; shift ;; --hub-url) HUB_URL="$2"; shift ;; --hub-secret) HUB_SECRET="$2"; shift ;;
     --db) DB="$2"; shift ;; --db-path) DB_PATH="$2"; shift ;; --db-host) DB_HOST="$2"; shift ;; --db-port) DB_PORT="$2"; shift ;;
-    --db-name) DB_NAME="$2"; shift ;; --db-user) DB_USER="$2"; shift ;; --admin) ADMIN="$2"; shift ;; --hub-dir) HUB_DIR="$2"; shift ;; --mail-host) MAIL_HOST="$2"; shift ;; --mail-port) MAIL_PORT="$2"; shift ;; --mail-user) MAIL_USER="$2"; shift ;; --mail-from) MAIL_FROM="$2"; shift ;;
+    --db-name) DB_NAME="$2"; shift ;; --db-user) DB_USER="$2"; shift ;; --admin) ADMIN="$2"; shift ;; --hub-dir) HUB_DIR="$2"; shift ;; --apps) APPS="$2"; APPS_SET=1; shift ;; --mail-host) MAIL_HOST="$2"; shift ;; --mail-port) MAIL_PORT="$2"; shift ;; --mail-user) MAIL_USER="$2"; shift ;; --mail-from) MAIL_FROM="$2"; shift ;;
     -h|--help) usage; exit 0 ;;
     *) bad "Unknown option: $1"; usage; exit 2 ;;
   esac; shift
@@ -276,7 +274,10 @@ if [ ! -f "$DIR/artisan" ]; then
   have git || die "git is needed to download HEL.ink"
   step "Downloading HEL.ink into $DIR" git clone --depth 1 https://github.com/navi-crwn/HEL.ink.git "$DIR"
 fi
-cd "$DIR" 2>/dev/null || { [ "$DRY" = 1 ] && exit 0; die "Cannot enter $DIR"; }
+if ! cd "$DIR" 2>/dev/null; then
+  # A dry run of a fresh install has nothing downloaded: show the remaining steps anyway (INST-14).
+  if [ "$DRY" = 1 ]; then say "   (dry run) the steps below run in $DIR once it is downloaded"; else die "Cannot enter $DIR"; fi
+fi
 
 
 # --- 5. Install --------------------------------------------------------------
@@ -344,6 +345,10 @@ step "Creating the database tables" "$PHP_BIN" artisan migrate --force
 step "Linking the storage folder" "$PHP_BIN" artisan storage:link --force
 step "Warming caches" "$PHP_BIN" artisan optimize
 
+# family.list: what runs on this computer (the hub first; the apps add their own line). start-all.sh reads it.
+if [ "$DRY" = 0 ]; then
+  { [ -f family.list ] && grep -v '^hub ' family.list || printf '# HOP family on this computer: app port folder.\n'; printf 'hub %s %s\n' "$PORT" "$DIR"; } >family.list.tmp && mv -f family.list.tmp family.list
+fi
 if [ -n "$ADMIN" ] && [ "$DRY" = 0 ]; then "$PHP_BIN" artisan hop:owner "$ADMIN" >/dev/null 2>&1 && ok "Owner set: $ADMIN (create your account with this e-mail)" || warn "The owner is taken from SUPERADMIN_EMAIL once you sign up with $ADMIN."; fi
 
 
@@ -366,8 +371,10 @@ say ""
 say "  ${B}Start it:${Z}   cd $DIR && ./start.sh"
 say "  ${B}Open it:${Z}    $URL"
 say "  ${B}First time:${Z} open the address, press Sign up with ${ADMIN:-your e-mail}: the owner e-mail gets the admin role."
-say "  ${B}Next:${Z}      install the apps (LinkHop, BioHop, PixelHop, NoteHop, FileHop, PayHop); each installer asks for this hub's address ($URL)"
-say "              and the secret, which is HOP_SSO_SECRET in $DIR/.env (the apps' installers can also install this hub for you)."
+say "  ${B}Apps:${Z}      every HOP app (LinkHop, BioHop, PixelHop, NoteHop, FileHop, PayHop) signs in with this hub."
+say "              On this computer:  $DIR/install-family.sh --add APP     (it installs the app and connects it)"
+say "              On another one:    the hub's Admin → Apps page gives the command and the app's secret."
+say "  ${B}Admin:${Z}     the admin tools of every app are in Imperium, the HOP admin panel:  $DIR/install-family.sh --add imperium"
 
 say ""
 say "  ${B}Behind nginx (your own domain):${Z} point the web root at $DIR/public, use PHP-FPM, and run these two"
@@ -376,6 +383,21 @@ say "    $PHP_BIN artisan queue:work --tries=3        and        $PHP_BIN artisa
 say "  or the single cron line:  * * * * * cd $DIR && $PHP_BIN artisan schedule:run >> /dev/null 2>&1"
 say "  Update later with ./update.sh · remove with ./uninstall.sh"
 say ""
+
+# --- 7. The apps: the checklist of install-family.sh (not when install-family.sh or an app's installer called us) ---
+if [ -z "${NO_FAMILY:-}" ] && [ -f "$DIR/install-family.sh" ]; then
+  famflags=(--hub-dir "$DIR" --no-star); [ "$YES" = 1 ] && famflags+=(--yes); [ "$DRY" = 1 ] && famflags+=(--dry-run)
+  if [ "$APPS_SET" = 1 ]; then
+    hdr "The apps"
+    bash "$DIR/install-family.sh" "${famflags[@]}" --apps "$APPS" || warn "Not every app was installed (see above). Try again with: $DIR/install-family.sh --add APP"
+  elif [ "$YES" = 0 ] && [ "$INTERACTIVE" = 1 ]; then
+    hdr "The apps"
+    say "  The hub on its own only gives accounts. Pick the HOP apps to install next to it (or n for none):"
+    bash "$DIR/install-family.sh" "${famflags[@]}" || warn "Not every app was installed (see above). Try again with: $DIR/install-family.sh --add APP"
+  else
+    say "  ${D}No apps installed (--yes without --apps). Add them with: $DIR/install-family.sh --add APP${Z}"
+  fi
+fi
 if [ "$DRY" = 0 ]; then star_prompt; fi
 
 }

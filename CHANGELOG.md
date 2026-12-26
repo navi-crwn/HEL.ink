@@ -4,6 +4,16 @@ All notable changes to HEL.ink (the HOP hub and HOP ID) are listed here, written
 
 ## [Unreleased]
 
+### Changed
+- install.sh ends with a checklist of HOP apps to install next to the hub (or `--apps linkhop,biohop`, `--apps none`); with `--yes` and no `--apps` it installs no app and says how to add one (INST-12).
+- install-family.sh: a numbered checklist (numbers tick, a = all, n = hub only, Enter = go) that also works under curl | bash; `--apps` is checked before anything is installed and each app is installed once; Imperium is offered as the admin panel; every app gets its own port (INST-01); `--add APP`, `--update` and `--remove APP` work on the family listed in family.list, and start-all.sh starts whatever family.list lists (INST-13).
+- update.sh registers new event apps (HopAppsSeeder) and shows hop:apps; uninstall.sh lists the apps that still use the hub. `--dry-run` of a fresh install shows every step; `--help` no longer lists hub options the hub does not use (INST-14).
+
+### Added
+- `php artisan hop:app-add <app> --url …`, `hop:app-remove` and `hop:apps`: add an app to the hub (its registry row with its own icon, colour and order, its secret, the hub's .env and family.list), take it off again, and list what is there. They replace the tinker lines the installers used (INST-05, INST-06, INST-07).
+- Admin → Apps (`/admin/apps`): the apps of this hub with their status and health; the owner adds one (its secret is shown once, with the command to paste into the app's installer), switches one off or on, and makes a new secret (the old one keeps working for an hour). In all nine languages.
+- The hub creates the moderation tables LinkHop and BioHop share (ip_bans, domain_blacklist, abuse_reports, abuse_flags), so BioHop works without LinkHop (INST-02).
+
 ## [1.6.0] - 2026-11-16 - Send feedback from every app
 
 ### Added

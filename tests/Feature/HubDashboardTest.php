@@ -2,6 +2,7 @@
 
 use App\Models\ActivityLog;
 use App\Models\LoginHistory;
+use App\Models\Role;
 use App\Models\ServiceCheck;
 use App\Models\User;
 use App\Support\HopApps;
@@ -229,8 +230,13 @@ test('the status line follows the watchdog', function () {
     $down = HubDashboard::status($summary([true, false] + array_fill(0, count($apps), true)));
     expect($down['state'])->toBe('problem')->and($down['down'])->toBe([$apps[1]->name]);
 
+    // Before any check: nothing alarming for a member; the owner reads it in plain words (HUB2-11).
     signIn();
-    $this->get('/dashboard')->assertSee('Status checks have not run yet');
+    $this->get('/dashboard')->assertDontSee('Status checks have not run yet')->assertDontSee('We have not checked your apps yet');
+    $owner = User::factory()->create();
+    $owner->roles()->create(['role' => Role::OWNER, 'app_slug' => null]);
+    $this->actingAs($owner)->withSession(['2fa_verified' => true])->get('/dashboard')->assertSee('We have not checked your apps yet');
+    signIn();
     foreach ($apps as $app) {
         ServiceCheck::create(['app_slug' => $app->slug, 'kind' => 'health', 'ok' => true, 'checked_at' => now()]);
     }
@@ -246,7 +252,9 @@ test('app cards show status, open through SSO and leave the numbers slot empty',
     expect($render(['ok' => true, 'checked_at' => now(), 'error' => null]))
         ->toContain($app->name)->toContain('Up')->toContain('Visit site')->not->toContain('glass-inset');
     expect($render(['ok' => false, 'checked_at' => now(), 'error' => 'HTTP 503']))->toContain('Down')->toContain('HTTP 503');
-    expect($render(null))->toContain('Unknown')->toContain('No check yet');
+    // No check yet: no chip for members, "Not checked yet" for the owner; the subtitle is the tagline, not the host.
+    expect($render(null))->not->toContain('Unknown')->not->toContain('No check yet')->toContain(__($app->tagline));
+    expect(Blade::render('<x-app-card :app="$app" :state="null" owner />', ['app' => $app]))->toContain('Not checked yet');
     expect($render(null, '<x-slot name="stats">12 links</x-slot>'))->toContain('12 links')->toContain('glass-inset');
 
     signIn();

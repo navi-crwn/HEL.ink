@@ -1,6 +1,6 @@
 {{-- One HOP app, compact: mark, name, watchdog status, "Open" (signed in through SSO) and "Visit site".
      Optional `stats` slot: per-app numbers from the app itself (AppSummaries). Nothing is rendered while it is empty. --}}
-@props(['app', 'state' => null, 'open' => true])
+@props(['app', 'state' => null, 'open' => true, 'owner' => false])
 @php
     $ok = $state['ok'] ?? null;
     $tone = ['indigo' => 'from-indigo-500 to-sky-500', 'fuchsia' => 'from-fuchsia-500 to-rose-500', 'sky' => 'from-sky-500 to-cyan-400'][$app->color] ?? 'from-slate-600 to-slate-400';
@@ -17,10 +17,14 @@
         @endif
         <div class="min-w-0 flex-1">
             <h3 class="truncate text-sm font-semibold text-ink">{{ $app->name }}</h3>
-            <p class="truncate font-mono text-[11px] text-muted">{{ parse_url($app->url, PHP_URL_HOST) }}</p>
+            {{-- What the app is for, not its raw host (HUB2-11). --}}
+            <p class="truncate text-xs text-muted" title="{{ parse_url($app->url, PHP_URL_HOST) }}">{{ $app->tagline !== '' ? __($app->tagline) : parse_url($app->url, PHP_URL_HOST) }}</p>
         </div>
         @if ($ok === null)
-            <span class="chip-gray shrink-0" title="{{ __('No check yet') }}">{{ __('Unknown') }}</span>
+            {{-- No check yet: nothing alarming for people; the owner sees it plainly (the setup card says how to start the checks). --}}
+            @if ($owner)
+                <span class="chip-gray shrink-0" title="{{ __('No check yet') }}">{{ __('Not checked yet') }}</span>
+            @endif
         @elseif ($ok)
             <span class="chip-green shrink-0" title="{{ __('Last check :when', ['when' => $state['checked_at']?->diffForHumans()]) }}">{{ __('Up') }}</span>
         @else

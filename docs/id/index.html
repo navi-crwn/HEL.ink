@@ -69,7 +69,7 @@
         <p class="lede">HEL.ink adalah portal akun dan direktori keluarga untuk HOP. Masuk sekali dengan HOP ID Anda dan berpindah dengan mulus antara LinkHop, BioHop, PixelHop, NoteHop, FileHop, dan PayHop.</p>
         <div class="cta-row">
           <a class="btn primary" href="https://hel.ink">Kunjungi hel.ink</a>
-          <a class="btn" href="https://hub.hel.ink">Masuk dengan HOP ID</a>
+          <a class="btn" href="https://hub.hel.ink">Buka Hub</a>
           <a class="btn" href="https://github.com/navi-crwn/HEL.ink">Lihat di GitHub</a>
         </div>
         <p class="note">Perangkat lunak gratis dan sumber terbuka dengan lisensi MIT.</p>
@@ -81,13 +81,13 @@
       <span class="section-number" aria-hidden="true">01</span><h2 id="features-h">Fitur Utama</h2>
       <ul class="features">
         <li><strong>Single Sign-On (HOP ID)</strong><p>Satu login mencakup seluruh aplikasi HOP. Tiket bertanda tangan dan logout berantai menjaga konsistensi sesi.</p></li>
-        <li><strong>Peluncur Aplikasi Terpadu</strong><p>Berpindah antara LinkHop, BioHop, PixelHop, NoteHop, FileHop, dan PayHop dalam satu klik dari mana saja.</p></li>
+        <li><strong>Peluncur aplikasi</strong><p>Peluncur, sidebar, dan footer hanya menampilkan aplikasi yang berjalan di hub ini, masing-masing dengan alamatnya sendiri. Pindah antaraplikasi cukup satu klik.</p></li>
         <li><strong>Arsitektur Basis Data Bersama</strong><p>Satu basis data MySQL atau SQLite menyimpan kredensial dengan tabel migrasi terpisah per aplikasi.</p></li>
         <li><strong>Keamanan Akun Tangguh</strong><p>Hashing Argon2id, autentikasi dua faktor TOTP, proteksi bot Cloudflare Turnstile, dan verifikasi email.</p></li>
-        <li><strong>Pengawas Layanan Langsung</strong><p>Pemeriksaan kesehatan otomatis dan pemantauan latensi di semua aplikasi tanpa pembocoran rahasia.</p></li>
-        <li><strong>Aset Keluarga Terpusat</strong><p>Ikon resmi, font Inter, Instrument Serif dan JetBrains Mono, serta aset 3D dilayani dari hel.ink dengan hash SRI.</p></li>
+        <li><strong>Pemeriksaan kesehatan aplikasi</strong><p>Hub memeriksa kesehatan dan waktu respons setiap aplikasi yang terhubung tanpa membuka rahasianya. Pemilik bisa melihat hasilnya di Admin → Aplikasi.</p></li>
+        <li><strong>Aset keluarga bersama</strong><p>Logo, font Inter, Instrument Serif, dan JetBrains Mono, serta ubin 3D disertai hash SRI. Hub yang dipasang sendiri menyajikannya dari /hop-assets/ miliknya, bukan dari hel.ink.</p></li>
         <li><strong>Token API Berlingkup</strong><p>Buat token layanan berlingkup untuk komunikasi antar-aplikasi dan otomatisasi pengembang.</p></li>
-        <li><strong>Sepenuhnya Dapat Dipasang Sendiri</strong><p>100% gratis dan open source. Jalankan hub sendiri atau pasang seluruh keluarga HOP di satu VPS.</p></li>
+        <li><strong>Bisa dipasang sendiri</strong><p>Gratis dan open source. install-family.sh menampilkan daftar aplikasi yang bisa dipasang bersama hub, dan php artisan hop:app-add, hop:app-remove, serta hop:apps dipakai untuk menambah, menghapus, dan melihat daftar aplikasi nanti. Seluruh keluarga HOP muat di satu VPS.</p></li>
       </ul>
     </section>
 
@@ -109,7 +109,7 @@
       </details>
       <details>
         <summary>Bisakah menjalankan hub tanpa aplikasi lain?</summary>
-        <p>Ya. Hub dapat berjalan mandiri sebagai layanan akun, namun manfaat maksimal dirasakan bersama aplikasi keluarga HOP.</p>
+        <p>Bisa. Hub dapat berjalan sendiri sebagai layanan masuk dan direktori. Di hub baru, peluncur menampilkan daftar langkah penyiapan singkat untuk pemilik, dan aplikasi bisa ditambahkan nanti lewat Admin → Aplikasi.</p>
       </details>
       <details>
         <summary>Bagaimana cara kerja logout tunggal?</summary>

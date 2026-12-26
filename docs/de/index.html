@@ -69,7 +69,7 @@
         <p class="lede">HEL.ink ist das Kontoportal und Verzeichnis der HOP-Familie. Melde dich einmal mit deiner HOP ID an und wechsle mühelos zwischen LinkHop, BioHop, PixelHop, NoteHop, FileHop und PayHop.</p>
         <div class="cta-row">
           <a class="btn primary" href="https://hel.ink">hel.ink besuchen</a>
-          <a class="btn" href="https://hub.hel.ink">Mit HOP ID anmelden</a>
+          <a class="btn" href="https://hub.hel.ink">Hub öffnen</a>
           <a class="btn" href="https://github.com/navi-crwn/HEL.ink">Auf GitHub ansehen</a>
         </div>
         <p class="note">Freie Open-Source-Software unter der MIT-Lizenz.</p>
@@ -81,13 +81,13 @@
       <span class="section-number" aria-hidden="true">01</span><h2 id="features-h">Funktionen</h2>
       <ul class="features">
         <li><strong>Single Sign-on (HOP ID)</strong><p>Eine Anmeldung gilt für alle HOP-Apps. Signierte Tickets und verkettete Abmeldung halten jede Sitzung konsistent.</p></li>
-        <li><strong>Einheitlicher App-Starter</strong><p>Wechsle von überall mit einem Klick zwischen LinkHop, BioHop, PixelHop, NoteHop, FileHop und PayHop.</p></li>
+        <li><strong>App-Starter</strong><p>Starter, Seitenleiste und Fußzeile zeigen nur die Apps, die auf diesem Hub laufen, jeweils unter ihrer eigenen Adresse. Der Wechsel dauert einen Klick.</p></li>
         <li><strong>Gemeinsame Datenbank-Architektur</strong><p>Eine MySQL- oder SQLite-Datenbank speichert alle Zugangsdaten, mit eigenen Migrationstabellen für jede App.</p></li>
         <li><strong>Robuste Kontosicherheit</strong><p>Argon2id-Hashing, Zwei-Faktor-Authentifizierung per TOTP, Bot-Schutz durch Cloudflare Turnstile und E-Mail-Bestätigung.</p></li>
-        <li><strong>Live-Dienstüberwachung</strong><p>Automatische Gesundheitsprüfungen und Latenzüberwachung für alle Apps, ohne Geheimnisse preiszugeben.</p></li>
-        <li><strong>Zentrale Familien-Assets</strong><p>Offizielle Markenzeichen, die Schriften Inter, Instrument Serif und JetBrains Mono sowie 3D-Assets werden von hel.ink mit SRI-Hashes ausgeliefert.</p></li>
+        <li><strong>Statusprüfung der Apps</strong><p>Der Hub prüft Zustand und Antwortzeit jeder verbundenen App, ohne ihre Geheimnisse preiszugeben. Der Inhaber sieht die Ergebnisse unter Admin → Apps.</p></li>
+        <li><strong>Gemeinsame Familien-Assets</strong><p>Markenzeichen, die Schriften Inter, Instrument Serif und JetBrains Mono und die 3D-Kacheln kommen mit SRI-Hashes. Ein selbst gehosteter Hub liefert sie aus seinem eigenen /hop-assets/ statt von hel.ink aus.</p></li>
         <li><strong>Fein abgestufte API-Tokens</strong><p>Erzeuge Dienst-Tokens mit eingeschränktem Umfang für die Kommunikation zwischen Apps und für Automatisierung.</p></li>
-        <li><strong>Vollständig selbst hostbar</strong><p>100 % kostenlos und Open Source. Betreibe den Hub allein oder die ganze HOP-Familie auf einem einzigen VPS.</p></li>
+        <li><strong>Selbst hostbar</strong><p>Kostenlos und Open Source. install-family.sh zeigt eine Liste der Apps, die mit dem Hub installiert werden können, und mit php artisan hop:app-add, hop:app-remove und hop:apps fügst du später Apps hinzu, entfernst sie oder listest sie auf. Die ganze Familie passt auf einen VPS.</p></li>
       </ul>
     </section>
 
@@ -109,7 +109,7 @@
       </details>
       <details>
         <summary>Kann ich den Hub ohne andere Apps betreiben?</summary>
-        <p>Ja. Der Hub läuft allein als Anmelde- und Verzeichnisdienst, entfaltet seinen Nutzen aber zusammen mit den HOP-Apps.</p>
+        <p>Ja. Der Hub läuft allein als Anmelde- und Verzeichnisdienst. Auf einem neuen Hub zeigt der Starter dem Inhaber eine kurze Einrichtungsliste, und Apps lassen sich später unter Admin → Apps hinzufügen.</p>
       </details>
       <details>
         <summary>Wie funktioniert die gemeinsame Abmeldung?</summary>

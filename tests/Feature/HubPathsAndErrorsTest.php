@@ -96,7 +96,8 @@ test('literal __() texts in views are in the catalog, except the recorded baseli
         preg_match_all("/__\(\s*'((?:[^'\\\\]|\\\\.)*)'/s", file_get_contents($file->getPathname()), $m);
         foreach ($m[1] as $text) {
             $text = stripcslashes($text);
-            if (! array_key_exists($text, $en) && ! str_contains($text, '$')) {
+            // A group key (lang/<locale>/<group>.php, e.g. admin-apps.title) counts when the English file has it.
+            if (! array_key_exists($text, $en) && ! str_contains($text, '$') && ! \Illuminate\Support\Facades\Lang::has($text, 'en', false)) {
                 $found[$text] = true;
             }
         }

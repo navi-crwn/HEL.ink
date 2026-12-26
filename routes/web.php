@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminAnnouncementController;
+use App\Http\Controllers\Admin\AdminAppController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\ApiTokenController;
@@ -144,6 +145,11 @@ Route::domain(config('hop.hub_host'))->group(function () use ($marketing) {
         Route::post('/announcements', [AdminAnnouncementController::class, 'store'])->name('announcements.store');
         Route::put('/announcements/{announcement}', [AdminAnnouncementController::class, 'update'])->name('announcements.update');
         Route::delete('/announcements/{announcement}', [AdminAnnouncementController::class, 'destroy'])->name('announcements.destroy');
+        // Admin → Apps: the registry of this hub (list, add with the installer command, switch off, new secret).
+        Route::get('/apps', [AdminAppController::class, 'index'])->name('apps');
+        Route::post('/apps', [AdminAppController::class, 'store'])->middleware('throttle:20,1,admin-apps')->name('apps.store');
+        Route::post('/apps/{slug}/rotate', [AdminAppController::class, 'rotate'])->where('slug', '[a-z]{1,32}')->middleware('throttle:20,1,admin-apps')->name('apps.rotate');
+        Route::post('/apps/{slug}/status', [AdminAppController::class, 'status'])->where('slug', '[a-z]{1,32}')->middleware('throttle:20,1,admin-apps')->name('apps.status');
     });
     require __DIR__.'/auth.php';
 });

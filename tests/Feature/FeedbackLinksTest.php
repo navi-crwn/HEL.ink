@@ -24,7 +24,7 @@ test('the sidebar foot has Feedback second, right after Help, in the hub tab', f
     $html = $this->withoutVite()->actingAs(User::factory()->create())->get('/dashboard')->assertOk()->getContent();
     preg_match('#<div class="mt-auto pt-3" data-side-foot>(.*?)</aside>#s', $html, $m);
     preg_match_all('#<li><a href="([^"]+)"([^>]*)>(.*?)</a></li>#', $m[1], $items);
-    expect($items[3])->toBe(['Help', 'Feedback', 'Terms', 'Privacy', 'Changelog', 'GitHub', 'Announcement']);
+    expect($items[3])->toBe(['Help', 'Feedback', 'Terms', 'Privacy', 'Changelog', 'GitHub']);
     expect(html_entity_decode($items[1][1]))->toBe(url('/feedback?app=hub&from=dashboard&v='.Feedback::hubVersion()));
     expect($items[2][1])->not->toContain('target=');
 });

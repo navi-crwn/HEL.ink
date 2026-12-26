@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Route;
 
 /** The public host (hel.ink) as search engines see it: what each page says about itself and where its buttons lead. */
 beforeEach(function () {
+    wholeFamilyInstalled();
     $this->withoutVite();
     config()->set('hop.public_host', 'hel.test');
     config()->set('hop.hub_host', 'hub.hel.test');

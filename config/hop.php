@@ -14,7 +14,7 @@
 */
 return [
     'brand' => env('HOP_BRAND', 'HOP'),
-    'tagline' => env('HOP_TAGLINE', 'Hop Easy Link'),
+    'tagline' => env('HOP_TAGLINE', 'HEL.ink'),
 
     // Which app this is (a key of `apps`, or "hub").
     'current' => 'hub',
@@ -28,9 +28,9 @@ return [
     // The shared HMAC secret for SSO tickets. Per-app overrides: HOP_SSO_SECRET_LINKHOP, …
     'sso_secret' => env('HOP_SSO_SECRET'),
 
-    // Where the "Open Imperium" shortcut of an account with a role points: HOP_IMPERIUM_URL, else HOP_CONTROL_URL, else
-    // the Tailscale-only address. The hub itself is for people; admins use Imperium and get the same dashboard here.
-    'imperium_url' => rtrim((string) (env('HOP_IMPERIUM_URL') ?: env('HOP_CONTROL_URL') ?: 'https://imperium.hel.ink'), '/'),
+    // Where the "Open Imperium" shortcut of an account with a role points: HOP_IMPERIUM_URL, else HOP_CONTROL_URL.
+    // Neither set: Imperium is not installed and the shortcut is hidden (never a production address).
+    'imperium_url' => rtrim((string) (env('HOP_IMPERIUM_URL') ?: env('HOP_CONTROL_URL') ?: ''), '/'),
 
     // Imperium, the admin control panel. Admins who sign in at the hub land there
     // (the hub dashboard stays one click away). citadel.hel.ink works from anywhere

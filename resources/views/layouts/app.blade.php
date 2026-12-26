@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <meta name="csrf-token" content="{{ csrf_token() }}">
         <meta name="robots" content="noindex, nofollow">
-        <title>{{ trim(($pageTitle ?? '') ?: config('app.name').' - Hop Easy Link') }}</title>
+        <title>{{ trim(($pageTitle ?? '') ?: config('app.name').' - HEL.ink') }}</title>
         <meta name="description" content="{{ __('Your HOP ID: one account for LinkHop, BioHop, PixelHop and every HOP app.') }}">
         <link rel="icon" href="{{ route('brand.favicon') }}">
         @include('partials.hop-theme')
@@ -49,31 +49,17 @@
                             <nav>
                                 @include('components.partials.nav')
                             </nav>
+                            {{-- The foot (contract L-9, made lighter): the secondary links under one "More", then "Part of HEL.ink".
+                                 The colour choice lives in the account menu now. --}}
                             <div class="mt-auto pt-3" data-side-foot>
-                                {{-- Colour set of the family (L-10): the same three in every HOP dashboard; light and dark stay in the top bar. --}}
-                                <div class="pb-3" x-data="{ p: document.documentElement.dataset.palette || 'classic' }" data-palette-picker>
-                                    <p class="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wide text-muted" id="pal-label">{{ __('Colours') }}</p>
-                                    <div class="pal-picker" role="group" aria-labelledby="pal-label">
-                                        @foreach (['classic' => __('Classic'), 'mist' => __('Mist'), 'sand' => __('Sand')] as $key => $label)
-                                            <button type="button" data-palette-choice="{{ $key }}" :aria-pressed="p === '{{ $key }}' ? 'true' : 'false'" @click="p = '{{ $key }}'; window.hopSetPalette('{{ $key }}')"><span class="pal-swatch pal-swatch-{{ $key }}" aria-hidden="true"></span>{{ $label }}</button>
-                                        @endforeach
-                                    </div>
-                                </div>
-                                <ul class="grid gap-0.5 border-t border-slate-500/10 pt-2 text-xs text-muted">
-                                    <li><a href="{{ route('help') }}" class="flex h-7 items-center px-2.5 hover:text-ink hover:underline">{{ __('Help') }}</a></li>
-                                    @if ($feedbackUrl = \App\Support\Feedback::hubLink())
-                                        <li><a href="{{ $feedbackUrl }}" class="flex h-7 items-center px-2.5 hover:text-ink hover:underline">{{ __('Feedback') }}</a></li>
-                                    @endif
-                                    <li><a href="{{ route('terms') }}" class="flex h-7 items-center px-2.5 hover:text-ink hover:underline">{{ __('Terms') }}</a></li>
-                                    <li><a href="{{ route('privacy') }}" class="flex h-7 items-center px-2.5 hover:text-ink hover:underline">{{ __('Privacy') }}</a></li>
-                                    <li><a href="{{ route('changelog') }}" class="flex h-7 items-center px-2.5 hover:text-ink hover:underline">{{ __('Changelog') }}</a></li>
-                                    <li><a href="https://github.com/navi-crwn/HEL.ink" rel="noopener" class="flex h-7 items-center px-2.5 hover:text-ink hover:underline">GitHub</a></li>
-                                    <li><a href="{{ route('announcements.index') }}" class="flex h-7 items-center px-2.5 hover:text-ink hover:underline">{{ __('Announcement') }}</a></li>
-                                </ul>
-                                <p class="mt-2 flex items-center gap-2 px-2.5 text-xs text-muted" data-part-of>
-                                    <img src="{{ route('brand.favicon') }}" alt="" width="20" height="20" class="h-5 w-5 rounded-md">
-                                    <span>{!! str_replace('@@N@@', '<a href="'.e(route('home')).'" class="text-ink hover:underline">Hop Easy Link</a>', e(__('Part of :name', ['name' => '@@N@@']))) !!}</span>
-                                </p>
+                                <x-hop::sidebar-more
+                                    :help-url="route('help')"
+                                    :feedback-url="\App\Support\Feedback::hubLink()"
+                                    :terms-url="route('terms')"
+                                    :privacy-url="route('privacy')"
+                                    :changelog-url="route('changelog')"
+                                    github-url="https://github.com/navi-crwn/HEL.ink"
+                                    :mark-url="route('brand.favicon')" />
                             </div>
                         </div>
                     </div>
@@ -86,9 +72,10 @@
                         </button>
                         <p class="truncate pl-1 text-sm font-semibold text-ink">{{ $sectionTitle }}</p>
                         <div class="ml-auto flex items-center gap-1.5">
-                            {{-- Accounts with a role: one shortcut to Imperium. The hub stays the same dashboard for everyone. --}}
-                            @if ($user->hasAnyRole())
-                                <a href="{{ config('hop.imperium_url') }}" class="btn-primary btn-sm whitespace-nowrap" data-imperium-shortcut aria-label="{{ __('Open Imperium') }}" title="{{ __('Open Imperium') }}">
+                            {{-- Accounts with a role: one shortcut to Imperium, only when Imperium is installed (HOP_CONTROL_URL or
+                                 HOP_IMPERIUM_URL). Without it there is nothing to open, and never a production address. --}}
+                            @if ($user->hasAnyRole() && ($imperiumUrl = \App\Support\HubNav::imperiumUrl()))
+                                <a href="{{ $imperiumUrl }}" class="btn-outline btn-sm whitespace-nowrap" data-imperium-shortcut aria-label="{{ __('Open Imperium') }}" title="{{ __('Open Imperium') }}">
                                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z"/></svg>
                                     <span class="hidden sm:inline">{{ __('Open Imperium') }}</span>
                                 </a>
@@ -98,7 +85,10 @@
                                 <svg class="h-[18px] w-[18px] dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/></svg>
                                 <svg class="hidden h-[18px] w-[18px] dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
                             </button>
-                            <x-hop::account-menu :user="$user" :account-url="route('settings')" :logout-url="route('logout')" />
+                            <x-hop::account-menu :user="$user" :account-url="route('settings')" :logout-url="route('logout')"
+                                :admin-url="$user->isAdmin() ? route('admin.users.index') : null" :help-url="route('help')" palettes>
+                                <a href="{{ route('settings') }}#activity">{{ __('Activity') }}</a>
+                            </x-hop::account-menu>
                         </div>
                     </div>
                 </header>

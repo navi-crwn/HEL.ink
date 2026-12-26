@@ -3,6 +3,8 @@
 use App\Models\User;
 use App\Support\FamilyStory;
 
+beforeEach(fn () => wholeFamilyInstalled());
+
 /**
  * A signed-in member never lands on the public home page from the logo, the Back link, the app list or the
  * Open buttons of the public pages (announcements, status, changelog, the app pages, the home page): they lead to

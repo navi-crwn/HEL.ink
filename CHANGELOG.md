@@ -34,6 +34,7 @@ All notable changes to HEL.ink (the HOP hub and HOP ID) are listed here, written
 ### Fixed
 
 - **Profile photo.** When a photo does not load, the initial is shown instead of a broken image. Reason: a broken picture icon.
+- **Imperium, owner filter.** Filtering accounts by the owner role now finds the owner named by SUPERADMIN_EMAIL, as long as no owner role has been given yet. Reason: the list said "Nothing matches" although the owner exists.
 
 ### Removed
 

@@ -113,7 +113,17 @@ class HopAdminController extends Controller
         }
         if ($role = Input::text($request->query('role'))) {
             [$name, $app] = array_pad(explode(':', $role, 2), 2, null);
-            $q->whereHas('roles', fn (Builder $r) => $r->where('role', $name)->where('app_slug', $app));
+            $hasRole = fn (Builder $r) => $r->where('role', $name)->where('app_slug', $app);
+            $superadmin = (string) config('auth.superadmin_email');
+            if ($name === Role::OWNER && $app === null && $superadmin !== ''
+                && ! Role::query()->where('role', Role::OWNER)->whereNull('app_slug')->exists()) {
+                // Same rule as User::ownsThroughSuperadminEmail(): until an owner role row exists, the
+                // verified SUPERADMIN_EMAIL account is the owner, though it has no roles row.
+                $q->where(fn (Builder $w) => $w->whereHas('roles', $hasRole)->orWhere(fn (Builder $o) => $o
+                    ->whereRaw('LOWER(email) = ?', [mb_strtolower($superadmin)])->whereNotNull('email_verified_at')));
+            } else {
+                $q->whereHas('roles', $hasRole);
+            }
         }
         $total = (clone $q)->count();
         if ($cursor = (int) $request->query('cursor', 0)) {

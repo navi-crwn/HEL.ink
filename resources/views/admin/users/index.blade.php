@@ -1,39 +1,105 @@
 <x-app-layout>
-    <x-slot name="pageTitle">Accounts · HOP</x-slot>
-    <x-page-header title="Accounts" subtitle="Every HOP ID. Suspending here signs the account out of every app." />
+    <x-slot name="pageTitle">{{ __('Accounts') }} · HOP</x-slot>
+    <x-page-header :title="__('Accounts')" :subtitle="__('Every HOP ID. Suspending here signs the account out of every app.')" />
     <x-flash />
-    @if ($registryWarnings !== [])
-        <div class="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm" role="alert">
-            <p class="font-semibold text-ink">Some apps will not hear about account changes</p>
-            <ul class="mt-1 list-disc space-y-1 pl-5 text-muted">
-                @foreach ($registryWarnings as $warning)
-                    <li>{{ $warning }}</li>
+    {{-- App trouble in plain words (HUB2-14); the technical line stays one click away. --}}
+    @if ($registryProblems !== [])
+        @php
+            $types = ['profile.updated' => __('a profile change'), 'user.suspended' => __('a suspension'), 'user.activated' => __('a reinstatement'), 'user.deleted' => __('an account deletion'), 'session.revoked' => __('a sign-out')];
+        @endphp
+        <div class="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm" role="alert" data-registry-problems>
+            <p class="font-semibold text-ink">{{ __('Some apps may not know about recent account changes') }}</p>
+            <ul class="mt-2 space-y-2 text-muted">
+                @foreach ($registryProblems as $p)
+                    <li>
+                        @switch($p['problem'])
+                            @case('missed')
+                                {{ trans_choice('{1} :app missed 1 account change (:what, :when).|[2,*] :app missed :count account changes (last: :what, :when).', $p['count'], [
+                                    'app' => $p['app'], 'count' => \Hop\Ui\Format::number($p['count']),
+                                    'what' => $types[$p['type']] ?? __('an account change'),
+                                    'when' => $p['at'] ? \Hop\Ui\Format::date($p['at']->timezone(auth()->user()->timezone ?: config('app.timezone')), true) : __('time unknown'),
+                                ]) }}
+                                {{ __('Check that :app is running and has the right secret.', ['app' => $p['app']]) }}
+                                @break
+                            @case('not_registered')
+                            @case('no_events')
+                            @case('not_configured')
+                                {{ __(':app is not fully connected, so it does not hear when an account is suspended, deleted or signed out.', ['app' => $p['app']]) }}
+                                @break
+                            @default
+                                {{ __('The list of apps cannot be read right now.') }}
+                        @endswitch
+                        @if ($p['detail'] !== '')
+                            <details class="mt-1 text-xs"><summary class="cursor-pointer">{{ __('Technical details') }}</summary><p class="mt-1 break-words font-mono">{{ $p['detail'] }}</p></details>
+                        @endif
+                    </li>
                 @endforeach
             </ul>
+            @if (auth()->user()->isOwner())
+                <a href="{{ \App\Support\HubNav::adminAppsUrl() }}" class="btn-link btn-sm -ml-1.5 mt-2">{{ __('Go to Admin → Apps') }}</a>
+            @endif
         </div>
     @endif
     <form method="GET" class="glass flex flex-wrap items-center gap-2 rounded-2xl p-3">
-        <div class="search">
+        <div class="search min-w-0 flex-1 basis-56">
             <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
-            <input type="search" name="q" value="{{ $q }}" placeholder="Email, name or @username" aria-label="Search accounts" class="input">
+            <input type="search" name="q" value="{{ $q }}" placeholder="{{ __('Email, name or @username') }}" aria-label="{{ __('Search accounts') }}" class="input">
         </div>
-        <label class="flex items-center gap-2 text-sm text-muted"><input type="checkbox" name="status" value="suspended" @checked(request('status') === 'suspended')> Suspended only</label>
-        <button class="btn-outline">Search</button>
+        <label class="flex items-center gap-2 text-sm text-muted"><input type="checkbox" name="status" value="suspended" @checked(request('status') === 'suspended')> {{ __('Suspended only') }}</label>
+        <button class="btn-outline">{{ __('Search') }}</button>
     </form>
-    <div class="glass overflow-x-auto rounded-2xl">
+    @php
+        $statusChip = function ($u) {
+            if ($u->isSuspended()) {
+                return '<span class="chip-red">'.e(__('Suspended')).'</span>';
+            }
+            if (! $u->hasVerifiedEmail()) {
+                return '<span class="chip-gray">'.e(__('Not verified')).'</span>';
+            }
+
+            return '<span class="chip-green">'.e(__('Active')).'</span>';
+        };
+        $twoFactor = fn ($u) => $u->hasTwoFactor()
+            ? '<span class="chip-green">'.e(__('On')).'</span>'
+            : '<span class="text-xs text-muted">'.e(__('Off')).'</span>';
+    @endphp
+    {{-- Phones: one card per account, nothing cut off (HUB2-13). From sm up: the table. --}}
+    <ul class="grid gap-2 sm:hidden" data-accounts-cards>
+        @forelse ($users as $u)
+            <li class="glass rounded-2xl p-3">
+                <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                        <a href="{{ route('admin.users.show', $u) }}" class="font-medium text-ink hover:underline">{{ $u->name }}</a>
+                        <p class="truncate text-xs text-muted">{{ $u->email }}{{ $u->username ? ' · @'.$u->username : '' }}</p>
+                    </div>
+                    {!! $statusChip($u) !!}
+                </div>
+                <dl class="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
+                    <div><dt class="text-muted">{{ __('Two-factor') }}</dt><dd>{!! $twoFactor($u) !!}</dd></div>
+                    <div><dt class="text-muted">{{ __('Roles') }}</dt><dd class="text-ink">{{ \App\Support\HubNav::roles($u) ?: '—' }}</dd></div>
+                    <div><dt class="text-muted">{{ __('Last sign-in') }}</dt><dd class="text-ink">{{ $u->last_login_at ? \Hop\Ui\Format::ago($u->last_login_at) : __('Never') }}</dd></div>
+                    <div><dt class="text-muted">{{ __('Joined') }}</dt><dd class="text-ink">{{ \Hop\Ui\Format::date($u->created_at) }}</dd></div>
+                </dl>
+            </li>
+        @empty
+            <li class="glass rounded-2xl px-4 py-6 text-center text-sm text-muted">{{ __('No accounts match.') }}</li>
+        @endforelse
+    </ul>
+    <div class="glass hidden overflow-x-auto rounded-2xl sm:block">
         <table class="min-w-full text-sm">
-            <thead class="text-left text-xs uppercase tracking-wider text-muted"><tr><th class="px-4 py-3">Account</th><th class="px-4 py-3">Roles</th><th class="px-4 py-3">Status</th><th class="px-4 py-3">Last sign-in</th><th class="px-4 py-3">Joined</th></tr></thead>
+            <thead class="text-left text-xs uppercase tracking-wider text-muted"><tr><th class="px-4 py-3">{{ __('Account') }}</th><th class="px-4 py-3">{{ __('Roles') }}</th><th class="px-4 py-3">{{ __('Status') }}</th><th class="px-4 py-3">{{ __('Two-factor') }}</th><th class="px-4 py-3">{{ __('Last sign-in') }}</th><th class="px-4 py-3">{{ __('Joined') }}</th></tr></thead>
             <tbody class="divide-glass">
                 @forelse ($users as $u)
                     <tr>
                         <td class="px-4 py-3"><a href="{{ route('admin.users.show', $u) }}" class="font-medium text-ink hover:underline">{{ $u->name }}</a><br><span class="text-xs text-muted">{{ $u->email }}{{ $u->username ? ' · @'.$u->username : '' }}</span></td>
-                        <td class="px-4 py-3 text-xs text-muted">{{ implode(', ', $u->roleNames()) ?: '—' }}</td>
-                        <td class="px-4 py-3">@if ($u->isSuspended())<span class="chip-red">suspended</span>@else<span class="chip-green">active</span>@endif</td>
-                        <td class="px-4 py-3 text-xs text-muted">{{ $u->last_login_at?->diffForHumans() ?? 'never' }}</td>
-                        <td class="px-4 py-3 text-xs text-muted">{{ $u->created_at->format('j M Y') }}</td>
+                        <td class="px-4 py-3 text-xs text-muted">{{ \App\Support\HubNav::roles($u) ?: '—' }}</td>
+                        <td class="px-4 py-3">{!! $statusChip($u) !!}</td>
+                        <td class="px-4 py-3">{!! $twoFactor($u) !!}</td>
+                        <td class="px-4 py-3 text-xs text-muted">{{ $u->last_login_at ? \Hop\Ui\Format::ago($u->last_login_at) : __('Never') }}</td>
+                        <td class="px-4 py-3 text-xs text-muted">{{ \Hop\Ui\Format::date($u->created_at) }}</td>
                     </tr>
                 @empty
-                    <tr><td colspan="5" class="px-4 py-6 text-center text-muted">No accounts match.</td></tr>
+                    <tr><td colspan="6" class="px-4 py-6 text-center text-muted">{{ __('No accounts match.') }}</td></tr>
                 @endforelse
             </tbody>
         </table>

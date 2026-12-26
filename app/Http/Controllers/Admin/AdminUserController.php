@@ -34,7 +34,7 @@ class AdminUserController extends Controller
             ->orderByDesc('created_at')
             ->paginate(25)->withQueryString();
 
-        return view('admin.users.index', ['users' => $users, 'q' => $q, 'registryWarnings' => EventRegistry::warnings()]);
+        return view('admin.users.index', ['users' => $users, 'q' => $q, 'registryProblems' => EventRegistry::problems()]);
     }
 
     public function show(User $user): View

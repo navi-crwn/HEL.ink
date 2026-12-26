@@ -150,7 +150,8 @@ test('hop:watch prints the warning and the admin accounts page shows it', functi
 
     $admin = User::factory()->admin()->create();
     $this->withoutVite()->actingAs($admin)->withSession(['2fa_verified' => true])->get('/admin/users')
-        ->assertOk()->assertSee('Some apps will not hear about account changes')->assertSee('pixelhop: no row');
+        ->assertOk()->assertSee('Some apps may not know about recent account changes')
+        ->assertSee('PixelHop is not fully connected')->assertSee('pixelhop: no row'); // plain words first, the log line under Technical details
 });
 
 test('the admin accounts page shows no warning when the event apps have their rows', function () {

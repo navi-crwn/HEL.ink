@@ -48,7 +48,6 @@ test('the two-factor challenge does not nest the sign-out form inside the code f
 
 test('forms have a submit button and the announcement title input has a type', function () {
     $user = User::factory()->create();
-    expect(hubPage($this, '/profile', $user))->not->toContain('id="send-verification"');
     expect(hubPage($this, '/settings', $user))->toMatch('#<form[^>]*profile/avatar[^>]*>.*?<button[^>]*type="submit"#s');
     expect(hubPage($this, '/admin/announcements', User::factory()->admin()->create()))->toContain('id="a-title" name="title" type="text"');
 });

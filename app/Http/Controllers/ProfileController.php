@@ -19,7 +19,6 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Redirect;
-use Illuminate\View\View;
 
 use function Illuminate\Support\defer;
 
@@ -27,11 +26,10 @@ class ProfileController extends Controller
 {
     public function __construct(private readonly UserDeletion $deletion) {}
 
-    public function edit(Request $request): View
+    /** The old Breeze account page is gone (HUB2-07): one account page, Settings → Account. Old links and bookmarks land there. */
+    public function edit(Request $request): RedirectResponse
     {
-        return view('profile.edit', [
-            'user' => $request->user(),
-        ]);
+        return redirect()->to(route('settings').'#account', 301);
     }
 
     public function update(ProfileUpdateRequest $request): RedirectResponse
@@ -86,7 +84,7 @@ class ProfileController extends Controller
 
         $rawBack = trim(Input::text($request->input('_back')));
         $safeBack = $rawBack !== '' ? HopSsoController::safePath($rawBack) : '';
-        $back = ($safeBack !== '' && ($safeBack !== '/' || $rawBack === '/')) ? $safeBack : route('profile.edit');
+        $back = ($safeBack !== '' && ($safeBack !== '/' || $rawBack === '/')) ? $safeBack : route('settings').'#account';
 
         return Redirect::to($back)->with('status', 'profile-updated');
     }

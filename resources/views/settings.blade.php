@@ -460,13 +460,24 @@
                     <div class="flex items-center justify-between">
                         <div>
                             <h3 class="text-base font-semibold text-ink">{{ __('Activity log') }}</h3>
-                            <p class="text-sm text-muted">{{ __('The latest 50 actions on your account. Pick dates to see older ones.') }}</p>
+                            <p class="text-sm text-muted">{{ __('25 actions a page, newest first. Pick a type or dates to narrow the list.') }}</p>
                         </div>
                     </div>
                     <form method="GET" action="{{ route('settings') }}#activity" class="glass-inset rounded-xl p-4">
                         <input type="hidden" name="tab" value="activity">
                         {{-- Dates are short fields; the buttons sit on their row at the same height. --}}
                         <div class="flex flex-wrap items-end gap-3">
+                            @if (count($activityTypes) > 1 || $activityType !== '')
+                                <div class="field-short">
+                                    <label for="activity-type" class="label">{{ __('Type') }}</label>
+                                    <select id="activity-type" name="activity_type" class="input">
+                                        <option value="">{{ __('All') }}</option>
+                                        @foreach ($activityTypes as $type)
+                                            <option value="{{ $type }}" @selected($activityType === $type)>{{ $actionLabels[$type] ?? ucfirst($type) }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            @endif
                             <div class="field-short">
                                 <label for="fsettin-15" class="label">{{ __('From date') }}</label>
                                 <input id="fsettin-15" type="date" name="activity_from" value="{{ $activityFrom }}" class="input tabular-nums">
@@ -501,6 +512,21 @@
                             <p class="text-sm text-muted">{{ __('No activity in this period.') }}</p>
                         @endforelse
                     </div>
+                    @if ($activityLogs->hasPages())
+                        <nav class="flex items-center justify-between gap-2" aria-label="{{ __('Activity log pages') }}">
+                            @if ($activityLogs->onFirstPage())
+                                <span class="btn-ghost pointer-events-none opacity-50" aria-disabled="true">{{ __('Back') }}</span>
+                            @else
+                                <a href="{{ $activityLogs->previousPageUrl() }}" rel="prev" class="btn-ghost">{{ __('Back') }}</a>
+                            @endif
+                            <span class="text-xs text-muted">{{ __('Page :page', ['page' => $activityLogs->currentPage()]) }}</span>
+                            @if ($activityLogs->hasMorePages())
+                                <a href="{{ $activityLogs->nextPageUrl() }}" rel="next" class="btn-ghost">{{ __('Next') }}</a>
+                            @else
+                                <span class="btn-ghost pointer-events-none opacity-50" aria-disabled="true">{{ __('Next') }}</span>
+                            @endif
+                        </nav>
+                    @endif
                 </div>
                 <div x-show="tab === 'login'" x-cloak class="space-y-4 p-5">
                     <div>

@@ -1264,5 +1264,12 @@
     "Account suspended": "Compte suspendu",
     "Your HOP ID is suspended, so you cannot sign in to HEL.ink or any HOP app right now.": "Votre HOP ID est suspendu : vous ne pouvez pas vous connecter à HEL.ink ni à aucune app HOP pour le moment.",
     "If you think this is a mistake, write to :email from the address of your account. We will look at it and reply.": "Si vous pensez qu’il s’agit d’une erreur, écrivez à :email depuis l’adresse e-mail de votre compte. Nous examinerons votre demande et vous répondrons.",
-    "Back to sign in": "Retour à la connexion"
+    "Back to sign in": "Retour à la connexion",
+    "Type": "Type",
+    "Back": "Précédent",
+    "Next": "Suivant",
+    "Page :page": "Page :page",
+    "Activity log pages": "Pages du journal d’activité",
+    "All": "Tout",
+    "25 actions a page, newest first. Pick a type or dates to narrow the list.": "25 actions par page, les plus récentes d’abord. Choisissez un type ou des dates pour réduire la liste."
 }

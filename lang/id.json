@@ -1264,5 +1264,12 @@
     "Account suspended": "Akun ditangguhkan",
     "Your HOP ID is suspended, so you cannot sign in to HEL.ink or any HOP app right now.": "HOP ID Anda sedang ditangguhkan, jadi untuk sementara Anda tidak bisa masuk ke HEL.ink atau aplikasi HOP mana pun.",
     "If you think this is a mistake, write to :email from the address of your account. We will look at it and reply.": "Kalau menurut Anda ini keliru, kirim email ke :email dari alamat email akun Anda. Kami akan memeriksanya dan membalas.",
-    "Back to sign in": "Kembali ke halaman masuk"
+    "Back to sign in": "Kembali ke halaman masuk",
+    "Type": "Jenis",
+    "Back": "Kembali",
+    "Next": "Berikutnya",
+    "Page :page": "Halaman :page",
+    "Activity log pages": "Halaman log aktivitas",
+    "All": "Semua",
+    "25 actions a page, newest first. Pick a type or dates to narrow the list.": "25 tindakan per halaman, terbaru di atas. Pilih jenis atau tanggal untuk mempersempit daftar."
 }

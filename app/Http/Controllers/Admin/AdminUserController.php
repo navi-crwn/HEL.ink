@@ -49,7 +49,7 @@ class AdminUserController extends Controller
 
     public function suspend(Request $request, User $user): RedirectResponse
     {
-        if ($user->isOwner() || $user->is($request->user())) {
+        if ($user->isOwner() || $user->is($request->user()) || $this->outranks($user, $request->user())) {
             return back()->withErrors(['user' => 'This account cannot be suspended.']);
         }
         DB::transaction(function () use ($user) {
@@ -65,6 +65,9 @@ class AdminUserController extends Controller
 
     public function activate(Request $request, User $user): RedirectResponse
     {
+        if ($this->outranks($user, $request->user())) {
+            return back()->withErrors(['user' => 'Only the owner can reinstate an account that holds a role.']);
+        }
         $user->forceFill(['status' => User::STATUS_ACTIVE])->save();
         ActivityLog::log('activated', 'User', $user->id, 'Reinstated by '.$request->user()->email);
 
@@ -91,11 +94,17 @@ class AdminUserController extends Controller
 
     public function destroy(Request $request, User $user, UserDeletion $deletion): RedirectResponse
     {
-        if ($user->isOwner() || $user->is($request->user())) {
+        if ($user->isOwner() || $user->is($request->user()) || $this->outranks($user, $request->user())) {
             return back()->withErrors(['user' => 'This account cannot be deleted.']);
         }
         $deletion->delete($user);
 
         return redirect()->route('admin.users.index')->with('status', 'Account deleted.');
+    }
+
+    /** An account that holds a role (admin, moderator, support…) can only be suspended, reinstated or deleted by the owner. */
+    private function outranks(User $target, User $actor): bool
+    {
+        return $target->hasAnyRole() && ! $actor->isOwner();
     }
 }

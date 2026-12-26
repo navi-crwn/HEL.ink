@@ -235,6 +235,9 @@ class HopAdminController extends Controller
         if ($action === 'set_roles' && ! $actorUser->isOwner()) {
             return $this->fail('forbidden', 'Only an owner can change roles.', 403);
         }
+        if (in_array($action, ['suspend', 'activate', 'delete'], true) && $user->hasAnyRole() && ! $actorUser?->isOwner()) {
+            return $this->fail('forbidden', 'Only an owner can '.$action.' an account that holds a role.', 403);
+        }
 
         switch ($action) {
             case 'suspend':

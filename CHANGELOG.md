@@ -4,47 +4,47 @@ All notable changes to HEL.ink (the HOP hub and HOP ID) are listed here, written
 
 ## [Unreleased]
 
-### Changed
-- install.sh ends with a checklist of HOP apps to install next to the hub (or `--apps linkhop,biohop`, `--apps none`); with `--yes` and no `--apps` it installs no app and says how to add one.
-- install-family.sh: a numbered checklist (numbers tick, a = all, n = hub only, Enter = go) that also works under curl | bash; `--apps` is checked before anything is installed and each app is installed once; Imperium is offered as the admin panel; every app gets its own port; `--add APP`, `--update` and `--remove APP` work on the family listed in family.list, and start-all.sh starts whatever family.list lists.
-- update.sh registers new event apps (HopAppsSeeder) and shows hop:apps; uninstall.sh lists the apps that still use the hub. `--dry-run` of a fresh install shows every step; `--help` no longer lists hub options the hub does not use.
-- **About, FAQ and help.** They no longer explain HOP as "Hop Easy Link": your account is your HOP ID and the site is HEL.ink, in every language. The sign-in address they mention is this hub's own, so a self-hosted hub no longer points to hub.hel.ink. The project pages and READMEs call the account portal HOP ID. Reason: one name for one thing.
-- **Self-hosted hub, fonts and app marks.** A hub that does not run on hel.ink loads the family fonts, floating tiles and app marks from its own /hop-assets/ instead of hel.ink (HOP_ASSETS_BASE changes this). Reason: a self-hosted hub's visitors were sent to hel.ink for every page.
-- **Goodbye and suspended pages.** Someone still signed in who opens /goodbye goes to their launcher instead of reading that their account was deleted. The suspended page is translated, shorter, and gives this hub's support address (SUPPORT_EMAIL) instead of always support@hel.ink. Both still open for a signed-out visitor, because people land there right after being signed out. Reason: the pages showed their message out of context and in English only.
-- **Settings, activity log.** 25 entries a page with Back and Next, and a type filter next to the dates that lists only the kinds of entry your log has. The filters stay on when you change page. Reason: the list showed 50 entries in one long column.
+## [1.7.0] - 2026-12-27 - A hub that lists only its own apps
 
-### Added
-- `php artisan hop:app-add <app> --url …`, `hop:app-remove` and `hop:apps`: add an app to the hub (its registry row with its own icon, colour and order, its secret, the hub's .env and family.list), take it off again, and list what is there. They replace the tinker lines the installers used.
-- Admin → Apps (`/admin/apps`): the apps of this hub with their status and health; the owner adds one (its secret is shown once, with the command to paste into the app's installer), switches one off or on, and makes a new secret (the old one keeps working for an hour). In all nine languages.
-- The hub creates the moderation tables LinkHop and BioHop share (ip_bans, domain_blacklist, abuse_reports, abuse_flags), so BioHop works without LinkHop.
-- **Joining with existing accounts.** `POST /api/apps/{app}/match-emails`: an app that ran on its own sends its accounts' e-mail addresses, signed with its secret, and learns which already have a HOP ID with a confirmed e-mail. Nothing else about the accounts is returned; up to 500 addresses and 10 requests a minute. Reason: the installer can now say who will be linked before the app joins. See docs/self-hosting.md.
+A new hub now walks its owner through the first steps, and a self-hosted hub no longer sends anyone to hel.ink.
 
 ### Added
 
-- **Set up your hub.** On a new hub the owner now sees a short checklist on the launcher instead of an empty "My apps": choose and install apps, connect them, turn on two-factor and invite people, with a button to Admin → Apps. It also says when e-mails are only written to the log and when the app checks have not run yet. Reason: a fresh hub showed six apps that were not there and gave the owner no next step.
-- **Welcome page.** After sign-up a new account sees a short HOP ID welcome in its own language (your account, your apps, keep it safe) with one button to the launcher. Reason: the old page was a LinkHop tour in English.
-- **Admin menu.** Admins now have an Admin group in the sidebar (Accounts, Manage announcements and, for the owner, Apps) and an Admin entry in the account menu. Reason: the admin pages could only be reached by typing their address.
-- **Cancel two-factor setup.** A started two-factor setup can be cancelled, and a wrong code is shown under the code field in plain words. Reason: a half-finished setup could not be undone.
+- **Set up your hub.** On a new hub the owner sees a short checklist on the launcher instead of an empty "My apps": choose and install apps, connect them, turn on two-factor and invite people, with a button to Admin → Apps. It also says when e-mails are only written to the log and when the app checks have not run yet. Before this, a fresh hub showed six apps that were not there and gave the owner nothing to do next.
+- **Admin → Apps.** The page at /admin/apps lists the apps of this hub with their status and health. The owner can add an app (its secret is shown once, together with the command to paste into the app's installer), switch an app off or on, and make a new secret; the old secret keeps working for one hour. The page is in all nine languages.
+- **Admin menu.** Admins have an Admin group in the sidebar (Accounts, Manage announcements and, for the owner, Apps) and an Admin entry in the account menu. The admin pages could only be reached by typing their address before.
+- **Welcome page.** After sign-up a new account sees a short HOP ID welcome in its own language (your account, your apps, how to keep it safe) with one button to the launcher. The old page was a LinkHop tour in English.
+- **Cancel two-factor setup.** You can cancel a two-factor setup you started, and a wrong code is explained in plain words under the code field. A half-finished setup could not be undone before.
+- **Commands for self-hosters.** php artisan hop:app-add (with --url) adds an app to the hub: its row in the app list with its own icon, colour and order, its secret, the hub's .env and family.list. hop:app-remove takes it off again and hop:apps lists what is there. These replace the tinker lines the installers used to run.
+- **Moderation tables.** The hub now creates the moderation tables that LinkHop and BioHop share (IP bans, blocked domains, abuse reports and flags), so BioHop works on a hub without LinkHop.
+- **Joining with existing accounts.** An app that ran on its own can send its accounts' e-mail addresses to POST /api/apps/{app}/match-emails, signed with its secret, and learn which of them already have a HOP ID with a confirmed e-mail. Nothing else about the accounts comes back. A request holds up to 500 addresses, and an app can send 10 requests a minute. The installer uses this to say who will be linked before the app joins. The self-hosting guide (self-hosting.md in the docs folder) explains the details.
 
 ### Changed
 
-- **Only the apps this hub runs.** The sidebar, the launcher, the footer and the public product pages list only the apps that are installed and switched on here, at this hub's own addresses. "Open Imperium" shows only when Imperium is installed. A self-hosted hub never links to hel.ink. Reason: dead links and links to someone else's site.
-- **One name.** The account is called HOP ID and the site HEL.ink everywhere; "Hop Easy Link" is gone from the menus and page titles. Reason: three names for one thing.
-- **Sidebar foot.** Help, Feedback, Terms, Privacy, Changelog and GitHub now sit under one "More", followed by "Part of HEL.ink". The colour choice moved to the account menu and the second Announcements link is gone. Reason: the foot was longer than the menu.
-- **Sign-up.** The Terms open in a new tab without ticking the box, the tick and what you typed stay after a failed attempt, and the button explains what is missing instead of staying grey. "Continue with Google" shows only when Google sign-in is set up. Reason: people could not read the terms before agreeing, and the Google button led to an error.
-- **Launcher.** Delete account moved to Settings (the launcher links to Manage data); app cards show what the app does instead of its address, and only the owner sees "Not checked yet". Reason: a destructive button sat next to everyday ones, and "Unknown" alarmed members.
-- **Accounts page.** It is translated, shows whether an e-mail is verified and whether two-factor is on, uses cards on phones, explains app problems in plain words with the technical details folded away, and asks before suspending or deleting an account. Reason: the page was English-only and hard to use on a phone.
-- **Error pages.** 403, 404 and 500 use the family error page with Back, the way home, Status and Help. Reason: a dead end with no way back.
-- **Feedback.** The form starts with Problem chosen. Reason: most reports are problems.
+- **Only the apps this hub runs.** The sidebar, the launcher, the footer and the public product pages list only the apps that are installed and switched on here, at this hub's own addresses. "Open Imperium" shows only when Imperium is installed. A self-hosted hub never links to hel.ink, so its visitors no longer meet dead links or links to someone else's site.
+- **One name.** The account is called HOP ID and the site HEL.ink everywhere. "Hop Easy Link" is gone from the menus, the page titles, About, FAQ and Help in every language, and the project pages and READMEs call the account portal HOP ID.
+- **About, FAQ and Help.** The sign-in address these pages mention is this hub's own, so a self-hosted hub no longer points to hub.hel.ink.
+- **Fonts and app marks on a self-hosted hub.** A hub that does not run on hel.ink loads the family fonts, floating tiles and app marks from its own /hop-assets/ (HOP_ASSETS_BASE changes this). Its visitors used to fetch them from hel.ink on every page.
+- **Sidebar foot.** Help, Feedback, Terms, Privacy, Changelog and GitHub now sit under one "More", followed by "Part of HEL.ink". The colour choice moved to the account menu and the second Announcements link is gone. The foot used to be longer than the menu.
+- **Sign-up.** The Terms open in a new tab without ticking the box, so you can read them before you agree. The tick and what you typed stay after a failed attempt, and the button says what is missing instead of staying grey. "Continue with Google" shows only when Google sign-in is set up; before, it could lead to an error.
+- **Launcher.** Delete account moved to Settings, and the launcher links to Manage data instead, so the button no longer sits next to everyday ones. App cards say what the app does instead of showing its address, and only the owner sees "Not checked yet" (members used to see "Unknown").
+- **Accounts page.** The page is translated, shows whether an e-mail is verified and whether two-factor is on, uses cards on phones, explains app problems in plain words with the technical details folded away, and asks before it suspends or deletes an account.
+- **Settings, activity log.** The log shows 25 entries a page with Back and Next, and a type filter next to the dates lists only the kinds of entry your log has. The filters stay on when you change page. It used to show 50 entries in one long column.
+- **Goodbye and suspended pages.** If you are still signed in and open /goodbye, you go to your launcher instead of reading that your account was deleted. The suspended page is translated, shorter, and gives this hub's support address (SUPPORT_EMAIL) instead of always support@hel.ink. Both pages still open when you are signed out, because people land there right after being signed out.
+- **Error pages.** The 403, 404 and 500 pages use the family error page, with Back, the way home, Status and Help, instead of a dead end.
+- **Feedback.** The form starts with Problem chosen, since most reports are problems.
+- **Installing the hub.** install.sh ends with a checklist of HOP apps to install next to the hub. You can also name them with --apps linkhop,biohop, or install none with --apps none. With --yes and no --apps it installs no app and tells you how to add one later.
+- **Installing the family.** install-family.sh shows a numbered checklist: type numbers to tick apps, a for all, n for the hub only, and Enter to start. It also works when piped from curl into bash. The --apps list is checked before anything is installed, each app is installed once, Imperium is offered as the admin panel, and every app gets its own port. --add APP, --update and --remove APP work on the apps listed in family.list, and start-all.sh starts whatever family.list lists.
+- **Updating and removing.** update.sh registers newly added apps so they receive account events, and shows the app list (hop:apps) at the end. uninstall.sh lists the apps that still use the hub. A dry run (--dry-run) of a fresh install shows every step, and --help no longer lists hub options the hub does not use.
 
 ### Fixed
 
-- **Profile photo.** When a photo does not load, the initial is shown instead of a broken image. Reason: a broken picture icon.
-- **Imperium, owner filter.** Filtering accounts by the owner role now finds the owner named by SUPERADMIN_EMAIL, as long as no owner role has been given yet. Reason: the list said "Nothing matches" although the owner exists.
+- **Profile photo.** When a photo does not load, your initial is shown instead of a broken picture.
+- **Imperium, owner filter.** Filtering accounts by the owner role now finds the owner named in SUPERADMIN_EMAIL as long as no one has been given the owner role yet. The list used to say "Nothing matches" although the owner exists.
 
 ### Removed
 
-- **/profile.** The old profile page now sends you to Settings, where the same things live. Reason: two pages for the same settings.
+- **/profile.** The old profile page now sends you to Settings, where the same settings live.
 
 ## [1.6.0] - 2026-11-16 - Send feedback from every app
 

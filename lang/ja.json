@@ -1271,5 +1271,6 @@
     "Page :page": ":page ページ",
     "Activity log pages": "アクティビティログのページ",
     "All": "すべて",
-    "25 actions a page, newest first. Pick a type or dates to narrow the list.": "1 ページに 25 件、新しい順。種類や日付で絞り込めます。"
+    "25 actions a page, newest first. Pick a type or dates to narrow the list.": "1 ページに 25 件、新しい順。種類や日付で絞り込めます。",
+    "There is no setup waiting for a code. Turn on two-factor to start again.": "コードを待っている設定はありません。もう一度始めるには二段階認証をオンにしてください。"
 }

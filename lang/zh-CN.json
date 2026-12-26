@@ -1271,5 +1271,6 @@
     "Page :page": "第 :page 页",
     "Activity log pages": "活动日志分页",
     "All": "全部",
-    "25 actions a page, newest first. Pick a type or dates to narrow the list.": "每页 25 条，最新的在前。可按类型或日期筛选。"
+    "25 actions a page, newest first. Pick a type or dates to narrow the list.": "每页 25 条，最新的在前。可按类型或日期筛选。",
+    "There is no setup waiting for a code. Turn on two-factor to start again.": "没有等待验证码的设置。请重新开启两步验证。"
 }

@@ -1271,5 +1271,6 @@
     "Page :page": "Page :page",
     "Activity log pages": "Activity log pages",
     "All": "All",
-    "25 actions a page, newest first. Pick a type or dates to narrow the list.": "25 actions a page, newest first. Pick a type or dates to narrow the list."
+    "25 actions a page, newest first. Pick a type or dates to narrow the list.": "25 actions a page, newest first. Pick a type or dates to narrow the list.",
+    "There is no setup waiting for a code. Turn on two-factor to start again.": "There is no setup waiting for a code. Turn on two-factor to start again."
 }

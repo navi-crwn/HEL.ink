@@ -1271,5 +1271,6 @@
     "Page :page": "Страница :page",
     "Activity log pages": "Страницы журнала действий",
     "All": "Все",
-    "25 actions a page, newest first. Pick a type or dates to narrow the list.": "25 действий на странице, сначала новые. Выберите тип или даты, чтобы сузить список."
+    "25 actions a page, newest first. Pick a type or dates to narrow the list.": "25 действий на странице, сначала новые. Выберите тип или даты, чтобы сузить список.",
+    "There is no setup waiting for a code. Turn on two-factor to start again.": "Нет настройки, которая ждёт код. Включите двухфакторную защиту, чтобы начать заново."
 }

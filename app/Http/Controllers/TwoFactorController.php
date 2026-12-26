@@ -45,6 +45,13 @@ class TwoFactorController extends Controller
             'code' => 'required|string|size:6',
         ]);
         $user = $request->user();
+        // A second tab can still show the code box after the setup was cancelled or finished in the first one.
+        if ($user->two_factor_confirmed_at) {
+            return back()->withErrors(['code' => __('Two-factor is already on for this account.')])->with('active_tab', '2fa');
+        }
+        if (! $user->two_factor_secret) {
+            return back()->withErrors(['code' => __('There is no setup waiting for a code. Turn on two-factor to start again.')])->with('active_tab', '2fa');
+        }
         $google2fa = new Google2FA;
         $secret = decrypt($user->two_factor_secret);
         $valid = $google2fa->verifyKey($secret, $request->code);

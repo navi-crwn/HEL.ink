@@ -1271,5 +1271,6 @@
     "Page :page": "Halaman :page",
     "Activity log pages": "Halaman log aktivitas",
     "All": "Semua",
-    "25 actions a page, newest first. Pick a type or dates to narrow the list.": "25 tindakan per halaman, terbaru di atas. Pilih jenis atau tanggal untuk mempersempit daftar."
+    "25 actions a page, newest first. Pick a type or dates to narrow the list.": "25 tindakan per halaman, terbaru di atas. Pilih jenis atau tanggal untuk mempersempit daftar.",
+    "There is no setup waiting for a code. Turn on two-factor to start again.": "Tidak ada penyiapan yang menunggu kode. Aktifkan verifikasi dua langkah untuk mulai lagi."
 }

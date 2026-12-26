@@ -39,11 +39,11 @@ curl -fsSL https://raw.githubusercontent.com/navi-crwn/HEL.ink/main/install-fami
 
 ## What is HEL.ink?
 
-**HEL.ink** (Hop Easy Link) is the home and account portal of the **HOP** family of privacy-respecting, self-hostable web applications.
+**HEL.ink** is the home and account portal of the **HOP** family of privacy-respecting, self-hostable web applications.
 
 This repository serves as the **ecosystem hub**:
 1. **Public home page (`hel.ink`)**: Introduces the family, guides new users, and hosts centralized family branding and typography assets.
-2. **Account portal (`hub.hel.ink`)**: Issues signed single sign-on (SSO) tickets for member apps, manages HOP ID user profiles, 2FA, password resets, and session termination.
+2. **HOP ID (`hub.hel.ink`)**: The account portal. Issues signed single sign-on (SSO) tickets for member apps, manages HOP ID user profiles, 2FA, password resets, and session termination.
 3. **Shared packages (`hop-auth`, `hop-ui`, `hop-safety`)**: Provides foundational authentication, UI layouts, navigation switchers, and threat scanning across all Laravel-based HOP apps.
 
 <a id="features"></a>
@@ -84,7 +84,7 @@ Open `.env` (detailed in `.env.example`) to configure essential settings:
 | Key | Description |
 |---|---|
 | `APP_URL` | Public front-facing address (`https://hel.ink`) |
-| `HUB_HOST` | Hostname for the accounts portal (`hub.hel.ink`) |
+| `HUB_HOST` | Hostname for HOP ID sign-in (`hub.hel.ink` on hel.ink) |
 | `HOP_SSO_SECRET` | Secret key (32+ random characters) for signing SSO tickets |
 | `HOP_FEEDBACK_ENABLED` | `true` (default) shows the Feedback form at `/feedback`; it also needs Imperium registered. `false` switches it off |
 | `DB_CONNECTION`, `DB_*` | Database connection settings |

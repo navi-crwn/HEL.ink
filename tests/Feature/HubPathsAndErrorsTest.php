@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use Hop\Ui\Locales;
+use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
@@ -97,7 +98,7 @@ test('literal __() texts in views are in the catalog, except the recorded baseli
         foreach ($m[1] as $text) {
             $text = stripcslashes($text);
             // A group key (lang/<locale>/<group>.php, e.g. admin-apps.title) counts when the English file has it.
-            if (! array_key_exists($text, $en) && ! str_contains($text, '$') && ! \Illuminate\Support\Facades\Lang::has($text, 'en', false)) {
+            if (! array_key_exists($text, $en) && ! str_contains($text, '$') && ! Lang::has($text, 'en', false)) {
                 $found[$text] = true;
             }
         }

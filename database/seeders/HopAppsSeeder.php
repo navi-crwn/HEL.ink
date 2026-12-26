@@ -12,6 +12,9 @@ use Illuminate\Database\Seeder;
  * Secrets come from the environment (HOP_SSO_SECRET_<APP>, or the shared HOP_SSO_SECRET for LinkHop and
  * BioHop), never from here. Run it after LinkHop and BioHop run hop/auth's event receiver.
  * It also registers Imperium, the optional admin panel, when HOP_CONTROL_URL and HOP_SSO_SECRET_IMPERIUM are set.
+ *
+ * To add one app with its own secret (NoteHop, FileHop, PayHop, Imperium), use `php artisan hop:app-add <app> --url …`
+ * instead: it makes the secret, so nothing has to be put into .env first. update.sh runs this seeder after every update.
  */
 class HopAppsSeeder extends Seeder
 {

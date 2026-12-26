@@ -29,7 +29,7 @@ final class EventRegistry
                 return ['The apps table cannot be read, so it is unknown which apps receive account events.'];
             }
             if (! $row) {
-                $out[] = "{$slug}: no row in the apps table, so it gets no account events (suspend, delete, sign-out). Run the HopAppsSeeder.";
+                $out[] = "{$slug}: no row in the apps table, so it gets no account events (suspend, delete, sign-out). Add it with: php artisan hop:app-add {$slug} --url <its address> (or run the HopAppsSeeder).";
             } elseif (! $row->can('events')) {
                 $out[] = "{$slug}: its apps row has no \"events\" capability, so it gets no account events. Add it to the row's capabilities.";
             } elseif (! $row->isConfigured()) {

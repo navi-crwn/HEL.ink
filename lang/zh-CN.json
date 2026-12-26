@@ -1264,5 +1264,12 @@
     "Account suspended": "账户已停用",
     "Your HOP ID is suspended, so you cannot sign in to HEL.ink or any HOP app right now.": "你的 HOP ID 已被停用，暂时无法登录 HEL.ink 或任何 HOP 应用。",
     "If you think this is a mistake, write to :email from the address of your account. We will look at it and reply.": "如果你认为这是误判，请用账户的邮箱地址发邮件到 :email，我们会核实并回复。",
-    "Back to sign in": "返回登录"
+    "Back to sign in": "返回登录",
+    "Type": "类型",
+    "Back": "上一页",
+    "Next": "下一页",
+    "Page :page": "第 :page 页",
+    "Activity log pages": "活动日志分页",
+    "All": "全部",
+    "25 actions a page, newest first. Pick a type or dates to narrow the list.": "每页 25 条，最新的在前。可按类型或日期筛选。"
 }

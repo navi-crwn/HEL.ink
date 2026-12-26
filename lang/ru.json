@@ -1264,5 +1264,12 @@
     "Account suspended": "Аккаунт заблокирован",
     "Your HOP ID is suspended, so you cannot sign in to HEL.ink or any HOP app right now.": "Ваш HOP ID заблокирован, поэтому сейчас вы не можете войти ни в HEL.ink, ни в приложения HOP.",
     "If you think this is a mistake, write to :email from the address of your account. We will look at it and reply.": "Если вы считаете, что это ошибка, напишите на :email с адреса, привязанного к аккаунту. Мы проверим и ответим.",
-    "Back to sign in": "Вернуться ко входу"
+    "Back to sign in": "Вернуться ко входу",
+    "Type": "Тип",
+    "Back": "Назад",
+    "Next": "Далее",
+    "Page :page": "Страница :page",
+    "Activity log pages": "Страницы журнала действий",
+    "All": "Все",
+    "25 actions a page, newest first. Pick a type or dates to narrow the list.": "25 действий на странице, сначала новые. Выберите тип или даты, чтобы сузить список."
 }

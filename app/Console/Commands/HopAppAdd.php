@@ -43,6 +43,11 @@ class HopAppAdd extends Command
         try {
             $r = AppRegistrar::add($slug, $url, $this->option('secret') ?: null, (bool) $this->option('rotate'), ! $this->option('no-env'));
             if ($this->option('dir') || $this->option('port')) {
+                // One copy of each app per hub: a second install of it takes over the slot. Say so, also with --print-secret.
+                $before = AppRegistrar::family()[$slug]['dir'] ?? '';
+                if ($before !== '' && $before !== rtrim((string) $this->option('dir'), '/') && is_dir($before)) {
+                    fwrite(STDERR, "Note: {$slug} was listed in {$before}; the hub now uses the one in {$this->option('dir')}. Stop or uninstall the old one.\n");
+                }
                 AppRegistrar::familyPut($slug, (string) $this->option('port'), (string) $this->option('dir'));
             }
         } catch (\InvalidArgumentException $e) {

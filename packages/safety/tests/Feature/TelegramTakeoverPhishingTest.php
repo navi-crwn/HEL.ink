@@ -57,6 +57,7 @@ it('does not call ordinary text or addresses phishing', function (string $url, s
 ]);
 
 it('blocks the takeover domain and its subdomains from the bundled blacklist without a database table', function () {
+    Schema::dropIfExists('domain_blacklist');   // the hub creates it (shared with LinkHop and BioHop); this case is an app without it
     expect(Schema::hasTable('domain_blacklist'))->toBeFalse();
     $safety = app(LinkSafety::class);
 
@@ -68,6 +69,7 @@ it('blocks the takeover domain and its subdomains from the bundled blacklist wit
 });
 
 it('keeps reading the shared domain_blacklist table next to the bundled list', function () {
+    Schema::dropIfExists('domain_blacklist');
     Schema::create('domain_blacklist', function ($table) {
         $table->id();
         $table->string('domain');

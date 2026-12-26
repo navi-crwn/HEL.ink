@@ -18,19 +18,22 @@
     <div class="min-w-0">
         {{-- Without a saved timezone the server cannot know the hour: the browser picks the greeting. --}}
         <h1 class="page-title" @unless ($user->timezone) x-data x-init="const h = new Date().getHours(); $el.innerHTML = @js($greetings)[h < 11 ? 'morning' : h < 18 ? 'afternoon' : 'evening']" @endunless>{!! $greetings[$period] !!}</h1>
-        <p class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-muted" role="status">
-            <span class="inline-block h-2 w-2 shrink-0 rounded-full {{ $tone }}" aria-hidden="true"></span>
-            <span>
-                @if ($summary['state'] === 'ok')
-                    {{ trans_choice('{1} :count app running, all normal|[2,*] :count apps running, all normal', $summary['up'], ['count' => $summary['up']]) }}
-                @elseif ($summary['state'] === 'problem')
-                    {{ __('Problem with :apps', ['apps' => implode(', ', $summary['down'])]) }}
-                @else
-                    {{ __('Status checks have not run yet') }}
-                @endif
-            </span>
-            <a href="{{ route('status') }}" class="tap underline decoration-dotted underline-offset-2 hover:text-ink">{{ __('Status page') }}</a>
-        </p>
+        {{-- Nothing alarming for people while no check has run; the owner's setup card says what to do (HUB2-11). --}}
+        @if ($apps !== [] && ($summary['state'] !== 'unknown' || $setup))
+            <p class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-muted" role="status">
+                <span class="inline-block h-2 w-2 shrink-0 rounded-full {{ $tone }}" aria-hidden="true"></span>
+                <span>
+                    @if ($summary['state'] === 'ok')
+                        {{ trans_choice('{1} :count app running, all normal|[2,*] :count apps running, all normal', $summary['up'], ['count' => $summary['up']]) }}
+                    @elseif ($summary['state'] === 'problem')
+                        {{ __('Problem with :apps', ['apps' => implode(', ', $summary['down'])]) }}
+                    @else
+                        {{ __('We have not checked your apps yet') }}
+                    @endif
+                </span>
+                <a href="{{ route('status') }}" class="tap underline decoration-dotted underline-offset-2 hover:text-ink">{{ __('Status page') }}</a>
+            </p>
+        @endif
     </div>
 
     <x-flash />
@@ -78,25 +81,79 @@
         </section>
     @endif
 
+    {{-- The owner's "Set up your hub" card (HUB2-02): while a step is open. On a hub without apps it takes the place of
+         "My apps", which would be an empty heading. --}}
+    @if ($setup && $setup['done'] < $setup['total'])
+        <section class="glass-card min-w-0" aria-labelledby="setup-title" data-hub-setup>
+            <div class="flex flex-wrap items-center gap-4">
+                <div class="relative h-14 w-14 shrink-0" role="img" aria-label="{{ __(':done of :total done', ['done' => $setup['done'], 'total' => $setup['total']]) }}">
+                    <svg viewBox="0 0 36 36" class="h-14 w-14 -rotate-90" fill="none" stroke-width="3.4" aria-hidden="true">
+                        <circle cx="18" cy="18" r="15.9155" class="text-slate-900/10 dark:text-white/10" stroke="currentColor"/>
+                        <circle cx="18" cy="18" r="15.9155" class="text-indigo-500" stroke="currentColor" stroke-linecap="round" pathLength="100" stroke-dasharray="{{ $setup['percent'] }} 100"/>
+                    </svg>
+                    <span class="absolute inset-0 grid place-items-center font-mono text-sm font-semibold tabular-nums text-ink" aria-hidden="true">{{ $setup['done'] }}/{{ $setup['total'] }}</span>
+                </div>
+                <div class="min-w-0 flex-1 basis-60">
+                    <h2 id="setup-title" class="section-title">{{ __('Set up your hub') }}</h2>
+                    <p class="mt-0.5 text-sm text-muted">{{ $setup['has_apps'] ? __('A few steps are left before people can use your hub.') : __('Your hub is running. Next, choose the apps it offers.') }}</p>
+                </div>
+                <a href="{{ \App\Support\HubNav::adminAppsUrl() }}" class="btn-primary btn-sm whitespace-nowrap" data-setup-apps>{{ __('Go to Admin → Apps') }}</a>
+            </div>
+            <ol class="mt-4 grid gap-2 sm:grid-cols-2">
+                @foreach ($setup['steps'] as $i => $step)
+                    <li>
+                        <a href="{{ $step['url'] }}" class="glass-inset flex h-full min-h-11 items-start gap-3 rounded-xl px-3 py-2.5 {{ $step['done'] ? 'text-muted' : 'text-ink hover:text-indigo-600 dark:hover:text-indigo-300' }}" data-setup-step="{{ $step['key'] }}">
+                            <span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full border text-xs font-semibold {{ $step['done'] ? 'border-emerald-500 bg-emerald-500 text-white' : 'border-slate-300 dark:border-slate-600' }}" aria-hidden="true">
+                                @if ($step['done'])<svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>@else{{ $i + 1 }}@endif
+                            </span>
+                            <span class="min-w-0">
+                                <span class="block text-sm {{ $step['done'] ? 'line-through' : 'font-medium' }}">{{ __($step['label']) }}<span class="sr-only"> ({{ $step['done'] ? __('done') : __('to do') }})</span></span>
+                                @unless ($step['done'])
+                                    <span class="block break-words text-xs text-muted">{{ __($step['hint'], $step['params'] ?? []) }}</span>
+                                @endunless
+                            </span>
+                        </a>
+                    </li>
+                @endforeach
+            </ol>
+            @if ($setup['notes'] !== [])
+                <ul class="mt-3 space-y-1 text-xs text-muted" data-setup-notes>
+                    @foreach ($setup['notes'] as $note)
+                        <li class="flex gap-2"><span aria-hidden="true">•</span><span>{{ __($note) }}</span></li>
+                    @endforeach
+                </ul>
+            @endif
+        </section>
+    @endif
+
     {{-- My apps --}}
-    <section aria-labelledby="apps-title" class="space-y-3">
-        <h2 id="apps-title" class="section-title">{{ __('My apps') }}</h2>
-        <div class="dash-apps" data-rv-group data-rv-load>
-            @foreach ($apps as $app)
-                <x-app-card :app="$app" :state="$status[$app->slug] ?? null">
-                    @if (! empty($appNumbers[$app->slug]))
-                        <x-slot:stats>
-                            <dl class="flex flex-wrap gap-x-4 gap-y-1">
-                                @foreach ($appNumbers[$app->slug] as $row)
-                                    <div class="min-w-0"><dt class="text-[11px] text-muted">{{ __($row['label']) }}</dt><dd class="font-mono text-sm font-semibold tabular-nums text-ink">{{ $row['value'] }}</dd></div>
-                                @endforeach
-                            </dl>
-                        </x-slot:stats>
-                    @endif
-                </x-app-card>
-            @endforeach
-        </div>
-    </section>
+    @if ($apps !== [])
+        <section aria-labelledby="apps-title" class="space-y-3">
+            <h2 id="apps-title" class="section-title">{{ __('My apps') }}</h2>
+            <div class="dash-apps" data-rv-group data-rv-load>
+                @foreach ($apps as $app)
+                    <x-app-card :app="$app" :state="$status[$app->slug] ?? null" :owner="(bool) $setup">
+                        @if (! empty($appNumbers[$app->slug]))
+                            <x-slot:stats>
+                                <dl class="flex flex-wrap gap-x-4 gap-y-1">
+                                    @foreach ($appNumbers[$app->slug] as $row)
+                                        <div class="min-w-0"><dt class="text-[11px] text-muted">{{ __($row['label']) }}</dt><dd class="font-mono text-sm font-semibold tabular-nums text-ink">{{ $row['value'] }}</dd></div>
+                                    @endforeach
+                                </dl>
+                            </x-slot:stats>
+                        @endif
+                    </x-app-card>
+                @endforeach
+            </div>
+        </section>
+    @elseif (! $setup)
+        <section class="glass flex items-start gap-3 rounded-2xl px-4 py-3" aria-labelledby="apps-title" data-no-apps>
+            <div class="min-w-0">
+                <h2 id="apps-title" class="text-sm font-semibold text-ink">{{ __('No apps yet') }}</h2>
+                <p class="text-xs text-muted">{{ __('The owner of this hub has not added any apps. Your HOP ID is ready for when they do.') }}</p>
+            </div>
+        </section>
+    @endif
 
     <div class="hop-bento dash-grid" data-bare data-rv-load>
         {{-- Account health: the checklist, while a step is open and the person has not hidden it this week.
@@ -200,11 +257,10 @@
             <section class="glass-card min-w-0" aria-labelledby="data-title">
                 <h2 id="data-title" class="section-title">{{ __('Data and privacy') }}</h2>
                 <p class="mt-1 text-xs text-muted">{{ __('Your account data is yours: download a copy, or delete the account for good.') }}</p>
+                {{-- No red Delete button on the launcher (HUB2-16): account actions live in Settings. --}}
                 <div class="mt-3 flex flex-wrap items-center gap-2">
                     <a href="{{ $settings }}#backup" class="btn-outline btn-sm">{{ __('Export my data') }}</a>
-                    @unless ($user->isSuperAdmin())
-                        <a href="{{ $settings }}#delete-account" class="btn-danger-outline btn-sm">{{ __('Delete account') }}</a>
-                    @endunless
+                    <a href="{{ $settings }}#backup" class="btn-link btn-sm" data-manage-data>{{ __('Manage data') }} <span aria-hidden="true">&rarr;</span></a>
                 </div>
             </section>
         </div>

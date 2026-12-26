@@ -22,6 +22,8 @@ class LauncherController extends Controller
         $status = $watchdog->summary();
         $apps = HopApps::all();
         $health = $user->isSuperAdmin() ? null : $dashboard->health();
+        // The owner gets the hub's own checklist instead (HUB2-02): apps, connect, two-factor, people.
+        $setup = $user->isSuperAdmin() ? $dashboard->ownerSetup($apps, $status) : null;
         [$announcement, $announcementsMore] = self::announcementCard($user);
 
         return view('launcher', [
@@ -31,6 +33,7 @@ class LauncherController extends Controller
             'summary' => HubDashboard::status($status),
             'dashboard' => $dashboard,
             'health' => $health,
+            'setup' => $setup,
             // Reminder cards to draw: task still open and not hidden in the last seven days.
             'reminders' => Reminders::due($user, $dashboard, $health),
             'logins' => $dashboard->logins(),

@@ -89,10 +89,12 @@ test('a guest cannot hide anything', function () {
     test()->postJson('/reminders/dismiss', ['key' => 'ann-'.$a->id])->assertUnauthorized();
 });
 
-test('the existing reminder keys still work and the dashboard delete button goes to the delete section', function () {
+test('the existing reminder keys still work and the dashboard has no Delete account button (HUB2-16)', function () {
     $user = User::factory()->create();
     test()->actingAs($user)->withSession(['2fa_verified' => true])->postJson('/reminders/dismiss', ['key' => 'two-factor'])->assertOk();
-    expect(annDashboard($user))->toContain('#delete-account')->and(annDashboard($user))->toMatch('~href="[^"]*#delete-account"[^>]*>\s*Delete account~');
+    $html = annDashboard($user);
+    expect($html)->not->toContain('#delete-account')->not->toMatch('~>\s*Delete account~')
+        ->and($html)->toMatch('~href="[^"]*#backup"[^>]*data-manage-data~');
 });
 
 test('the public announcement pages follow the language', function () {

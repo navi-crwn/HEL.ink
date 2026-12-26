@@ -103,6 +103,64 @@ final class HubDashboard
     }
 
     /**
+     * The owner's "Set up your hub" card (HUB2-02, HUB2-11): the four steps from a fresh install to a hub people use.
+     * Shown while a step is open. `apps` are the visible apps, `status` the watchdog summary. `notes` are the
+     * server-side things only the owner can fix (mail goes to the log, the status checks never ran).
+     *
+     * @param  list<HopApp>  $apps
+     * @param  array<string, array<string, mixed>>  $status
+     * @return array{steps: list<array{key: string, label: string, hint: string, params?: array<string, string>, done: bool, url: string}>, done: int, total: int, percent: int, notes: list<string>, has_apps: bool}
+     */
+    public function ownerSetup(array $apps, array $status): array
+    {
+        $appsUrl = HubNav::adminAppsUrl();
+        $hasApps = $apps !== [];
+        $connected = $hasApps && collect($apps)->every(fn (HopApp $a) => $a->isConfigured());
+        $people = User::query()->whereKeyNot($this->user->getKey())->exists();
+        $steps = [
+            [
+                'key' => 'apps',
+                'label' => 'Choose and install apps',
+                'hint' => 'Pick the apps this hub offers, such as LinkHop for short links',
+                'done' => $hasApps,
+                'url' => $appsUrl,
+            ],
+            [
+                'key' => 'connect',
+                'label' => 'Connect them to the hub',
+                'hint' => 'Each app needs this hub\'s address and its secret, so people can sign in with their HOP ID',
+                'done' => $connected,
+                'url' => $appsUrl,
+            ],
+            [
+                'key' => 'two-factor',
+                'label' => 'Turn on two-factor',
+                'hint' => 'The owner account can change everything, so protect it with a code from your phone',
+                'done' => $this->user->hasTwoFactor(),
+                'url' => route('settings').'#2fa',
+            ],
+            [
+                'key' => 'invite',
+                'label' => 'Invite people',
+                'hint' => 'Send people the sign-up page: :url',
+                'params' => ['url' => route('register')],
+                'done' => $people,
+                'url' => route('admin.users.index'),
+            ],
+        ];
+        $notes = [];
+        if (config('mail.default') === 'log') {
+            $notes[] = 'Emails are not sent yet: they are written to storage/logs/laravel.log. Set up mail in .env so people get their sign-up links.';
+        }
+        if ($hasApps && collect($status)->every(fn ($row) => ($row['ok'] ?? null) === null)) {
+            $notes[] = 'App checks have not run yet. Start the background jobs: php artisan schedule:work and php artisan queue:work.';
+        }
+        $done = count(array_filter($steps, fn ($s) => $s['done']));
+
+        return ['steps' => $steps, 'done' => $done, 'total' => count($steps), 'percent' => (int) round($done * 100 / count($steps)), 'notes' => $notes, 'has_apps' => $hasApps];
+    }
+
+    /**
      * The account-health checklist. Steps whose state the data cannot tell are not listed
      * (there is no "export your data" step: an export leaves no trace).
      *

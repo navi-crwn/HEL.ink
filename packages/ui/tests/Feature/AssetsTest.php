@@ -36,6 +36,8 @@ test('the dialogs and reminder cards load from hel.ink with SRI', function () {
 });
 
 test('the family section links every app except the current one', function () {
+    // Every app of the manifest is installed here, as on the public family; a self-hosted install lists fewer.
+    config()->set('hop-ui.installed', array_column(Assets::manifest()['apps'] ?? [], 'slug'));
     $html = Blade::render('<x-hop::family current="biohop" />');
 
     expect($html)->toContain('href="https://link.hel.ink"')

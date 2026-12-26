@@ -201,7 +201,7 @@ test('every term and privacy translation keeps its placeholders', function () {
 });
 
 test('consent and sign-up pages show the terms line in the chosen language', function () {
-    // Sign-up: one short sentence, the Terms link next to it (HUB2-06).
+    // Sign-up: one short sentence, the Terms link next to it.
     foreach (['id', 'ja'] as $code) {
         $catalog = json_decode(file_get_contents(base_path("lang/{$code}.json")), true);
         $this->withoutVite()->get('/register?lang='.$code)->assertOk()

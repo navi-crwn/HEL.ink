@@ -6,7 +6,7 @@ use App\Support\AppRegistrar;
 use Illuminate\Support\Facades\Schema;
 
 /*
- * Adding an app to a hub without tinker (INST-05/06/07/13): php artisan hop:app-add / hop:app-remove / hop:apps and
+ * Adding an app to a hub without tinker: php artisan hop:app-add / hop:app-remove / hop:apps and
  * Admin → Apps. They write the registry row (with the app's own icon, colour and order), its secret, the hub's .env
  * and family.list.
  */
@@ -71,7 +71,7 @@ test('running it again keeps the secret; --rotate makes a new one and the old on
         ->and($row->secret_prev_until->isFuture())->toBeTrue();
 });
 
-test('PayHop gets its own icon, colour and order, not FileHop\'s (INST-07)', function () {
+test('PayHop gets its own icon, colour and order, not FileHop\'s', function () {
     $this->artisan('hop:app-add', ['slug' => 'payhop', '--url' => 'http://localhost:8105'])->assertSuccessful();
     $row = HopApp::where('slug', 'payhop')->first();
     expect($row->icon)->toBe('pay')->and($row->color)->toBe('teal')->and($row->sort_order)->toBe(60);
@@ -127,7 +127,7 @@ test('hop:apps lists the registered apps', function () {
     $this->artisan('hop:apps')->expectsOutputToContain('http://localhost:8085')->assertSuccessful();
 });
 
-test('the hub creates the moderation tables LinkHop and BioHop share (INST-02)', function () {
+test('the hub creates the moderation tables LinkHop and BioHop share', function () {
     foreach (['ip_bans', 'domain_blacklist', 'abuse_reports', 'abuse_flags'] as $table) {
         expect(Schema::hasTable($table))->toBeTrue("{$table} is missing");
     }

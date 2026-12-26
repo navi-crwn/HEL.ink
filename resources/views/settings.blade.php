@@ -99,7 +99,7 @@
                             <p class="mt-1 text-xs text-muted">{{ __('One profile for every HOP app: :apps. Changing the email asks you to verify it again.', ['apps' => collect($apps)->pluck('name')->join(', ')]) }}</p>
                         </div>
                         <div class="space-y-5 md:col-span-2">
-                            {{-- A photo that does not load (file missing, storage not linked) falls back to the initial, like the top bar (HUB2-15). --}}
+                            {{-- A photo that does not load (file missing, storage not linked) falls back to the initial, like the top bar. --}}
                             <div class="flex items-center gap-4" x-data="{ broken: false }">
                                 @php $initial = mb_strtoupper(mb_substr($u->name, 0, 1)); @endphp
                                 @if ($u->avatarUrl())

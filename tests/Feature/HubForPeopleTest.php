@@ -43,13 +43,13 @@ test('the shortcut address comes from the config (HOP_IMPERIUM_URL, then HOP_CON
     expect(dashboardFor(hubUser(Role::ADMIN)))->toContain('href="https://citadel.example.com"');
 });
 
-test('without Imperium installed there is no shortcut, and never a production address (HUB2-10)', function () {
+test('without Imperium installed there is no shortcut, and never a production address', function () {
     config()->set('hop.imperium_url', '');
     $html = dashboardFor(hubUser(Role::OWNER));
     expect($html)->not->toContain('data-imperium-shortcut')->not->toContain('imperium.hel.ink');
 });
 
-test('an admin sees the same dashboard sections as a member, plus the hub Admin menu (HUB2-12)', function () {
+test('an admin sees the same dashboard sections as a member, plus the hub Admin menu', function () {
     $member = dashboardFor(hubUser());
     $admin = dashboardFor(hubUser(Role::ADMIN));
     foreach (['My apps', 'Security', 'Recent activity', 'Data and privacy', 'Account health'] as $section) {

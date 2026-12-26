@@ -289,7 +289,7 @@ pick_apps() {
 }
 
 # pick_port VAR START: the first port from START that is free and not taken by this run or family.list.
-# No subshell, so the ports already given out are remembered (INST-01).
+# No subshell, so the ports already given out are remembered.
 USED=''
 pick_port() {
   local p="$2"

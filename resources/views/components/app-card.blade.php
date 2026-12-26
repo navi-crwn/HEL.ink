@@ -17,7 +17,7 @@
         @endif
         <div class="min-w-0 flex-1">
             <h3 class="truncate text-sm font-semibold text-ink">{{ $app->name }}</h3>
-            {{-- What the app is for, not its raw host (HUB2-11). --}}
+            {{-- What the app is for, not its raw host. --}}
             <p class="truncate text-xs text-muted" title="{{ parse_url($app->url, PHP_URL_HOST) }}">{{ $app->tagline !== '' ? __($app->tagline) : parse_url($app->url, PHP_URL_HOST) }}</p>
         </div>
         @if ($ok === null)

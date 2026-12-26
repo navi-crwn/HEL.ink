@@ -275,7 +275,7 @@ if [ ! -f "$DIR/artisan" ]; then
   step "Downloading HEL.ink into $DIR" git clone --depth 1 https://github.com/navi-crwn/HEL.ink.git "$DIR"
 fi
 if ! cd "$DIR" 2>/dev/null; then
-  # A dry run of a fresh install has nothing downloaded: show the remaining steps anyway (INST-14).
+  # A dry run of a fresh install has nothing downloaded: show the remaining steps anyway.
   if [ "$DRY" = 1 ]; then say "   (dry run) the steps below run in $DIR once it is downloaded"; else die "Cannot enter $DIR"; fi
 fi
 

@@ -135,7 +135,8 @@ class UrlGuard
         return (bool) filter_var(
             $ip,
             FILTER_VALIDATE_IP,
-            FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE
+            // GLOBAL_RANGE also refuses CGNAT (100.64.0.0/10, where Tailscale lives), 198.18.0.0/15 and the other non-global ranges.
+            FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE | FILTER_FLAG_GLOBAL_RANGE
         );
     }
 }

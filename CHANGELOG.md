@@ -13,6 +13,31 @@ All notable changes to HEL.ink (the HOP hub and HOP ID) are listed here, written
 - `php artisan hop:app-add <app> --url …`, `hop:app-remove` and `hop:apps`: add an app to the hub (its registry row with its own icon, colour and order, its secret, the hub's .env and family.list), take it off again, and list what is there. They replace the tinker lines the installers used (INST-05, INST-06, INST-07).
 - Admin → Apps (`/admin/apps`): the apps of this hub with their status and health; the owner adds one (its secret is shown once, with the command to paste into the app's installer), switches one off or on, and makes a new secret (the old one keeps working for an hour). In all nine languages.
 - The hub creates the moderation tables LinkHop and BioHop share (ip_bans, domain_blacklist, abuse_reports, abuse_flags), so BioHop works without LinkHop (INST-02).
+### Added
+
+- **Set up your hub.** On a new hub the owner now sees a short checklist on the launcher instead of an empty "My apps": choose and install apps, connect them, turn on two-factor and invite people, with a button to Admin → Apps. It also says when e-mails are only written to the log and when the app checks have not run yet. Reason: a fresh hub showed six apps that were not there and gave the owner no next step.
+- **Welcome page.** After sign-up a new account sees a short HOP ID welcome in its own language (your account, your apps, keep it safe) with one button to the launcher. Reason: the old page was a LinkHop tour in English.
+- **Admin menu.** Admins now have an Admin group in the sidebar (Accounts, Manage announcements and, for the owner, Apps) and an Admin entry in the account menu. Reason: the admin pages could only be reached by typing their address.
+- **Cancel two-factor setup.** A started two-factor setup can be cancelled, and a wrong code is shown under the code field in plain words. Reason: a half-finished setup could not be undone.
+
+### Changed
+
+- **Only the apps this hub runs.** The sidebar, the launcher, the footer and the public product pages list only the apps that are installed and switched on here, at this hub's own addresses. "Open Imperium" shows only when Imperium is installed. A self-hosted hub never links to hel.ink. Reason: dead links and links to someone else's site.
+- **One name.** The account is called HOP ID and the site HEL.ink everywhere; "Hop Easy Link" is gone from the menus and page titles. Reason: three names for one thing.
+- **Sidebar foot.** Help, Feedback, Terms, Privacy, Changelog and GitHub now sit under one "More", followed by "Part of HEL.ink". The colour choice moved to the account menu and the second Announcements link is gone. Reason: the foot was longer than the menu.
+- **Sign-up.** The Terms open in a new tab without ticking the box, the tick and what you typed stay after a failed attempt, and the button explains what is missing instead of staying grey. "Continue with Google" shows only when Google sign-in is set up. Reason: people could not read the terms before agreeing, and the Google button led to an error.
+- **Launcher.** Delete account moved to Settings (the launcher links to Manage data); app cards show what the app does instead of its address, and only the owner sees "Not checked yet". Reason: a destructive button sat next to everyday ones, and "Unknown" alarmed members.
+- **Accounts page.** It is translated, shows whether an e-mail is verified and whether two-factor is on, uses cards on phones, explains app problems in plain words with the technical details folded away, and asks before suspending or deleting an account. Reason: the page was English-only and hard to use on a phone.
+- **Error pages.** 403, 404 and 500 use the family error page with Back, the way home, Status and Help. Reason: a dead end with no way back.
+- **Feedback.** The form starts with Problem chosen. Reason: most reports are problems.
+
+### Fixed
+
+- **Profile photo.** When a photo does not load, the initial is shown instead of a broken image. Reason: a broken picture icon.
+
+### Removed
+
+- **/profile.** The old profile page now sends you to Settings, where the same things live. Reason: two pages for the same settings.
 
 ## [1.6.0] - 2026-11-16 - Send feedback from every app
 

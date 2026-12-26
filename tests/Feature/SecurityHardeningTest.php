@@ -45,3 +45,27 @@ test('the public status error is a short kind without hosts, ports or URLs', fun
     expect(Watchdog::errorKind('cURL error 60: SSL certificate problem'))->toBe('tls');
     expect(Watchdog::errorKind('something else at 192.168.1.1'))->toBe('unreachable');
 });
+
+test('an admin who is not the owner cannot suspend, reinstate or delete another admin', function () {
+    $admin = User::factory()->admin()->create();
+    $other = User::factory()->admin()->create();
+    $this->actingAs($admin)->withSession(['2fa_verified' => true]);
+
+    $this->post(route('admin.users.suspend', $other))->assertSessionHasErrors('user');
+    expect($other->fresh()->status)->toBe(User::STATUS_ACTIVE);
+    $this->delete(route('admin.users.destroy', $other))->assertSessionHasErrors('user');
+    expect(User::find($other->id))->not->toBeNull();
+
+    $other->forceFill(['status' => User::STATUS_SUSPENDED])->save();
+    $this->post(route('admin.users.activate', $other))->assertSessionHasErrors('user');
+    expect($other->fresh()->status)->toBe(User::STATUS_SUSPENDED);
+});
+
+test('the owner can still suspend an admin', function () {
+    $owner = User::factory()->owner()->create();
+    $admin = User::factory()->admin()->create();
+    $this->actingAs($owner)->withSession(['2fa_verified' => true]);
+
+    $this->post(route('admin.users.suspend', $admin))->assertSessionHasNoErrors();
+    expect($admin->fresh()->status)->toBe(User::STATUS_SUSPENDED);
+});

@@ -87,7 +87,7 @@ Route::domain(config('hop.hub_host'))->group(function () use ($marketing) {
     Route::get('/', fn () => auth()->check() ? redirect()->route('dashboard') : redirect()->route('login'))->name('hub.home');
     Route::get('/goodbye', fn () => view('goodbye'))->name('goodbye');
     // Onboarding needs a signed-in user: the page reads the account and the POSTs change it.
-    Route::middleware('auth')->group(function () {
+    Route::middleware(['auth', '2fa'])->group(function () {
         Route::get('/onboarding', fn () => view('auth.onboarding'))->name('onboarding');
         Route::post('/onboarding/skip', fn () => redirect()->route('dashboard'))->name('onboarding.skip');
     });
@@ -107,7 +107,9 @@ Route::domain(config('hop.hub_host'))->group(function () use ($marketing) {
 
     Route::middleware(['auth'])->group(function () {
         Route::get('/two-factor-challenge', [TwoFactorController::class, 'show'])->name('two-factor.show');
-        Route::post('/two-factor-challenge', [TwoFactorController::class, 'verify'])->middleware('throttle:5,1,two-factor')->name('two-factor.verify');
+        Route::post('/two-factor-challenge', [TwoFactorController::class, 'verify'])
+            // 5 a minute, and at most 15 an hour per account: the per-minute limit alone resets forever.
+            ->middleware(['throttle:5,1,two-factor', 'throttle:15,60,two-factor-hour'])->name('two-factor.verify');
     });
     Route::middleware(['auth', '2fa'])->group(function () {
         Route::get('/apps/{app}', [SsoController::class, 'open'])->where('app', '[a-z0-9-]{1,32}')->name('apps.open');

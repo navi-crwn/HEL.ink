@@ -1260,5 +1260,9 @@
     "Can't scan? Type this code into the app": "Tidak bisa memindai? Ketik kode ini di aplikasi",
     "{1} :app missed 1 account change (:what, :when).|[2,*] :app missed :count account changes (last: :what, :when).": "{1} :app melewatkan 1 perubahan akun (:what, :when).|[2,*] :app melewatkan :count perubahan akun (terakhir: :what, :when).",
     "The owner account can't be changed or deleted here.": "Akun pemilik tidak bisa diubah atau dihapus di sini.",
-    "Make a payment QR and split a bill; nothing leaves your browser.": "Buat QR pembayaran dan bagi tagihan; tidak ada yang keluar dari browsermu."
+    "Make a payment QR and split a bill; nothing leaves your browser.": "Buat QR pembayaran dan bagi tagihan; tidak ada yang keluar dari browsermu.",
+    "Account suspended": "Akun ditangguhkan",
+    "Your HOP ID is suspended, so you cannot sign in to HEL.ink or any HOP app right now.": "HOP ID Anda sedang ditangguhkan, jadi untuk sementara Anda tidak bisa masuk ke HEL.ink atau aplikasi HOP mana pun.",
+    "If you think this is a mistake, write to :email from the address of your account. We will look at it and reply.": "Kalau menurut Anda ini keliru, kirim email ke :email dari alamat email akun Anda. Kami akan memeriksanya dan membalas.",
+    "Back to sign in": "Kembali ke halaman masuk"
 }

@@ -1260,5 +1260,9 @@
     "Can't scan? Type this code into the app": "Scannen klappt nicht? Gib diesen Code in der App ein",
     "{1} :app missed 1 account change (:what, :when).|[2,*] :app missed :count account changes (last: :what, :when).": "{1} :app hat 1 Kontoänderung verpasst (:what, :when).|[2,*] :app hat :count Kontoänderungen verpasst (zuletzt: :what, :when).",
     "The owner account can't be changed or deleted here.": "Das Betreiberkonto kann hier nicht geändert oder gelöscht werden.",
-    "Make a payment QR and split a bill; nothing leaves your browser.": "Erstelle einen Zahlungs-QR-Code und teile Rechnungen; nichts verlässt deinen Browser."
+    "Make a payment QR and split a bill; nothing leaves your browser.": "Erstelle einen Zahlungs-QR-Code und teile Rechnungen; nichts verlässt deinen Browser.",
+    "Account suspended": "Konto gesperrt",
+    "Your HOP ID is suspended, so you cannot sign in to HEL.ink or any HOP app right now.": "Deine HOP ID ist gesperrt. Du kannst dich deshalb gerade weder bei HEL.ink noch bei einer HOP-App anmelden.",
+    "If you think this is a mistake, write to :email from the address of your account. We will look at it and reply.": "Wenn du glaubst, dass das ein Fehler ist, schreib an :email, und zwar von der E-Mail-Adresse deines Kontos. Wir prüfen es und antworten dir.",
+    "Back to sign in": "Zurück zur Anmeldung"
 }

@@ -1260,5 +1260,9 @@
     "Can't scan? Type this code into the app": "Can't scan? Type this code into the app",
     "{1} :app missed 1 account change (:what, :when).|[2,*] :app missed :count account changes (last: :what, :when).": "{1} :app missed 1 account change (:what, :when).|[2,*] :app missed :count account changes (last: :what, :when).",
     "The owner account can't be changed or deleted here.": "The owner account can't be changed or deleted here.",
-    "Make a payment QR and split a bill; nothing leaves your browser.": "Make a payment QR and split a bill; nothing leaves your browser."
+    "Make a payment QR and split a bill; nothing leaves your browser.": "Make a payment QR and split a bill; nothing leaves your browser.",
+    "Account suspended": "Account suspended",
+    "Your HOP ID is suspended, so you cannot sign in to HEL.ink or any HOP app right now.": "Your HOP ID is suspended, so you cannot sign in to HEL.ink or any HOP app right now.",
+    "If you think this is a mistake, write to :email from the address of your account. We will look at it and reply.": "If you think this is a mistake, write to :email from the address of your account. We will look at it and reply.",
+    "Back to sign in": "Back to sign in"
 }

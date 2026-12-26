@@ -1260,5 +1260,9 @@
     "Can't scan? Type this code into the app": "Не получается отсканировать? Введите этот код в приложении",
     "{1} :app missed 1 account change (:what, :when).|[2,*] :app missed :count account changes (last: :what, :when).": "{1} :app пропустило 1 изменение аккаунта (:what, :when).|[2,*] :app пропустило изменений аккаунтов: :count (последнее: :what, :when).",
     "The owner account can't be changed or deleted here.": "Аккаунт владельца нельзя изменить или удалить здесь.",
-    "Make a payment QR and split a bill; nothing leaves your browser.": "Создавайте платёжные QR-коды и делите счёт; данные не покидают браузер."
+    "Make a payment QR and split a bill; nothing leaves your browser.": "Создавайте платёжные QR-коды и делите счёт; данные не покидают браузер.",
+    "Account suspended": "Аккаунт заблокирован",
+    "Your HOP ID is suspended, so you cannot sign in to HEL.ink or any HOP app right now.": "Ваш HOP ID заблокирован, поэтому сейчас вы не можете войти ни в HEL.ink, ни в приложения HOP.",
+    "If you think this is a mistake, write to :email from the address of your account. We will look at it and reply.": "Если вы считаете, что это ошибка, напишите на :email с адреса, привязанного к аккаунту. Мы проверим и ответим.",
+    "Back to sign in": "Вернуться ко входу"
 }

@@ -1260,5 +1260,9 @@
     "Can't scan? Type this code into the app": "スキャンできない場合は、このコードをアプリに入力してください",
     "{1} :app missed 1 account change (:what, :when).|[2,*] :app missed :count account changes (last: :what, :when).": "{1} :app は 1 件のアカウント変更を受け取れませんでした（:what、:when）。|[2,*] :app は :count 件のアカウント変更を受け取れませんでした（最後: :what、:when）。",
     "The owner account can't be changed or deleted here.": "オーナーアカウントはここでは変更・削除できません。",
-    "Make a payment QR and split a bill; nothing leaves your browser.": "支払い用 QR を作り、割り勘もできます。データはブラウザーの外に出ません。"
+    "Make a payment QR and split a bill; nothing leaves your browser.": "支払い用 QR を作り、割り勘もできます。データはブラウザーの外に出ません。",
+    "Account suspended": "アカウントは停止されています",
+    "Your HOP ID is suspended, so you cannot sign in to HEL.ink or any HOP app right now.": "HOP ID が停止されているため、現在は HEL.ink にも HOP のアプリにもログインできません。",
+    "If you think this is a mistake, write to :email from the address of your account. We will look at it and reply.": "誤りだと思われる場合は、アカウントのメールアドレスから :email までご連絡ください。確認のうえ返信します。",
+    "Back to sign in": "ログインに戻る"
 }

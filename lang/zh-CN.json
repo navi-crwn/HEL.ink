@@ -1260,5 +1260,9 @@
     "Can't scan? Type this code into the app": "无法扫描？请在应用中输入此代码",
     "{1} :app missed 1 account change (:what, :when).|[2,*] :app missed :count account changes (last: :what, :when).": "{1} :app 漏掉了 1 次账户变更（:what，:when）。|[2,*] :app 漏掉了 :count 次账户变更（最近一次：:what，:when）。",
     "The owner account can't be changed or deleted here.": "所有者账户无法在这里修改或删除。",
-    "Make a payment QR and split a bill; nothing leaves your browser.": "生成付款二维码并分摊账单；所有数据都不会离开你的浏览器。"
+    "Make a payment QR and split a bill; nothing leaves your browser.": "生成付款二维码并分摊账单；所有数据都不会离开你的浏览器。",
+    "Account suspended": "账户已停用",
+    "Your HOP ID is suspended, so you cannot sign in to HEL.ink or any HOP app right now.": "你的 HOP ID 已被停用，暂时无法登录 HEL.ink 或任何 HOP 应用。",
+    "If you think this is a mistake, write to :email from the address of your account. We will look at it and reply.": "如果你认为这是误判，请用账户的邮箱地址发邮件到 :email，我们会核实并回复。",
+    "Back to sign in": "返回登录"
 }

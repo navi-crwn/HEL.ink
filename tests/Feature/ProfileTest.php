@@ -5,12 +5,10 @@ use App\Support\Avatar;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
-test('profile page is displayed', function () {
+test('the old /profile page sends to Settings, the one account page', function () {
     $user = User::factory()->create();
-    $response = $this
-        ->actingAs($user)
-        ->get('/profile');
-    $response->assertOk();
+    $this->actingAs($user)->get('/profile')->assertStatus(301)->assertRedirect(route('settings').'#account');
+    expect(view()->exists('profile.edit'))->toBeFalse();
 });
 test('profile information can be updated', function () {
     $user = User::factory()->create();
@@ -23,7 +21,7 @@ test('profile information can be updated', function () {
         ]);
     $response
         ->assertSessionHasNoErrors()
-        ->assertRedirect('/profile');
+        ->assertRedirect(route('settings').'#account');
     $user->refresh();
     $this->assertSame('Test User', $user->name);
     $this->assertSame('test@example.com', $user->email);
@@ -39,7 +37,7 @@ test('email verification status is unchanged when the email address is unchanged
         ]);
     $response
         ->assertSessionHasNoErrors()
-        ->assertRedirect('/profile');
+        ->assertRedirect(route('settings').'#account');
     $this->assertNotNull($user->refresh()->email_verified_at);
 });
 test('user can delete their account', function () {
@@ -78,7 +76,7 @@ test('profile update rejects external or malformed _back redirect targets', func
                 'email' => $user->email,
                 '_back' => $badBack,
             ])
-            ->assertRedirect(route('profile.edit'));
+            ->assertRedirect(route('settings').'#account');
     }
 
     $this->actingAs($user)

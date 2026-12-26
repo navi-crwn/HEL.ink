@@ -74,7 +74,8 @@ test('self service and legacy admin mutations cannot modify a superadmin', funct
         $this->postJson('/admin/users/'.$owner->id.'/'.$action)->assertForbidden();
     }
     $this->deleteJson('/admin/users/'.$owner->id)->assertForbidden();
-    $this->get('/profile')->assertOk()->assertSee('permanent and read-only')->assertDontSee('name="name"', false);
+    $this->get('/profile')->assertRedirect(route('settings').'#account');
+    $this->get('/settings')->assertOk()->assertSee('permanent and read-only');
     Http::fake();
     try {
         app(UserDeletion::class)->delete($owner);

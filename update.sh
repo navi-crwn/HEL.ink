@@ -297,6 +297,7 @@ begin 2 "installing PHP packages";    step "PHP packages (composer)" composer_ru
 begin 3 "installing front-end packages"; step "Front end (npm)" npm ci --no-audit --no-fund --loglevel=error
 begin 4 "building the front end";     step "Building the front end" npm run build --silent
 begin 5 "running the migrations";     step "Updating the database tables" "$PHP_BIN" artisan migrate --force
+begin 5 "registering the apps";       step "Registering the apps at the hub" "$PHP_BIN" artisan db:seed --class='Database\Seeders\HopAppsSeeder' --force
 begin 6 "linking the storage folder"; step "Linking the storage folder" "$PHP_BIN" artisan storage:link --force
 begin 7 "refreshing caches";          step "Clearing and warming caches" "$PHP_BIN" artisan optimize:clear
                                       step "Warming caches" "$PHP_BIN" artisan optimize
@@ -307,6 +308,7 @@ STAGE=9
 AFTER="$(git describe --tags --always 2>/dev/null || git rev-parse --short HEAD)"
 hdr "Done"
 ok "HEL.ink updated: $BEFORE → $AFTER"
+[ "$DRY" = 1 ] || "$PHP_BIN" artisan hop:apps 2>/dev/null || true
 say "  If it runs as a service (systemd, supervisor), restart it. With ./start.sh, stop it (Ctrl+C) and start it again."
 
 }

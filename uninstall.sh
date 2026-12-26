@@ -178,6 +178,11 @@ else
   say "  Will keep:       .env  database  uploads  logs  (run with --purge to remove them too)"
 fi
 if [ "$IS_HUB" = 1 ]; then warn "This is the hub. The other HOP apps sign in through it: they stop working without it."; fi
+if [ "$IS_HUB" = 1 ] && [ -f family.list ] && grep -qvE '^[[:space:]]*(#|$|hub )' family.list; then
+  warn "These HOP apps on this computer use this hub (family.list):"
+  grep -vE '^[[:space:]]*(#|$|hub )' family.list | while read -r s p d; do say "     $s  $d" >&2; done
+  say "  ${D}Remove them first with: ./install-family.sh --remove APP (or each app's ./uninstall.sh)${Z}" >&2
+fi
 if [ "$PURGE" = 1 ] && [ "$DBC" = sqlite ] && [ "$IS_HUB" = 0 ]; then warn "The SQLite file is shared with the hub; this app will NOT delete it. Only its own tables stay unused."; fi
 proceed "Continue?" || { say "Nothing was changed."; exit 0; }
 if [ "$PURGE" = 1 ] && [ "$YES" = 0 ]; then
@@ -192,6 +197,7 @@ rm_ vendor node_modules public/build public/hot public/storage start.sh bootstra
 if [ "$PURGE" = 1 ]; then
   [ "$DBC" = sqlite ] && [ "$IS_HUB" = 1 ] && [ -n "$DBF" ] && rm_ "$DBF"
   rm_ .env storage/app storage/logs storage/framework/sessions storage/framework/cache backups
+  [ "$IS_HUB" = 1 ] && rm_ family.list
 fi
 hdr "Done"
 if [ "$DRY" = 1 ]; then ok "Dry run finished: nothing was removed"; else ok "HEL.ink was removed from this folder."; fi

@@ -47,6 +47,7 @@ class GoogleAuthController extends Controller
      */
     public function showConsent(Request $request): View|RedirectResponse
     {
+        abort_unless(self::configured(), 404);
         $version = Legal::requiredVersion();
         Legal::assertUsable($version);
         if ($version === null) {
@@ -66,6 +67,7 @@ class GoogleAuthController extends Controller
      */
     public function storeConsent(Request $request)
     {
+        abort_unless(self::configured(), 404);
         $requiredVersion = Legal::requiredVersion();
         Legal::assertUsable($requiredVersion);
         $request->validate([
@@ -86,8 +88,18 @@ class GoogleAuthController extends Controller
         return redirect()->route('auth.google', ['from_register' => 1]);
     }
 
+    /**
+     * Is "Continue with Google" set up (GOOGLE_CLIENT_ID)? Without it the button is hidden and these routes answer 404,
+     * instead of sending people to a Google error page (HUB2-05).
+     */
+    public static function configured(): bool
+    {
+        return filled(config('services.google.client_id'));
+    }
+
     public function redirectToGoogle()
     {
+        abort_unless(self::configured(), 404);
         if (request()->get('from_app') == '1') {
             // From an app's "Continue with Google": sign in or sign up, then
             // back to the app (the intended URL is its ticket step).

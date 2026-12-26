@@ -38,6 +38,7 @@ test('every settings and sign-in string has a translation in the nine catalogs',
 });
 
 test('the sign-in pages have the nine-language menu and follow ?lang=', function () {
+    config()->set('services.google.client_id', 'test-client-id.apps.googleusercontent.com');
     $html = $this->get('/login')->assertOk()->getContent();
     expect($html)->toContain('hop-langmenu');
     foreach (Locales::codes() as $code) {

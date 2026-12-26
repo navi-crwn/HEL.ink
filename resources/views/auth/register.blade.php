@@ -27,11 +27,13 @@
     @php
         $turnstileKey = config('services.turnstile.site_key');
     @endphp
-    <div x-data="{ tosAccepted: false, showTosError: false }">
-        <!-- Google Sign In Button -->
+    {{-- The tick survives a failed submit (old input), and the button stays usable: pressing it without the tick says why (HUB2-06). --}}
+    <div x-data="{ tosAccepted: @js((bool) old('tos_accepted')), showTosError: false }">
+        {{-- "Continue with Google" only when Google sign-in is set up (HUB2-05). --}}
+        @if (\App\Http\Controllers\Auth\GoogleAuthController::configured())
         <div class="mb-6">
             <a href="{{ $termsVersion ? route('auth.google.consent') : route('auth.google', ['from_register' => 1]) }}"
-               @click.prevent="if (!tosAccepted) { showTosError = true; setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 100); } else { window.location.href = $el.href; }"
+               @click.prevent="if (!tosAccepted) { showTosError = true; $refs.tos.focus(); } else { window.location.href = $el.href; }"
                class="btn-outline btn-lg btn-block">
                 <svg class="h-5 w-5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                     <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
@@ -50,7 +52,9 @@
                 </div>
             </div>
         </div>
+        @endif
         <form method="POST" action="{{ route('register') }}"
+              x-on:submit.capture="if (!tosAccepted) { $event.preventDefault(); $event.stopImmediatePropagation(); showTosError = true; $refs.tos.focus(); }"
               @if($turnstileKey)
               x-data="turnstileForm(@js($turnstileKey))"
               x-on:submit="handleSubmit($event)"
@@ -110,39 +114,41 @@
         </div>
         <input type="hidden" name="tos_accepted" x-bind:value="tosAccepted ? '1' : '0'">
         <div class="mt-4">
-            <label class="flex items-start space-x-3 cursor-pointer group">
+            {{-- The Terms link sits outside the label, so it opens the terms in a new tab and never ticks the box. --}}
+            <div class="flex items-start gap-3">
                 <input
+                    id="tos_accepted"
                     type="checkbox"
+                    x-ref="tos"
                     x-model="tosAccepted"
                     @change="showTosError = false"
+                    @checked(old('tos_accepted'))
                     class="mt-1 rounded-sm border-gray-300 dark:border-gray-700 text-blue-600 focus:ring-blue-500 dark:focus:ring-blue-600 dark:bg-gray-800 cursor-pointer"
-                    required
+                    aria-describedby="tos-error"
                 >
-                <span class="text-sm text-gray-600 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-gray-200">
-                    {!! __('I agree to the :terms and understand the acceptable use policy, prohibited activities, and my rights and obligations.', [
-                        'terms' => '<a href="'.e($termsArtifact ? $termsArtifact['url'] : route('terms')).'" target="_blank" rel="noopener" class="text-blue-600 dark:text-blue-400 hover:underline font-medium">'.e($termsArtifact ? __('Terms of Service (version :version)', ['version' => $termsVersion]) : __('Terms of Service')).'</a>',
-                    ]) !!}
-                </span>
-            </label>
+                <p class="text-sm text-gray-600 dark:text-gray-400">
+                    <label for="tos_accepted" class="cursor-pointer">{{ __('I agree to the Terms of Service.') }}</label>
+                    <a href="{{ $termsArtifact ? $termsArtifact['url'] : route('terms') }}" target="_blank" rel="noopener" class="font-medium text-blue-600 hover:underline dark:text-blue-400" data-terms-link>{{ $termsArtifact ? __('Read the terms (version :version)', ['version' => $termsVersion]) : __('Read the terms') }}<span class="sr-only"> ({{ __('opens in a new tab') }})</span></a>
+                </p>
+            </div>
             <x-input-error :messages="$errors->get('tos_accepted')" class="mt-2" />
-            <p x-show="showTosError" x-cloak class="mt-2 text-sm text-red-600 dark:text-red-400">
-                {{ __('⚠️ Please agree to the Terms of Service below to continue.') }}
+            <p id="tos-error" x-show="showTosError" x-cloak class="mt-2 text-sm text-red-600 dark:text-red-400" role="alert">
+                {{ __('Tick the box to agree to the Terms of Service, then press the button again.') }}
             </p>
         </div>
         <x-turnstile class="mt-5" size="flexible" />
         <button
             type="submit"
-            class="btn btn-lg btn-block mt-5"
-            x-bind:class="tosAccepted ? 'btn-primary' : 'bg-slate-500/20 text-muted cursor-not-allowed'"
-            x-bind:disabled="!tosAccepted"
+            class="btn btn-lg btn-block btn-primary mt-5"
+            x-bind:class="tosAccepted ? '' : 'opacity-70'"
         >
             @if ($turnstileKey)
-                <span x-show="!waiting">{{ __('Join HOP') }}</span><span x-cloak x-show="waiting">{{ __('Verifying…') }}</span>
+                <span x-show="!waiting">{{ __('Create HOP ID') }}</span><span x-cloak x-show="waiting">{{ __('Verifying…') }}</span>
             @else
-                {{ __('Join HOP') }}
+                {{ __('Create HOP ID') }}
             @endif
         </button>
-        <p class="mt-5 text-center text-sm text-muted">{{ __('Already have a HOP ID?') }} <a class="font-semibold text-ink hover:underline" href="{{ route('login') }}">{{ __('Login with HOP') }}</a></p>
+        <p class="mt-5 text-center text-sm text-muted">{{ __('Already have a HOP ID?') }} <a class="font-semibold text-ink hover:underline" href="{{ route('login') }}">{{ __('Sign in') }}</a></p>
     </form>
     </div>
 </x-guest-layout>

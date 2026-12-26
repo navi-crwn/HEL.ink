@@ -10,6 +10,9 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Testing\TestResponse;
+
+// "Continue with Google" exists only when Google sign-in is set up (HUB2-05); these tests are about that path.
+beforeEach(fn () => config()->set('services.google.client_id', 'test-client.apps.googleusercontent.com'));
 use Laravel\Socialite\Facades\Socialite;
 
 /**
@@ -428,7 +431,7 @@ test('signup and oauth consent link the exact version artifact and retain its di
     activateLegalGate();
     $this->withoutVite()->get('/register')->assertOk()
         ->assertSee('/legal/terms/'.LEGAL_VERSION, false)
-        ->assertSee('Terms of Service (version '.LEGAL_VERSION.')');
+        ->assertSee('Read the terms (version '.LEGAL_VERSION.')');
     $this->get('/auth/google/consent')->assertOk()->assertSee('/legal/terms/'.LEGAL_VERSION, false);
     $this->post('/register', [
         'name' => 'Digest Bound', 'email' => 'digestbound@example.com', 'password' => 'password',

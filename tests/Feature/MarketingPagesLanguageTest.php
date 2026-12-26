@@ -201,10 +201,10 @@ test('every term and privacy translation keeps its placeholders', function () {
 });
 
 test('consent and sign-up pages show the terms line in the chosen language', function () {
-    $key = 'I agree to the :terms and understand the acceptable use policy, prohibited activities, and my rights and obligations.';
+    // Sign-up: one short sentence, the Terms link next to it (HUB2-06).
     foreach (['id', 'ja'] as $code) {
         $catalog = json_decode(file_get_contents(base_path("lang/{$code}.json")), true);
-        $line = explode(':terms', e($catalog[$key]))[0];
-        $this->withoutVite()->get('/register?lang='.$code)->assertOk()->assertSee(trim($line), false);
+        $this->withoutVite()->get('/register?lang='.$code)->assertOk()
+            ->assertSee(e($catalog['I agree to the Terms of Service.']), false)->assertSee(e($catalog['Read the terms']), false);
     }
 });

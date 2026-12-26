@@ -35,6 +35,8 @@
         <env name="HUB_PUBLIC_HOST" value="localhost"/>
         <env name="HUB_HOST" value="localhost"/>
         <env name="APP_URL" value="http://localhost"/>
+        <!-- The tests draw the pages as on hel.ink: family assets from https://hel.ink/hop-assets/. -->
+        <env name="HOP_ASSETS_BASE" value=""/>
         <env name="BROADCAST_CONNECTION" value="null"/>
         <env name="CACHE_STORE" value="array"/>
         <env name="DB_CONNECTION" value="sqlite"/>

@@ -134,7 +134,7 @@ The family asset manifest lists the fonts, the floating tiles and every app's ma
 
 - `Assets::manifest()` reads `https://hel.ink/hop-assets/apps.json` with a 2 second timeout and caches it for 5 minutes (cache key `hop-ui:assets`), so a new asset version reaches every app without a release. If hel.ink cannot be reached, or sends something unusable, it uses the copy bundled in `resources/hop-assets/apps.json`. A failed request is logged as a warning.
 - `Assets::family($current)` returns the public apps in family order with the current one marked. `Assets::asset($key)` returns the URL and integrity hash of `fonts_css`, `float_css` or `float_js`.
-- Config: `hop-ui.assets.remote` turns the remote read off (it is off by default while unit tests run), and `hop-ui.assets.url` changes the address. There is no config file to publish; set these in a config file of your own named `hop-ui.php`.
+- Config: `hop-ui.assets.remote` turns the remote read off (it is off by default while unit tests run), and `hop-ui.assets.url` changes the address. `hop-ui.assets.local_base` (for example `/hop-assets/`) points every asset URL under `https://hel.ink/hop-assets/` to that base instead; the integrity hashes stay valid because the files are the same. Unset, nothing changes. There is no config file to publish; set these in a config file of your own named `hop-ui.php`.
 - `scripts/sync-hop-assets.sh [path to a HEL.ink checkout]` refreshes the bundled copy from a checkout, or from hel.ink when no path is given.
 
 ### `Hop\Ui\Locales`
@@ -161,7 +161,7 @@ See [CHANGELOG.md](CHANGELOG.md).
 
 ## Self-hosting
 
-You do not install this package by hand to run HOP. LinkHop and BioHop list this public repository in their `composer.json` (pinned to a commit of `main`), so `composer install` fetches it with no token, and the hub ([HEL.ink](https://github.com/navi-crwn/HEL.ink)) carries a copy in `packages/ui`. On your own domain, keep two things in mind: the fonts, floating tiles and app marks still load from `https://hel.ink/hop-assets/` (allow that host in your Content Security Policy; without it pages fall back to system fonts and show no tiles), and the family list comes from hel.ink's manifest unless you set `hop-ui.assets.url`, or turn the remote read off with `hop-ui.assets.remote` to use the bundled copy. The family guide covers the rest: [docs/self-hosting.md](https://github.com/navi-crwn/HEL.ink/blob/main/docs/self-hosting.md).
+You do not install this package by hand to run HOP. LinkHop and BioHop list this public repository in their `composer.json` (pinned to a commit of `main`), so `composer install` fetches it with no token, and the hub ([HEL.ink](https://github.com/navi-crwn/HEL.ink)) carries a copy in `packages/ui`. On your own domain, keep two things in mind: the fonts, floating tiles and app marks load from `https://hel.ink/hop-assets/` unless `hop-ui.assets.local_base` points them to a copy you serve (a self-hosted hub does this for its own pages; otherwise allow hel.ink in your Content Security Policy, or pages fall back to system fonts and show no tiles), and the family list comes from hel.ink's manifest unless you set `hop-ui.assets.url`, or turn the remote read off with `hop-ui.assets.remote` to use the bundled copy. The family guide covers the rest: [docs/self-hosting.md](https://github.com/navi-crwn/HEL.ink/blob/main/docs/self-hosting.md).
 
 ## HOP family
 

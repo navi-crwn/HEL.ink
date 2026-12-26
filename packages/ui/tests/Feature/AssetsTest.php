@@ -109,3 +109,23 @@ test('the footer shows one Feedback link after Help when a feedback address is g
         ->and(strpos($html, '>Help<'))->toBeLessThan(strpos($html, '>Feedback<'))
         ->and(strpos($html, '>Feedback<'))->toBeLessThan(strpos($html, '>FAQ<'));
 });
+
+test('with a local base, fonts and tiles load from this hub instead of hel.ink', function () {
+    config()->set('hop-ui.assets.local_base', '/hop-assets/');
+    $html = Blade::render('<x-hop::fonts /><x-hop::float mode="section" />');
+
+    expect($html)->toContain('href="/hop-assets/v9/fonts-amnesia.css"')
+        ->toContain('/hop-assets/v9/hop-float.js')
+        ->toContain('integrity="sha384-')
+        ->not->toContain('https://hel.ink');
+    expect(collect(Assets::family())->firstWhere('slug', 'hub')['icons']['mark']['url'])
+        ->toBe('/hop-assets/v9/apps/hub/rabbit-mark.png');
+});
+
+test('an absolute local base keeps its host in the preconnect hint', function () {
+    config()->set('hop-ui.assets.local_base', 'https://id.example.org/hop-assets');
+    $html = Blade::render('<x-hop::fonts />');
+
+    expect($html)->toContain('<link rel="preconnect" href="https://id.example.org" crossorigin>')
+        ->toContain('https://id.example.org/hop-assets/v9/fonts-amnesia.css');
+});

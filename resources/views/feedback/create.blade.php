@@ -4,7 +4,8 @@
 
     $val = fn (string $key, mixed $default = '') => $input[$key] ?? old($key, $default);
     $chosenApp = $val('app', $app);
-    $chosenKind = $val('kind');
+    // "Problem" is ticked to start with, so Send never silently waits for a choice nobody saw (HUB2-08).
+    $chosenKind = $val('kind', 'problem');
     $typed = $val('message');
     $typed = is_string($typed) ? $typed : '';
     $kinds = ['problem' => __('Problem'), 'idea' => __('Idea or suggestion'), 'other' => __('Other')];

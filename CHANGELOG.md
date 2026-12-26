@@ -13,6 +13,8 @@ All notable changes to HEL.ink (the HOP hub and HOP ID) are listed here, written
 - `php artisan hop:app-add <app> --url …`, `hop:app-remove` and `hop:apps`: add an app to the hub (its registry row with its own icon, colour and order, its secret, the hub's .env and family.list), take it off again, and list what is there. They replace the tinker lines the installers used (INST-05, INST-06, INST-07).
 - Admin → Apps (`/admin/apps`): the apps of this hub with their status and health; the owner adds one (its secret is shown once, with the command to paste into the app's installer), switches one off or on, and makes a new secret (the old one keeps working for an hour). In all nine languages.
 - The hub creates the moderation tables LinkHop and BioHop share (ip_bans, domain_blacklist, abuse_reports, abuse_flags), so BioHop works without LinkHop (INST-02).
+- **Joining with existing accounts.** `POST /api/apps/{app}/match-emails`: an app that ran on its own sends its accounts' e-mail addresses, signed with its secret, and learns which already have a HOP ID with a confirmed e-mail. Nothing else about the accounts is returned; up to 500 addresses and 10 requests a minute. Reason: the installer can now say who will be linked before the app joins. See docs/self-hosting.md.
+
 ### Added
 
 - **Set up your hub.** On a new hub the owner now sees a short checklist on the launcher instead of an empty "My apps": choose and install apps, connect them, turn on two-factor and invite people, with a button to Admin → Apps. It also says when e-mails are only written to the log and when the app checks have not run yet. Reason: a fresh hub showed six apps that were not there and gave the owner no next step.

@@ -49,6 +49,9 @@ test('the back link defaults to this app home', function () {
 });
 
 test('the uniform footer component renders 4 columns including the HOP family', function () {
+    // The public hel.ink family: every manifest app is live there.
+    config()->set('hop.hub_url', 'https://hub.hel.ink');
+    config()->set('hop.apps', []);
     $html = Blade::render('<x-hop::footer app="linkhop" name="LinkHop" />');
 
     expect($html)->toContain('LinkHop')
@@ -56,7 +59,8 @@ test('the uniform footer component renders 4 columns including the HOP family', 
         ->toContain('Policies')
         ->toContain('HOP Family')
         ->not->toContain('hreflang=')
-        ->toContain('Hop Easy Link')
+        ->toContain('HEL.ink')
+        ->not->toContain('Hop Easy Link')
         ->toContain('href="https://hel.ink"')
         ->toContain('href="https://note.hel.ink"')
         ->toContain('href="https://bio.hel.ink"')

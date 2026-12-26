@@ -25,6 +25,17 @@ final class Assets
             return self::bundled();
         }
 
+        try {
+            return self::remote();
+        } catch (\Throwable) {
+            // The cache store itself is down (a database cache during an outage): the error page still draws.
+            return self::bundled();
+        }
+    }
+
+    /** @return array<string, mixed> */
+    private static function remote(): array
+    {
         return Cache::remember('hop-ui:assets', 300, function () {
             try {
                 $res = Http::timeout(2)->connectTimeout(1)->acceptJson()->get((string) config('hop-ui.assets.url', self::URL));

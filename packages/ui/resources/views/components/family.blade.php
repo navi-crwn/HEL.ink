@@ -1,8 +1,8 @@
-{{-- The HOP family: every public app with its official mark, tagline and link, from the
+{{-- The HOP family: every installed app with its official mark, tagline and link, from the
      hub's manifest. The current app is marked and not linked. Styling is the app's own
      (pass classes); the markup uses plain semantic elements. --}}
 @props(['current' => null, 'title' => 'The HOP family', 'intro' => 'One HOP ID signs you in to every app.'])
-@php($apps = \Hop\Ui\Assets::family($current))
+@php($apps = \Hop\Ui\Apps::family($current))
 <section {{ $attributes->merge(['class' => 'hop-family']) }} aria-labelledby="hop-family-title">
     <h2 id="hop-family-title" class="hop-family-title">{{ $title }}</h2>
     @if ($intro)<p class="hop-family-intro">{{ $intro }}</p>@endif

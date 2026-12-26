@@ -74,7 +74,7 @@ return [
 ];
 ```
 
-The package ships no translations. The strings it passes through `__()` (such as `HOP Family`, `Language`, `Account`, `Sign out`, `Settings`, `Changelog`) are translated by the app's own language files, and a few strings are plain English: the default `a HOP app` of `badge`, the `Back` of `back`, and the default title and intro of `family`.
+The package ships its own translations in the nine family languages (`lang/*.json`, loaded with `loadJsonTranslationsFrom`) for every string its components pass through `__()`. A key in the app's own `lang/*.json` wins over the package's. A few strings are plain English: the default `a HOP app` of `badge`, the `Back` of `back`, and the default title and intro of `family`.
 
 ## Components
 
@@ -83,16 +83,21 @@ The package ships no translations. The strings it passes through `__()` (such as
 | `<x-hop::fonts />` | none | In `<head>`: the family typography (Inter, Instrument Serif and JetBrains Mono) from hel.ink. Use `var(--hop-font-display)`, `var(--hop-font-body)`, `var(--hop-font-serif)` and `var(--hop-font-mono)`. |
 | `<x-hop::float />` | `mode`: `fixed` (default) or `section` | The floating HOP tiles, drawn by hel.ink's `hop-float.js`. `section` fills a `position: relative` box. |
 | `<x-hop::ui />` | none | Once in the layout, after the fonts: hel.ink's `hop-ui.js` and `hop-ui.css`. `HopUI.alert`, `HopUI.confirm` and `HopUI.prompt` replace the browser's own dialogs (Promises, keyboard first, nine languages, a red button that names what is deleted); `[data-hop-remind]` cards get a "Hide · Shows again next week" button that posts the key to `data-hop-remind-url`. |
-| `<x-hop::family />` | `current`, `title`, `intro` | A section listing every public app with its mark and tagline. The current app is marked and not linked. |
+| `<x-hop::family />` | `current`, `title`, `intro` | A section listing every installed app (see `Apps::family()`) with its mark and tagline. The current app is marked and not linked. |
 | `<x-hop::back />` | `href` (default: the app's home), `label` | A back link for inner pages. |
 | `<x-hop::badge />` | slot | A small pill linking to the hub. It reads `a HOP app` unless you give it other text. |
 | `<x-hop::pill />` | none | A row of pills, one per app from `config/hop.php` plus the hub, with the current app filled. |
 | `<x-hop::nav-items />` | `except`: slugs to leave out | List items for the other apps, for an existing `<ul>`. |
-| `<x-hop::family-nav />` | `app`, `label` | The "HOP family" block for a dashboard sidebar: HOP ID first, then the other public apps with their marks. The current app is left out. |
-| `<x-hop::app-switcher />` | `app` | A dropdown with every public app. The current one has `aria-current`. |
+| `<x-hop::family-nav />` | `app`, `label` | The "HOP family" block for a dashboard sidebar: HOP ID first, then the other installed apps with their marks. The current app is left out. Nothing is drawn when there is nothing to list. |
+| `<x-hop::app-switcher />` | `app` | A dropdown with every installed app. The current one has `aria-current`. |
 | `<x-hop::language-switcher />` | none | A dropdown with the nine languages. Choosing one adds `?lang=<code>` to the current URL. |
-| `<x-hop::account-menu />` | `user`, `settings-url`, `account-url`, `logout-url` | A dropdown with the person's initial, name and email, and links for HOP ID, settings and a sign-out form. A link or the form is left out when its URL is not given. |
-| `<x-hop::footer />` | `app`, `name`, `repo`, `features-url`, `status-url`, `abuse-url` | The columnar footer: the app's links, support, policies, and the HOP family list. An optional `brand` slot replaces the "Part of Hop Easy Link" row at the top. The `languages` prop is deprecated and ignored (the language menu lives in the top bar). |
+| `<x-hop::account-menu />` | `user`, `settings-url`, `account-url`, `logout-url`, `admin-url`, `help-url`, `palettes` | A dropdown with the person's initial, name and email, and links for "Your HOP ID", settings, Admin, Help and a sign-out form. A link or the form is left out when its URL is not given. `palettes` adds the family colour choice (Classic, Mist, Sand), which calls the app's `window.hopSetPalette`. Extra entries go in the slot. |
+| `<x-hop::footer />` | `app`, `name`, `repo`, `features-url`, `status-url`, `abuse-url` | The columnar footer: the app's links, support, policies, and the installed HOP apps. "Report abuse" goes to `abuse-url`, else to LinkHop's report form when LinkHop is installed, else it is left out. An optional `brand` slot replaces the "Part of HEL.ink" row at the top. The `languages` prop is deprecated and ignored (the language menu lives in the top bar). |
+| `<x-hop::sidebar-more />` | `help-url`, `feedback-url`, `announcements-url`, `status-url`, `terms-url`, `privacy-url`, `changelog-url`, `github-url`, `links`, `part-of` | The light foot of a dashboard sidebar: the secondary links under one "More" fold (open on its own when the current page is one of them), then "Part of HEL.ink". A link without an address is left out; `links` (label => url) adds entries. |
+| `<x-hop::error-page />` | `code`, `title`, `message`, `app-name`, `home-url`, `home-label`, `menu`, `family`, `back` | The family error page: the app's name and mark, a short menu (`menu`, label => url, then the installed apps), one sentence, "Back" and "Home". Self-contained (no Vite build), so it also draws when the app is broken. Default words per code (403, 404, 419, 429, 500, 503); the app chooses its own, such as "Link not found". `hop::errors.403`, `hop::errors.404` and `hop::errors.500` are ready-made views: put `@include('hop::errors.404')` in `resources/views/errors/404.blade.php`. |
+| `<x-hop::danger-dialog />` | `id`, `title`, `consequence`, `action`, `url`, `method`, `reasons`, `reason-name`, `reason-required`, `trigger-label`, `cancel` | The dialog for an action that cannot be undone: the title names the object, one sentence says what happens, the submit button is named after the action, and optional preset reasons. A native `<dialog>` with a real form; Cancel has the focus. The trigger is the `trigger` slot or a button; any element with `data-hop-dialog="<id>"` opens it. Extra fields go in the slot. |
+| `<x-hop::save-button />` | `label`, `form`, `dirty`, `disabled-reason`, `clean-reason` | Save for a settings form: primary colour once the form has unsaved changes, muted with a reason ("No changes to save yet", or `disabled-reason`) otherwise. It watches its form; `el.hopSaveBlock(reason)` on the wrapper blocks it from script. |
+| `<x-hop::number />`, `<x-hop::money />`, `<x-hop::time />` | `value`, `decimals`; `amount`, `currency`; `at`, `relative`, `with-time` | A number, an amount or a moment in the reader's language (see `Hop\Ui\Format`). `time` writes "3 days ago" with the full date in `title` and `datetime`. |
 
 The dashboard layout the family uses puts the primary action, the language menu, the theme toggle and the account menu in the top bar, and `family-nav` in the sidebar. The footer links to `/about`, `/changelog`, `/help`, `/faq`, `/contact`, `/terms` and `/privacy` on the app's own domain, so the app has to serve those paths.
 
@@ -116,6 +121,12 @@ The menus close on Escape and on a click outside, and the arrow, Home and End ke
 ### `Hop\Ui\Apps`
 
 `Apps::all()` returns the hub and the enabled apps of `config/hop.php` as arrays with `slug`, `name`, `url`, `open`, `icon`, `color` and `current`. `open` is where a link should go: from the hub it is `{hub}/apps/{slug}`, from an app it is the app's URL plus its `start` path (`/auth/sso` by default). `Apps::icon($name)` returns the SVG path of an icon, and falls back to `globe`.
+
+Which apps are installed: `Apps::installed($slug)` is true for the hub, for an app in the host's own list (`config('hop-ui.installed')`, slugs, for a hub that knows its registry), else for an enabled app of `config/hop.php` with an address, except a production `*.hel.ink` address on a self-hosted install (`Apps::isProduction()` is false when the hub is not on hel.ink). An app missing from `config/hop.php` counts as installed only on the public hel.ink family. `Apps::family($current)` is the manifest's apps (marks, taglines) that are installed, each with this install's `url` and `open`; every menu of the package uses it. `Apps::hubUrl()` and `Apps::siteUrl()` (hel.ink on the public family, the hub otherwise) are the addresses the menus link to.
+
+### `Hop\Ui\Format`
+
+Numbers, money and dates in the reader's language (the app locale, or a code): `Format::number(1532)` is `1,532` in English and `1.532` in Indonesian, `Format::money(65000, 'IDR')` is `Rp 65.000` in Indonesian (no cents for IDR, JPY and a few others), `Format::bytes()`, `Format::date($d, $withTime)` and `Format::ago($d)` ("3 hari yang lalu"). It uses the intl extension when present and a table of the nine languages otherwise. Blade directives: `@hopNumber($n)`, `@hopMoney($amount, 'IDR')`, `@hopDate($d)` and `@hopAgo($d)`.
 
 ### `Hop\Ui\Assets`
 

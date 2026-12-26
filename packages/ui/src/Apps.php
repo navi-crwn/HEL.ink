@@ -14,13 +14,13 @@ final class Apps
     public static function all(): array
     {
         $current = (string) config('hop.current', '');
-        $hub = rtrim((string) config('hop.hub_url', config('hop-auth.hub_url', 'https://hub.hel.ink')), '/');
+        $hub = self::hubUrl();
         $out = [[
-            'slug' => 'hub', 'name' => 'HOP', 'url' => $hub, 'open' => $hub.'/dashboard',
+            'slug' => 'hub', 'name' => 'HOP ID', 'url' => $hub, 'open' => $hub.'/dashboard',
             'icon' => 'hop', 'color' => 'slate', 'current' => $current === 'hub',
         ]];
         foreach ((array) config('hop.apps', []) as $slug => $c) {
-            if (! is_array($c) || (isset($c['enabled']) && ! $c['enabled']) || empty($c['url'])) {
+            if (! is_array($c) || (isset($c['enabled']) && ! $c['enabled']) || empty($c['url']) || ! self::installed((string) $slug)) {
                 continue;
             }
             $url = rtrim((string) $c['url'], '/');
@@ -34,6 +34,109 @@ final class Apps
                 'color' => (string) ($c['color'] ?? 'indigo'),
                 'current' => $current === (string) $slug,
             ];
+        }
+
+        return $out;
+    }
+
+    /**
+     * Is this install the public hel.ink family? True when the hub lives on hel.ink or one of its
+     * subdomains. Anywhere else (a self-hosted hub, a laptop, a test) it is false, and no link may lead
+     * to a production *.hel.ink address: those apps are someone else's.
+     */
+    public static function isProduction(): bool
+    {
+        return self::isHelinkUrl(self::hubUrl());
+    }
+
+    /** True for https://hel.ink and every https://<name>.hel.ink address. */
+    public static function isHelinkUrl(?string $url): bool
+    {
+        $host = strtolower((string) parse_url((string) $url, PHP_URL_HOST));
+
+        return $host === 'hel.ink' || str_ends_with($host, '.hel.ink');
+    }
+
+    /** The hub (HOP ID) address this install uses. */
+    public static function hubUrl(): string
+    {
+        return rtrim((string) config('hop.hub_url', config('hop-auth.hub_url', 'https://hub.hel.ink')), '/');
+    }
+
+    /**
+     * Where "HEL.ink" (the family's site) leads: hel.ink on the public family, this install's own hub otherwise.
+     */
+    public static function siteUrl(): string
+    {
+        return self::isProduction() ? 'https://hel.ink' : self::hubUrl();
+    }
+
+    /**
+     * Is this app installed here, so a menu may link to it? Decided in this order:
+     *  1. the host's own list (`hop-ui.installed`, a list of slugs the hub or the app sets from its registry);
+     *  2. the app's entry in config/hop.php: enabled, with an address, and on a self-hosted install not a
+     *     production *.hel.ink address (the default that ships in config/hop.php when the .env has none);
+     *  3. no entry: only on the public hel.ink family, where every app of the manifest is live.
+     * The hub (HOP ID) is always installed.
+     */
+    public static function installed(string $slug): bool
+    {
+        if ($slug === 'hub') {
+            return true;
+        }
+        $list = config('hop-ui.installed');
+        if (is_array($list)) {
+            return in_array($slug, array_map('strval', $list), true);
+        }
+        $c = config('hop.apps.'.$slug);
+        if (is_array($c)) {
+            if ((isset($c['enabled']) && ! $c['enabled']) || empty($c['url'])) {
+                return false;
+            }
+
+            return self::isProduction() || ! self::isHelinkUrl((string) $c['url']);
+        }
+
+        return self::isProduction();
+    }
+
+    /**
+     * The family as the menus show it: the apps of the hub's manifest (marks, taglines, order) that are
+     * installed here, each with this install's own address (`url`) and the address that signs the person
+     * in (`open`), the current app marked. Never an app that is not installed, never a production link
+     * on a self-hosted install. Assets::family() stays the whole public family, for product pages.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function family(?string $current = null): array
+    {
+        $current ??= (string) config('hop.current', '');
+        $hub = self::hubUrl();
+        $configured = [];
+        foreach (self::all() as $a) {
+            $configured[$a['slug']] = $a;
+        }
+        $out = [];
+        foreach (Assets::family($current) as $app) {
+            $slug = (string) $app['slug'];
+            if (! self::installed($slug)) {
+                continue;
+            }
+            if ($slug === 'hub') {
+                $app['url'] = self::siteUrl();
+                $app['open'] = $hub.'/dashboard';
+            } elseif (isset($configured[$slug])) {
+                $app['url'] = $configured[$slug]['url'];
+                $app['open'] = $configured[$slug]['open'];
+            } else {
+                // Installed (host list or the public family) but not in this app's config: the hub's launcher
+                // opens it and signs the person in there; the manifest address is only right on hel.ink.
+                if (! self::isProduction() && self::isHelinkUrl((string) ($app['url'] ?? ''))) {
+                    $app['url'] = $hub.'/apps/'.$slug;
+                }
+                $app['open'] = $hub.'/apps/'.$slug;
+            }
+            $out[] = $app;
         }
 
         return $out;

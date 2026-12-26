@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Jobs\SendHopEvent;
 use App\Models\HopApp as HopAppRow;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 
 /**
@@ -14,6 +15,58 @@ use Illuminate\Support\Facades\Cache;
  */
 final class EventRegistry
 {
+    /**
+     * The same checks as warnings(), as data for a banner in plain words (HUB2-14): which app, what is wrong, and for
+     * missed events how many, the last kind of change and when. `detail` is the technical line from warnings().
+     *
+     * @return list<array{slug: string, app: string, problem: string, count: int, type: string|null, at: Carbon|null, detail: string}>
+     */
+    public static function problems(): array
+    {
+        $out = [];
+        $name = fn (string $slug) => HopApps::find($slug)?->name ?? (string) (config("hop.apps.{$slug}.name") ?: ucfirst($slug));
+        $details = self::warnings();
+        $detail = function (string $slug) use ($details): string {
+            foreach ($details as $line) {
+                if (str_starts_with($line, $slug.':')) {
+                    return $line;
+                }
+            }
+
+            return '';
+        };
+        foreach (self::expected() as $slug) {
+            try {
+                $row = HopAppRow::registered()->where('slug', $slug)->first();
+            } catch (\Throwable) {
+                return [['slug' => '', 'app' => '', 'problem' => 'unreadable', 'count' => 0, 'type' => null, 'at' => null, 'detail' => $details[0] ?? '']];
+            }
+            $problem = ! $row ? 'not_registered' : (! $row->can('events') ? 'no_events' : (! $row->isConfigured() ? 'not_configured' : null));
+            if ($problem) {
+                $out[] = ['slug' => $slug, 'app' => $name($slug), 'problem' => $problem, 'count' => 0, 'type' => null, 'at' => null, 'detail' => $detail($slug)];
+            }
+        }
+        try {
+            $slugs = HopAppRow::registered()->pluck('slug')->map(fn ($s) => (string) $s)->all();
+        } catch (\Throwable) {
+            $slugs = [];
+        }
+        foreach (array_values(array_unique(array_merge(self::expected(), $slugs))) as $slug) {
+            $count = (int) Cache::get(SendHopEvent::failureKey($slug), 0);
+            if ($count > 0) {
+                $last = (array) Cache::get(SendHopEvent::failureKey($slug).':last', []);
+                try {
+                    $at = isset($last['at']) ? Carbon::parse($last['at']) : null;
+                } catch (\Throwable) {
+                    $at = null;
+                }
+                $out[] = ['slug' => $slug, 'app' => $name($slug), 'problem' => 'missed', 'count' => $count, 'type' => $last['type'] ?? null, 'at' => $at, 'detail' => $detail($slug)];
+            }
+        }
+
+        return $out;
+    }
+
     /**
      * One line per event app that cannot receive events right now. Empty when all is well.
      *

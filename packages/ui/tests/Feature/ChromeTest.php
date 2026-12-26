@@ -4,6 +4,9 @@ use Hop\Ui\Assets;
 use Illuminate\Support\Facades\Blade;
 
 test('the family nav lists HOP ID and every other public app with its mark, not the current app', function () {
+    // The public hel.ink family, where every app of the manifest is live.
+    config()->set('hop.hub_url', 'https://hub.hel.ink');
+    config()->set('hop.apps', []);
     $html = Blade::render('<x-hop::family-nav app="biohop" />');
     foreach (['HOP ID', 'LinkHop', 'PixelHop', 'NoteHop'] as $name) {
         expect($html)->toContain('<span class="flex-1">'.$name.'</span>');
@@ -36,6 +39,8 @@ test('the dropdown styles come once even when several switchers are on the page'
 });
 
 test('the app switcher can rewrite where each app leads', function () {
+    config()->set('hop.hub_url', 'https://hub.hel.ink');
+    config()->set('hop.apps', []);
     $plain = Blade::render('<x-hop::app-switcher app="hub" />');
     $rewritten = Blade::render('<x-hop::app-switcher app="hub" :open="fn ($slug, $url) => \'https://hub.example/apps/\'.$slug" />');
 

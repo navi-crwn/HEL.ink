@@ -5,12 +5,17 @@
     'repo' => 'https://github.com/navi-crwn/HEL.ink',
     'featuresUrl' => '/features',
     'statusUrl' => '/status',
-    'abuseUrl' => 'https://link.hel.ink/report-abuse',
+    'abuseUrl' => null, // default: LinkHop's report form when LinkHop is installed here, else no link
     'feedbackUrl' => null, // the Feedback form of the hub; no link when the hub has none
     'languages' => false, // deprecated, ignored: the language menu lives in the top bar
 ])
 @php
-    $family = \Hop\Ui\Assets::family($app);
+    // Only the apps installed here, each at this install's address (never production hel.ink on a self-hosted hub).
+    $family = \Hop\Ui\Apps::family($app);
+    if ($abuseUrl === null) {
+        $linkhop = collect($family)->firstWhere('slug', 'linkhop');
+        $abuseUrl = $linkhop ? rtrim((string) $linkhop['url'], '/').'/report-abuse' : null;
+    }
     $hopMark = collect(\Hop\Ui\Assets::manifest()['apps'] ?? [])->firstWhere('slug', 'hub')['icons']['mark']['url'] ?? null;
 @endphp
 <footer {{ $attributes->merge(['class' => 'hop-footer border-t border-slate-200/80 bg-slate-50/50 py-12 text-sm dark:border-white/10 dark:bg-slate-950/40']) }}>
@@ -18,10 +23,10 @@
         @isset($brand)
             <div class="hop-footer-brand mb-8">{{ $brand }}</div>
         @else
-            {{-- Family row, first inside the footer: HOP ID mark + "Part of Hop Easy Link", for everyone. --}}
-            <a href="https://hel.ink" class="mb-8 flex w-fit items-center gap-2.5 text-[13px] text-slate-500 dark:text-slate-400">
+            {{-- Family row, first inside the footer: HOP ID mark + "Part of HEL.ink", for everyone. --}}
+            <a href="{{ \Hop\Ui\Apps::siteUrl() }}" class="mb-8 flex w-fit items-center gap-2.5 text-[13px] text-slate-500 dark:text-slate-400">
                 @if ($hopMark)<img src="{{ $hopMark }}" alt="" width="20" height="20" class="h-5 w-5 rounded">@endif
-                <span>{!! __('Part of :name', ['name' => '<b class="font-medium text-slate-900 dark:text-white">Hop Easy Link</b>']) !!}</span>
+                <span>{!! __('Part of :name', ['name' => '<b class="font-medium text-slate-900 dark:text-white">HEL.ink</b>']) !!}</span>
             </a>
         @endisset
         <div class="grid grid-cols-2 gap-8 md:grid-cols-4 lg:gap-12">
@@ -51,7 +56,9 @@
                     @endif
                     <li><a href="/faq" class="transition hover:text-slate-900 dark:hover:text-white">{{ __('FAQ') }}</a></li>
                     <li><a href="/contact" class="transition hover:text-slate-900 dark:hover:text-white">{{ __('Contact') }}</a></li>
-                    <li><a href="{{ $abuseUrl }}" class="transition hover:text-slate-900 dark:hover:text-white">{{ __('Report abuse') }}</a></li>
+                    @if ($abuseUrl)
+                        <li><a href="{{ $abuseUrl }}" class="transition hover:text-slate-900 dark:hover:text-white">{{ __('Report abuse') }}</a></li>
+                    @endif
                 </ul>
             </div>
 
@@ -64,7 +71,7 @@
                 </ul>
             </div>
 
-            {{-- Column 4: HOP Family (from manifest) --}}
+            {{-- Column 4: HOP Family (installed apps only) --}}
             <div class="space-y-3">
                 <h3 class="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">{{ __('HOP Family') }}</h3>
                 <ul class="space-y-2 text-slate-600 dark:text-slate-400">

@@ -5,7 +5,7 @@
     </summary>
     <nav class="hop-switcher-panel" aria-label="{{ __('HOP Family') }}">
         <strong>{{ __('HOP Family') }}</strong>
-        @foreach (\Hop\Ui\Assets::family($app) as $familyApp)
+        @foreach (\Hop\Ui\Apps::family($app) as $familyApp)
             <a href="{{ $open ? $open($familyApp['slug'], $familyApp['url']) : $familyApp['url'] }}" @if($familyApp['current']) aria-current="true" @endif>
                 <img src="{{ $familyApp['icons']['mark']['url'] }}" width="32" height="32" alt="" loading="lazy">
                 <span>{{ $familyApp['name'] }}</span>

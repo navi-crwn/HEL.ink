@@ -61,13 +61,18 @@ Route::middleware('auth')->group(function () {
     Route::post('email/verification-notification', [EmailVerificationNotificationController::class, 'store'])
         ->middleware('throttle:6,1,verification-send')
         ->name('verification.send');
+    Route::post('logout', [SsoController::class, 'logout'])
+        ->name('logout');
+});
+
+// Password changes and confirmation need the second factor too: a stolen password alone, held at the
+// two-factor challenge, must not be able to change the password and sign the owner out everywhere.
+Route::middleware(['auth', '2fa'])->group(function () {
     Route::get('confirm-password', [ConfirmablePasswordController::class, 'show'])
         ->name('password.confirm');
     Route::post('confirm-password', [ConfirmablePasswordController::class, 'store']);
     Route::put('password', [PasswordController::class, 'update'])->middleware('throttle:6,1,password-write')->name('password.update');
     Route::post('password', [PasswordController::class, 'create'])->name('password.create');
-    Route::post('logout', [SsoController::class, 'logout'])
-        ->name('logout');
 });
 
 // Apps (LinkHop, BioHop) sign the visitor out locally, then send the browser here with a GET.

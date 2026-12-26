@@ -130,7 +130,7 @@ Route::domain(config('hop.hub_host'))->group(function () use ($marketing) {
         // The "Hide" button of a reminder card on the dashboard (data-hop-remind): away for seven days.
         Route::post('/reminders/dismiss', [ReminderController::class, 'dismiss'])->middleware('throttle:30,1,reminders')->name('reminders.dismiss');
     });
-    Route::middleware(['auth', '2fa', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::middleware(['auth', '2fa', 'verified', 'admin'])->prefix('admin')->name('admin.')->group(function () {
         Route::get('/', fn () => redirect()->route('admin.users.index'))->name('home');
         Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
         Route::get('/users/{user}', [AdminUserController::class, 'show'])->name('users.show');

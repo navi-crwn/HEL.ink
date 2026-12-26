@@ -40,6 +40,7 @@ class Watchdog
         $started = microtime(true);
         $code = null;
         $error = null;
+        $detail = null;
         try {
             $res = Http::timeout((int) config('hop.watch.timeout', 8))->withHeaders(['User-Agent' => 'HOP-watchdog/1'])->get($url);
             $code = $res->status();
@@ -49,7 +50,11 @@ class Watchdog
             }
         } catch (\Throwable $e) {
             $ok = false;
-            $error = mb_substr($e->getMessage(), 0, 300);
+            $detail = mb_substr($e->getMessage(), 0, 300);
+            // The public status page shows the stored error: keep it to a short kind, never the URL,
+            // host, IP or port from the exception text. The full message goes to the log and the alert.
+            $error = self::errorKind($detail);
+            Log::warning('watchdog probe failed', ['app' => $app->slug, 'kind' => $kind, 'error' => $detail]);
         }
         ServiceCheck::create([
             'app_slug' => $app->slug,
@@ -60,9 +65,23 @@ class Watchdog
             'error' => $error,
             'checked_at' => now(),
         ]);
-        $this->track($app, $kind, $ok, $error);
+        $this->track($app, $kind, $ok, $detail ?? $error);
 
         return $ok;
+    }
+
+    /** A short, public description of a failed probe: timeout, dns, refused, tls or unreachable. */
+    public static function errorKind(string $message): string
+    {
+        $m = strtolower($message);
+
+        return match (true) {
+            str_contains($m, 'timed out') || str_contains($m, 'timeout') => 'timeout',
+            str_contains($m, 'resolve') => 'dns',
+            str_contains($m, 'refused') => 'refused',
+            str_contains($m, 'ssl') || str_contains($m, 'certificate') || str_contains($m, 'tls') => 'tls',
+            default => 'unreachable',
+        };
     }
 
     /** Counts failures in a row (cache) and sends the alert at the threshold, the recovery after it. */

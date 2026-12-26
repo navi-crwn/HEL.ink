@@ -96,3 +96,10 @@ test('a host that changes its answer after resolve cannot change the pinned addr
     expect($guard->curlResolve($target))->toBe(['rebind.example:443:93.184.216.34']);
     expect($guard->isSafe('https://rebind.example/'))->toBeFalse();
 });
+
+test('resolve refuses carrier-grade NAT and other non-global ranges', function () {
+    foreach (['100.64.0.1', '100.100.100.100', '198.18.0.1', '192.0.0.8'] as $ip) {
+        $guard = fakeGuard(['tailnet.example' => [$ip]]);
+        expect($guard->resolve('https://tailnet.example/'))->toBeNull();
+    }
+});

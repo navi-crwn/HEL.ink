@@ -290,7 +290,8 @@ class LinkSafety
             return null;
         }
 
-        return preg_replace('/^www\./', '', strtolower(trim($host, '[]')));
+        // A trailing dot ("evil.tk.") is the same host to a browser, so drop it before any list lookup.
+        return preg_replace('/^www\./', '', strtolower(rtrim(trim($host, '[]'), '.')));
     }
 
     public function scheme(?string $url): ?string
@@ -340,7 +341,7 @@ class LinkSafety
         foreach ($rows as $row) {
             $domain = preg_replace('/^www\./', '', strtolower(trim($row->domain)));
             if ($row->match_type === 'wildcard') {
-                $pattern = '/^'.str_replace(['.', '*'], ['\.', '.*'], $domain).'$/i';
+                $pattern = '/^'.str_replace('\*', '.*', preg_quote($domain, '/')).'$/i';
                 $list['wildcard'][] = [$pattern, $row->category];
             } else {
                 $list['exact'][$domain] = $row->category;

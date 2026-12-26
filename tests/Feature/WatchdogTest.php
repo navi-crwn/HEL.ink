@@ -51,8 +51,8 @@ test('a functional check url is probed too and a timeout counts as down', functi
         'https://link.example.com/l/health-check' => fn () => throw new ConnectionException('timed out'),
     ]);
     $this->artisan('hop:watch')->assertFailed();
-    expect(ServiceCheck::where('kind', 'check')->sole()->error)->toContain('timed out');
-    $this->withoutVite()->get('/status')->assertOk()->assertSee('timed out');
+    expect(ServiceCheck::where('kind', 'check')->sole()->error)->toBe('timeout');
+    $this->withoutVite()->get('/status')->assertOk()->assertSee('timeout')->assertDontSee('health-check');
     $this->getJson('/status.json')->assertOk()->assertJsonPath('apps.linkhop.ok', true);
 });
 

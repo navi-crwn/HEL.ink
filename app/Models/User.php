@@ -127,13 +127,29 @@ class User extends Authenticatable implements MustVerifyEmail
         foreach ($this->roles as $r) {
             $names[] = $r->app_slug ? $r->role.':'.$r->app_slug : $r->role;
         }
-        // SUPERADMIN_EMAIL still names the owner, so a fresh deploy never locks the owner out.
-        $superadminEmail = config('auth.superadmin_email');
-        if ($superadminEmail && strcasecmp($this->email, $superadminEmail) === 0 && ! in_array(Role::OWNER, $names, true)) {
+        if (! in_array(Role::OWNER, $names, true) && $this->ownsThroughSuperadminEmail()) {
             $names[] = Role::OWNER;
         }
 
         return array_values(array_unique($names));
+    }
+
+    /**
+     * SUPERADMIN_EMAIL still names the owner, so a fresh deploy never locks the owner out. It only counts
+     * for a verified address, and only until an owner role exists (hop:owner): otherwise anyone who
+     * registered that address first, without proving it is theirs, would become owner.
+     */
+    protected function ownsThroughSuperadminEmail(): bool
+    {
+        $superadminEmail = config('auth.superadmin_email');
+        if (! $superadminEmail || strcasecmp((string) $this->email, (string) $superadminEmail) !== 0) {
+            return false;
+        }
+        if (! $this->hasVerifiedEmail()) {
+            return false;
+        }
+
+        return ! Role::query()->where('role', Role::OWNER)->whereNull('app_slug')->exists();
     }
 
     public function hasRole(string $role, ?string $app = null): bool

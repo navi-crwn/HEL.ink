@@ -1,5 +1,6 @@
 <?php
 
+use Hop\Ui\Assets;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -42,4 +43,13 @@ expect()->extend('toBeOne', function () {
 function something()
 {
     // ..
+}
+
+/**
+ * The public family pages (home tabs, /apps/{app}) list only the apps this install runs (HUB2-01).
+ * Tests about the hel.ink product site say that every public app of the manifest is installed.
+ */
+function wholeFamilyInstalled(): void
+{
+    config()->set('hop-ui.installed', array_column(Assets::manifest()['apps'] ?? [], 'slug'));
 }

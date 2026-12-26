@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Route;
 
 /** One app, two hosts: hel.ink (public) and hub.hel.ink (accounts). */
 beforeEach(function () {
+    wholeFamilyInstalled();
     config()->set('hop.public_host', 'hel.test');
     config()->set('hop.hub_host', 'hub.hel.test');
     config()->set('hop.hub_url', 'https://hub.hel.test');

@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use Hop\Ui\Apps;
 use Hop\Ui\Assets;
 
 /**
@@ -117,15 +118,17 @@ final class FamilyStory
         ];
         $out = [];
         foreach ($manifest as $slug => $app) {
-            if (! ($app['public'] ?? false) || ! isset($text[$slug])) {
+            // Only the apps this install runs (HUB2-01): a self-hosted hub never advertises hel.ink's apps.
+            if (! ($app['public'] ?? false) || ! isset($text[$slug]) || ! Apps::installed($slug)) {
                 continue;
             }
+            $url = Apps::isProduction() ? $app['url'] : rtrim((string) config('hop.apps.'.$slug.'.url', $app['url']), '/');
             $out[$slug] = $text[$slug] + [
                 'slug' => $slug,
                 'name' => $app['name'],
-                'url' => $app['url'],
-                'public_prefix' => $app['public_prefix'] ?? $app['url'],
-                'host' => parse_url($app['url'], PHP_URL_HOST),
+                'url' => $url,
+                'public_prefix' => Apps::isProduction() ? ($app['public_prefix'] ?? $app['url']) : $url,
+                'host' => parse_url($url, PHP_URL_HOST),
                 'mark' => $app['icons']['mark']['url'],
                 'color' => $app['color'] ?? '#6366f1',
                 'repo' => $app['repo'] ?? null,

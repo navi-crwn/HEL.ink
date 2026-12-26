@@ -21,9 +21,10 @@ function dashboardFor(User $user): string
 }
 
 test('an account with any role sees the Open Imperium shortcut, once, pointing at the configured address', function (?string $role, ?string $app) {
+    config()->set('hop.imperium_url', 'https://imperium.example.test');
     $html = dashboardFor(hubUser($role, $app));
     expect(substr_count($html, 'data-imperium-shortcut'))->toBe(1);
-    expect($html)->toContain('href="https://imperium.hel.ink"')->toContain('Open Imperium');
+    expect($html)->toContain('href="https://imperium.example.test"')->toContain('Open Imperium');
 })->with([
     'owner' => [Role::OWNER, null],
     'admin' => [Role::ADMIN, null],
@@ -42,14 +43,21 @@ test('the shortcut address comes from the config (HOP_IMPERIUM_URL, then HOP_CON
     expect(dashboardFor(hubUser(Role::ADMIN)))->toContain('href="https://citadel.example.com"');
 });
 
-test('an admin sees the same dashboard sections as a member and no hub admin links', function () {
+test('without Imperium installed there is no shortcut, and never a production address (HUB2-10)', function () {
+    config()->set('hop.imperium_url', '');
+    $html = dashboardFor(hubUser(Role::OWNER));
+    expect($html)->not->toContain('data-imperium-shortcut')->not->toContain('imperium.hel.ink');
+});
+
+test('an admin sees the same dashboard sections as a member, plus the hub Admin menu (HUB2-12)', function () {
     $member = dashboardFor(hubUser());
     $admin = dashboardFor(hubUser(Role::ADMIN));
     foreach (['My apps', 'Security', 'Recent activity', 'Data and privacy', 'Account health'] as $section) {
         expect($member)->toContain($section);
         expect($admin)->toContain($section);
     }
-    expect($admin)->not->toContain('/admin/users')->not->toContain('/admin/announcements')->not->toContain('Manage announcements');
+    expect($admin)->toContain('data-nav-admin')->toContain('href="'.route('admin.users.index').'"')->toContain('href="'.route('admin.announcements.index').'"');
+    expect($member)->not->toContain('data-nav-admin')->not->toContain('/admin/users');
 });
 
 test('the hub admin routes stay, for Imperium and for anyone who types the address', function () {

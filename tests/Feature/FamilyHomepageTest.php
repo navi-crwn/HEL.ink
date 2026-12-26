@@ -4,6 +4,8 @@ use App\Support\FamilyStory;
 use Hop\Ui\Assets;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
+beforeEach(fn () => wholeFamilyInstalled());
+
 uses(RefreshDatabase::class);
 
 test('the home page has one interactive section per public product in the manifest', function () {

@@ -2,18 +2,21 @@
 
 use App\Models\User;
 
-/** Family colour sets (contract L-10): the picker in the dashboard sidebar, nothing on the public pages. */
+/** Family colour sets (contract L-10): the picker in the account menu (it left the sidebar foot), nothing on the public pages. */
 function paletteDashboard(string $q = ''): string
 {
     return test()->withoutVite()->actingAs(User::factory()->create())->get('/dashboard'.$q)->assertOk()->getContent();
 }
 
-test('the dashboard sidebar has the picker above the foot, with the three sets in order', function () {
+test('the account menu has the picker, with the three sets in order, and the sidebar foot has none', function () {
     $html = paletteDashboard();
     preg_match_all('#data-palette-choice="([a-z]+)"#', $html, $m);
     expect($m[1])->toBe(['classic', 'mist', 'sand']);
-    expect(strpos($html, 'data-palette-picker'))->toBeLessThan(strpos($html, '<ul class="grid gap-0.5'));
-    expect($html)->toContain("hopSetPalette('mist')");
+    preg_match('#<details class="hop-switcher hop-account".*?</details>#s', $html, $menu);
+    expect($menu[0] ?? '')->toContain('data-palette-picker')->toContain('data-palette-choice="mist"');
+    preg_match('#data-side-foot>(.*?)</aside>#s', $html, $foot);
+    expect($foot[1] ?? '')->not->toContain('data-palette-choice');
+    expect($html)->toContain('window.hopSetPalette(b.dataset.paletteChoice)');
 });
 
 test('the page boot script knows the colour set, on the dashboard and on the public pages alike', function () {

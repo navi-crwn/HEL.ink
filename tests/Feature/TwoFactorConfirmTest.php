@@ -34,3 +34,17 @@ test('a code sent after the setup was finished leaves two-factor as it is', func
 
     expect($user->fresh()->two_factor_confirmed_at->toDateTimeString())->toBe($confirmed);
 });
+
+test('a wrong code at sign-in is explained in the reader language', function () {
+    $user = User::factory()->create([
+        'two_factor_secret' => encrypt('JBSWY3DPEHPK3PXP'),
+        'two_factor_recovery_codes' => encrypt(json_encode(['AAAAAAAAAA'])),
+        'two_factor_confirmed_at' => now(),
+    ]);
+    $id = json_decode(file_get_contents(lang_path('id.json')), true)['That code did not work. Check the time on your phone and enter the newest code.'];
+
+    $this->actingAs($user)->from('/two-factor-challenge')
+        ->post('/two-factor-challenge?lang=id', ['code' => '000000'])
+        ->assertRedirect('/two-factor-challenge')
+        ->assertSessionHasErrors(['code' => $id]);
+});

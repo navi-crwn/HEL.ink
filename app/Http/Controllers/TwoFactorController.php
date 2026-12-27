@@ -135,7 +135,7 @@ class TwoFactorController extends Controller
         $valid = $google2fa->verifyKey($secret, $request->code);
         // A TOTP code is good for 3 time steps (90 s with the default window): remember it so it cannot open a second session.
         if ($valid && ! Cache::add("2fa-used:{$user->id}:{$request->code}", true, 120)) {
-            return back()->withErrors(['code' => 'The provided code is invalid.']);
+            return back()->withErrors(['code' => __('That code did not work. Check the time on your phone and enter the newest code.')]);
         }
         if (! $valid) {
             $recoveryCodes = json_decode(decrypt($user->two_factor_recovery_codes), true);
@@ -154,6 +154,6 @@ class TwoFactorController extends Controller
             return redirect()->intended(AfterLogin::home($request->user()));
         }
 
-        return back()->withErrors(['code' => 'The provided code is invalid.']);
+        return back()->withErrors(['code' => __('That code did not work. Check the time on your phone and enter the newest code.')]);
     }
 }

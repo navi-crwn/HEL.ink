@@ -175,3 +175,19 @@ test('Admin → Apps is translated', function () {
         expect(array_keys(require lang_path("{$loc}/admin-apps.php")))->toBe(array_keys(require lang_path('en/admin-apps.php')));
     }
 });
+
+test('Admin → Apps: a status other than on or off changes nothing', function () {
+    $owner = User::factory()->owner()->create();
+    $this->artisan('hop:app-add', ['slug' => 'linkhop', '--url' => 'http://localhost:8001'])->assertSuccessful();
+    $before = file_get_contents($this->envDir.'/.env');
+
+    $this->actingAs($owner)->withSession(['2fa_verified' => true])
+        ->post('/admin/apps/linkhop/status', ['status' => 'restart'])
+        ->assertSessionHasErrors('status');
+    $this->actingAs($owner)->withSession(['2fa_verified' => true])
+        ->post('/admin/apps/linkhop/status', [])
+        ->assertSessionHasErrors('status');
+
+    expect(HopApp::where('slug', 'linkhop')->first()?->status)->toBe('active')
+        ->and(file_get_contents($this->envDir.'/.env'))->toBe($before);
+});

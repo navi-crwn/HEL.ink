@@ -104,6 +104,8 @@ class AdminAppController extends Controller
     {
         $this->ownerOnly($request);
         abort_unless(AppRegistrar::isKnown($slug), 404);
+        // Anything else used to count as "off" and removed the app.
+        $request->validate(['status' => ['required', 'string', 'in:on,off']]);
         $name = AppRegistrar::known()[$slug];
         if ($request->input('status') === 'on') {
             $row = HopAppRow::query()->where('slug', $slug)->first();

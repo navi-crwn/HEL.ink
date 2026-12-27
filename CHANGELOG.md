@@ -39,6 +39,7 @@ All notable changes to HEL.ink (the HOP hub and HOP ID) are listed here, written
 
 ### Fixed
 
+- **API tokens.** Settings reloads ten seconds after a new token is made, and the token disappeared with it, often before it was copied. The reloaded page now shows the token one more time, next to it in the list.
 - **Admin → Apps.** A status request that was neither on nor off removed the app, as if it had been turned off. Such a request is now refused and the app stays as it was.
 - **Notices.** After saving the profile or changing the password, Settings showed a code like "profile-updated". It now says "Profile saved." or "Password changed." in your language. The two-factor, announcement and account notices for admins are translated too.
 - **Announcements.** Saving or editing an announcement through a request without the App field gave a server error. It is now saved for all apps.

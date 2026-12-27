@@ -69,7 +69,7 @@
         <p class="lede">HEL.ink es el portal de cuentas y directorio para HOP. Inicia sesión una vez con tu HOP ID y muévete fácilmente entre LinkHop, BioHop, PixelHop, NoteHop, FileHop y PayHop.</p>
         <div class="cta-row">
           <a class="btn primary" href="https://hel.ink">Visitar hel.ink</a>
-          <a class="btn" href="https://hub.hel.ink">Entrar con HOP ID</a>
+          <a class="btn" href="https://hub.hel.ink">Abrir Hub</a>
           <a class="btn" href="https://github.com/navi-crwn/HEL.ink">Ver en GitHub</a>
         </div>
         <p class="note">Software libre y de código abierto bajo la licencia MIT.</p>
@@ -81,13 +81,13 @@
       <span class="section-number" aria-hidden="true">01</span><h2 id="features-h">Características</h2>
       <ul class="features">
         <li><strong>Inicio de sesión único (HOP ID)</strong><p>Un solo inicio de sesión para todas las apps HOP. Tickets firmados y cierre de sesión encadenado.</p></li>
-        <li><strong>Lanzador unificado de aplicaciones</strong><p>Cambia entre LinkHop, BioHop, PixelHop, NoteHop, FileHop y PayHop con un solo clic.</p></li>
+        <li><strong>Lanzador de aplicaciones</strong><p>El lanzador, la barra lateral y el pie de página muestran solo las aplicaciones que ejecuta este hub, cada una en su propia dirección. Cambiar de una a otra lleva un clic.</p></li>
         <li><strong>Arquitectura de base de datos compartida</strong><p>Una base de datos MySQL o SQLite almacena identidades con tablas de migración dedicadas por app.</p></li>
         <li><strong>Seguridad de cuenta robusta</strong><p>Hashing Argon2id, autenticación 2FA TOTP, protección Turnstile y verificación de correo.</p></li>
-        <li><strong>Monitor de salud en vivo</strong><p>Verificaciones de salud automáticas y métricas de latencia sin exponer credenciales.</p></li>
-        <li><strong>Activos centrales de la familia</strong><p>Marcas oficiales, fuentes familiares y mosaicos 3D servidos desde hel.ink con hashes SRI.</p></li>
+        <li><strong>Comprobación de las aplicaciones</strong><p>El hub comprueba el estado y el tiempo de respuesta de cada aplicación conectada sin exponer sus secretos. El propietario ve los resultados en Admin → Apps.</p></li>
+        <li><strong>Recursos compartidos de la familia</strong><p>Las marcas, las fuentes Inter, Instrument Serif y JetBrains Mono y los mosaicos 3D llevan hashes SRI. Un hub autoalojado los sirve desde su propio /hop-assets/ en lugar de hel.ink.</p></li>
         <li><strong>Tokens de API con permisos granulares</strong><p>Genera tokens con ámbitos definidos para la comunicación entre aplicaciones y automatización.</p></li>
-        <li><strong>Completamente autohospedable</strong><p>100% libre y de código abierto. Ejecuta el hub solo o todo el ecosistema en un único VPS.</p></li>
+        <li><strong>Autoalojable</strong><p>Libre y de código abierto. install-family.sh muestra una lista de aplicaciones para instalar con el hub, y php artisan hop:app-add, hop:app-remove y hop:apps añaden, quitan y listan aplicaciones más adelante. Toda la familia cabe en un VPS.</p></li>
       </ul>
     </section>
 
@@ -109,7 +109,7 @@
       </details>
       <details>
         <summary>¿Puedo usar el hub sin las otras apps?</summary>
-        <p>Sí. El hub puede funcionar de forma independiente como proveedor de cuentas y directorio.</p>
+        <p>Sí. El hub funciona solo como servicio de inicio de sesión y directorio. En un hub nuevo, el lanzador muestra al propietario una lista breve de configuración, y las aplicaciones se pueden añadir más tarde en Admin → Apps.</p>
       </details>
       <details>
         <summary>¿Cómo funciona el cierre de sesión único?</summary>

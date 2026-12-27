@@ -151,7 +151,7 @@ HEL.ink is part of the **HOP** family of self-hostable open-source apps behind [
 
 ## Changelog
 
-Changes are listed in [CHANGELOG.md](CHANGELOG.md). The `/changelog` page of the site shows the merged pull requests and commits of every public HOP app.
+Changes are listed in [CHANGELOG.md](CHANGELOG.md). The `/changelog` page of the site shows the releases of every public HOP app, built from each app's CHANGELOG.md by `scripts/build-changelog.py`.
 
 <a id="security"></a>
 

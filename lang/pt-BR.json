@@ -1271,5 +1271,18 @@
     "Page :page": "Página :page",
     "Activity log pages": "Páginas do registro de atividades",
     "All": "Todos",
-    "25 actions a page, newest first. Pick a type or dates to narrow the list.": "25 ações por página, as mais recentes primeiro. Escolha um tipo ou datas para filtrar a lista."
+    "25 actions a page, newest first. Pick a type or dates to narrow the list.": "25 ações por página, as mais recentes primeiro. Escolha um tipo ou datas para filtrar a lista.",
+    "There is no setup waiting for a code. Turn on two-factor to start again.": "Não há nenhuma configuração esperando um código. Ative a verificação em duas etapas para começar de novo.",
+    "Profile saved.": "Perfil salvo.",
+    "Password changed.": "Senha alterada.",
+    "Password set.": "Senha criada.",
+    "Email verified.": "E-mail verificado.",
+    "Scan the QR code with your authenticator app, then enter the code it shows.": "Leia o QR code com seu app autenticador e digite o código que ele mostrar.",
+    "New recovery codes are ready. The old ones no longer work.": "Os novos códigos de recuperação estão prontos. Os antigos não funcionam mais.",
+    "Announcement saved.": "Aviso salvo.",
+    "Announcement updated.": "Aviso atualizado.",
+    "Announcement deleted.": "Aviso excluído.",
+    "Roles updated.": "Funções atualizadas.",
+    "Account deleted.": "Conta excluída.",
+    "That photo is too large. Use one up to :max.": "A foto é grande demais. Use uma de até :max."
 }

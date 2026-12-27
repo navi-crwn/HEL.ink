@@ -36,7 +36,7 @@ class TwoFactorController extends Controller
             'two_factor_recovery_codes' => encrypt(json_encode($recoveryCodes)),
         ]);
 
-        return back()->with('success', 'Two-factor authentication has been enabled. Please scan the QR code.')->with('active_tab', '2fa');
+        return back()->with('success', __('Scan the QR code with your authenticator app, then enter the code it shows.'))->with('active_tab', '2fa');
     }
 
     public function confirm(Request $request)
@@ -45,6 +45,13 @@ class TwoFactorController extends Controller
             'code' => 'required|string|size:6',
         ]);
         $user = $request->user();
+        // A second tab can still show the code box after the setup was cancelled or finished in the first one.
+        if ($user->two_factor_confirmed_at) {
+            return back()->withErrors(['code' => __('Two-factor is already on for this account.')])->with('active_tab', '2fa');
+        }
+        if (! $user->two_factor_secret) {
+            return back()->withErrors(['code' => __('There is no setup waiting for a code. Turn on two-factor to start again.')])->with('active_tab', '2fa');
+        }
         $google2fa = new Google2FA;
         $secret = decrypt($user->two_factor_secret);
         $valid = $google2fa->verifyKey($secret, $request->code);
@@ -53,7 +60,7 @@ class TwoFactorController extends Controller
                 'two_factor_confirmed_at' => now(),
             ]);
 
-            return back()->with('success', 'Two-factor authentication has been confirmed successfully.')->with('active_tab', '2fa');
+            return back()->with('success', __('Two-factor is on'))->with('active_tab', '2fa');
         }
 
         return back()->withErrors(['code' => __('That code did not work. Check the time on your phone and enter the newest code.')])->with('active_tab', '2fa');
@@ -90,7 +97,7 @@ class TwoFactorController extends Controller
         ]);
         AccountSessions::end($request->user(), $request->session()->getId());
 
-        return back()->with('success', 'Two-factor authentication has been disabled.')->with('active_tab', '2fa');
+        return back()->with('success', __('Two-factor is off'))->with('active_tab', '2fa');
     }
 
     public function regenerateRecoveryCodes(Request $request)
@@ -109,7 +116,7 @@ class TwoFactorController extends Controller
             'two_factor_recovery_codes' => encrypt(json_encode($recoveryCodes)),
         ]);
 
-        return back()->with('success', 'Recovery codes have been regenerated.')->with('active_tab', '2fa');
+        return back()->with('success', __('New recovery codes are ready. The old ones no longer work.'))->with('active_tab', '2fa');
     }
 
     public function show()
@@ -128,7 +135,7 @@ class TwoFactorController extends Controller
         $valid = $google2fa->verifyKey($secret, $request->code);
         // A TOTP code is good for 3 time steps (90 s with the default window): remember it so it cannot open a second session.
         if ($valid && ! Cache::add("2fa-used:{$user->id}:{$request->code}", true, 120)) {
-            return back()->withErrors(['code' => 'The provided code is invalid.']);
+            return back()->withErrors(['code' => __('That code did not work. Check the time on your phone and enter the newest code.')]);
         }
         if (! $valid) {
             $recoveryCodes = json_decode(decrypt($user->two_factor_recovery_codes), true);
@@ -147,6 +154,6 @@ class TwoFactorController extends Controller
             return redirect()->intended(AfterLogin::home($request->user()));
         }
 
-        return back()->withErrors(['code' => 'The provided code is invalid.']);
+        return back()->withErrors(['code' => __('That code did not work. Check the time on your phone and enter the newest code.')]);
     }
 }

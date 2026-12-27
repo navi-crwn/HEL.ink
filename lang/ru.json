@@ -1271,5 +1271,18 @@
     "Page :page": "Страница :page",
     "Activity log pages": "Страницы журнала действий",
     "All": "Все",
-    "25 actions a page, newest first. Pick a type or dates to narrow the list.": "25 действий на странице, сначала новые. Выберите тип или даты, чтобы сузить список."
+    "25 actions a page, newest first. Pick a type or dates to narrow the list.": "25 действий на странице, сначала новые. Выберите тип или даты, чтобы сузить список.",
+    "There is no setup waiting for a code. Turn on two-factor to start again.": "Нет настройки, которая ждёт код. Включите двухфакторную защиту, чтобы начать заново.",
+    "Profile saved.": "Профиль сохранён.",
+    "Password changed.": "Пароль изменён.",
+    "Password set.": "Пароль задан.",
+    "Email verified.": "Почта подтверждена.",
+    "Scan the QR code with your authenticator app, then enter the code it shows.": "Отсканируйте QR-код приложением-аутентификатором и введите показанный код.",
+    "New recovery codes are ready. The old ones no longer work.": "Новые коды восстановления готовы. Старые больше не действуют.",
+    "Announcement saved.": "Объявление сохранено.",
+    "Announcement updated.": "Объявление обновлено.",
+    "Announcement deleted.": "Объявление удалено.",
+    "Roles updated.": "Роли обновлены.",
+    "Account deleted.": "Аккаунт удалён.",
+    "That photo is too large. Use one up to :max.": "Фото слишком большое. Выберите фото до :max."
 }

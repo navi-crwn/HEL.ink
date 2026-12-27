@@ -1,7 +1,19 @@
-@if (session('status') || session('success'))
+@php
+    // Some controllers flash a short code (Breeze style) instead of a sentence: show the sentence.
+    $flash = session('status') ?? session('success');
+    $flash = is_string($flash) ? (match ($flash) {
+        'profile-updated' => __('Profile saved.'),
+        'password-updated' => __('Password changed.'),
+        'password-created' => __('Password set.'),
+        'verified' => __('Email verified.'),
+        'verification-link-sent' => __('A new verification link has been sent to your email address.'),
+        default => __($flash),
+    }) : null;
+@endphp
+@if ($flash)
     <div class="glass flex items-center gap-2 rounded-2xl px-4 py-3 text-sm text-emerald-700 dark:text-emerald-300">
         <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-        {{ session('status') ?? session('success') }}
+        {{ $flash }}
     </div>
 @endif
 @if ($errors->any())

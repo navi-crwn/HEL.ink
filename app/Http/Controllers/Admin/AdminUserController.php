@@ -89,7 +89,7 @@ class AdminUserController extends Controller
         $user->unsetRelation('roles');
         SendHopEvent::broadcast('profile.updated', $user->hopProfile());
 
-        return back()->with('status', 'Roles updated.');
+        return back()->with('status', __('Roles updated.'));
     }
 
     public function destroy(Request $request, User $user, UserDeletion $deletion): RedirectResponse
@@ -99,7 +99,7 @@ class AdminUserController extends Controller
         }
         $deletion->delete($user);
 
-        return redirect()->route('admin.users.index')->with('status', 'Account deleted.');
+        return redirect()->route('admin.users.index')->with('status', __('Account deleted.'));
     }
 
     /** An account that holds a role (admin, moderator, support…) can only be suspended, reinstated or deleted by the owner. */

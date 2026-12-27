@@ -39,6 +39,13 @@ A new hub now walks its owner through the first steps, and a self-hosted hub no 
 
 ### Fixed
 
+- **Profile photo.** A photo over the size limit gave "The avatar failed to upload." or a technical size message. It now says the photo is too large and gives the limit, in your language.
+- **Two-factor sign-in.** A wrong code showed "The provided code is invalid." in English whatever the language. It now says the code did not work and to check the time on the phone, in your language.
+- **API tokens.** Settings reloads ten seconds after a new token is made, and the token disappeared with it, often before it was copied. The reloaded page now shows the token one more time, next to it in the list.
+- **Admin → Apps.** A status request that was neither on nor off removed the app, as if it had been turned off. Such a request is now refused and the app stays as it was.
+- **Notices.** After saving the profile or changing the password, Settings showed a code like "profile-updated". It now says "Profile saved." or "Password changed." in your language. The two-factor, announcement and account notices for admins are translated too.
+- **Announcements.** Saving or editing an announcement through a request without the App field gave a server error. It is now saved for all apps.
+- **Two-factor setup.** Entering a code in a second tab after the setup was cancelled showed a server error. Now it says there is no setup waiting and how to start again.
 - **Profile photo.** When a photo does not load, your initial is shown instead of a broken picture.
 - **Imperium, owner filter.** Filtering accounts by the owner role now finds the owner named in SUPERADMIN_EMAIL as long as no one has been given the owner role yet. The list used to say "Nothing matches" although the owner exists.
 

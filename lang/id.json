@@ -1283,5 +1283,6 @@
     "Announcement updated.": "Pengumuman diperbarui.",
     "Announcement deleted.": "Pengumuman dihapus.",
     "Roles updated.": "Peran diperbarui.",
-    "Account deleted.": "Akun dihapus."
+    "Account deleted.": "Akun dihapus.",
+    "That photo is too large. Use one up to :max.": "Foto terlalu besar. Pakai foto sampai :max."
 }

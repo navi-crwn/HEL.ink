@@ -1283,5 +1283,6 @@
     "Announcement updated.": "お知らせを更新しました。",
     "Announcement deleted.": "お知らせを削除しました。",
     "Roles updated.": "ロールを更新しました。",
-    "Account deleted.": "アカウントを削除しました。"
+    "Account deleted.": "アカウントを削除しました。",
+    "That photo is too large. Use one up to :max.": "写真が大きすぎます。:max までの写真を使ってください。"
 }

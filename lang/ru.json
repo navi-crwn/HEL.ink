@@ -1283,5 +1283,6 @@
     "Announcement updated.": "Объявление обновлено.",
     "Announcement deleted.": "Объявление удалено.",
     "Roles updated.": "Роли обновлены.",
-    "Account deleted.": "Аккаунт удалён."
+    "Account deleted.": "Аккаунт удалён.",
+    "That photo is too large. Use one up to :max.": "Фото слишком большое. Выберите фото до :max."
 }

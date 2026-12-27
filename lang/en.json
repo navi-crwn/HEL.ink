@@ -1283,5 +1283,6 @@
     "Announcement updated.": "Announcement updated.",
     "Announcement deleted.": "Announcement deleted.",
     "Roles updated.": "Roles updated.",
-    "Account deleted.": "Account deleted."
+    "Account deleted.": "Account deleted.",
+    "That photo is too large. Use one up to :max.": "That photo is too large. Use one up to :max."
 }

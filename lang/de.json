@@ -1283,5 +1283,6 @@
     "Announcement updated.": "Ankündigung aktualisiert.",
     "Announcement deleted.": "Ankündigung gelöscht.",
     "Roles updated.": "Rollen aktualisiert.",
-    "Account deleted.": "Konto gelöscht."
+    "Account deleted.": "Konto gelöscht.",
+    "That photo is too large. Use one up to :max.": "Das Foto ist zu groß. Nimm eines bis :max."
 }

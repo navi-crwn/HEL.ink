@@ -1283,5 +1283,6 @@
     "Announcement updated.": "公告已更新。",
     "Announcement deleted.": "公告已删除。",
     "Roles updated.": "角色已更新。",
-    "Account deleted.": "账户已删除。"
+    "Account deleted.": "账户已删除。",
+    "That photo is too large. Use one up to :max.": "照片太大。请使用不超过 :max 的照片。"
 }

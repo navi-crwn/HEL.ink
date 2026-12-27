@@ -1272,5 +1272,16 @@
     "Activity log pages": "活动日志分页",
     "All": "全部",
     "25 actions a page, newest first. Pick a type or dates to narrow the list.": "每页 25 条，最新的在前。可按类型或日期筛选。",
-    "There is no setup waiting for a code. Turn on two-factor to start again.": "没有等待验证码的设置。请重新开启两步验证。"
+    "There is no setup waiting for a code. Turn on two-factor to start again.": "没有等待验证码的设置。请重新开启两步验证。",
+    "Profile saved.": "资料已保存。",
+    "Password changed.": "密码已更改。",
+    "Password set.": "密码已设置。",
+    "Email verified.": "邮箱已验证。",
+    "Scan the QR code with your authenticator app, then enter the code it shows.": "用身份验证器应用扫描二维码，然后输入它显示的验证码。",
+    "New recovery codes are ready. The old ones no longer work.": "新的恢复码已生成，旧的恢复码不再有效。",
+    "Announcement saved.": "公告已保存。",
+    "Announcement updated.": "公告已更新。",
+    "Announcement deleted.": "公告已删除。",
+    "Roles updated.": "角色已更新。",
+    "Account deleted.": "账户已删除。"
 }

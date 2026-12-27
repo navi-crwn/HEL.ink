@@ -36,7 +36,7 @@ class TwoFactorController extends Controller
             'two_factor_recovery_codes' => encrypt(json_encode($recoveryCodes)),
         ]);
 
-        return back()->with('success', 'Two-factor authentication has been enabled. Please scan the QR code.')->with('active_tab', '2fa');
+        return back()->with('success', __('Scan the QR code with your authenticator app, then enter the code it shows.'))->with('active_tab', '2fa');
     }
 
     public function confirm(Request $request)
@@ -60,7 +60,7 @@ class TwoFactorController extends Controller
                 'two_factor_confirmed_at' => now(),
             ]);
 
-            return back()->with('success', 'Two-factor authentication has been confirmed successfully.')->with('active_tab', '2fa');
+            return back()->with('success', __('Two-factor is on'))->with('active_tab', '2fa');
         }
 
         return back()->withErrors(['code' => __('That code did not work. Check the time on your phone and enter the newest code.')])->with('active_tab', '2fa');
@@ -97,7 +97,7 @@ class TwoFactorController extends Controller
         ]);
         AccountSessions::end($request->user(), $request->session()->getId());
 
-        return back()->with('success', 'Two-factor authentication has been disabled.')->with('active_tab', '2fa');
+        return back()->with('success', __('Two-factor is off'))->with('active_tab', '2fa');
     }
 
     public function regenerateRecoveryCodes(Request $request)
@@ -116,7 +116,7 @@ class TwoFactorController extends Controller
             'two_factor_recovery_codes' => encrypt(json_encode($recoveryCodes)),
         ]);
 
-        return back()->with('success', 'Recovery codes have been regenerated.')->with('active_tab', '2fa');
+        return back()->with('success', __('New recovery codes are ready. The old ones no longer work.'))->with('active_tab', '2fa');
     }
 
     public function show()

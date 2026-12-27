@@ -1272,5 +1272,16 @@
     "Activity log pages": "Activity log pages",
     "All": "All",
     "25 actions a page, newest first. Pick a type or dates to narrow the list.": "25 actions a page, newest first. Pick a type or dates to narrow the list.",
-    "There is no setup waiting for a code. Turn on two-factor to start again.": "There is no setup waiting for a code. Turn on two-factor to start again."
+    "There is no setup waiting for a code. Turn on two-factor to start again.": "There is no setup waiting for a code. Turn on two-factor to start again.",
+    "Profile saved.": "Profile saved.",
+    "Password changed.": "Password changed.",
+    "Password set.": "Password set.",
+    "Email verified.": "Email verified.",
+    "Scan the QR code with your authenticator app, then enter the code it shows.": "Scan the QR code with your authenticator app, then enter the code it shows.",
+    "New recovery codes are ready. The old ones no longer work.": "New recovery codes are ready. The old ones no longer work.",
+    "Announcement saved.": "Announcement saved.",
+    "Announcement updated.": "Announcement updated.",
+    "Announcement deleted.": "Announcement deleted.",
+    "Roles updated.": "Roles updated.",
+    "Account deleted.": "Account deleted."
 }

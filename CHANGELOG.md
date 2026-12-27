@@ -39,6 +39,7 @@ All notable changes to HEL.ink (the HOP hub and HOP ID) are listed here, written
 
 ### Fixed
 
+- **Notices.** After saving the profile or changing the password, Settings showed a code like "profile-updated". It now says "Profile saved." or "Password changed." in your language. The two-factor, announcement and account notices for admins are translated too.
 - **Announcements.** Saving or editing an announcement through a request without the App field gave a server error. It is now saved for all apps.
 - **Two-factor setup.** Entering a code in a second tab after the setup was cancelled showed a server error. Now it says there is no setup waiting and how to start again.
 - **Profile photo.** When a photo does not load, the initial is shown instead of a broken image. Reason: a broken picture icon.

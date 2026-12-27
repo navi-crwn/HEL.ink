@@ -53,7 +53,7 @@ class AdminAnnouncementController extends Controller
             'published_at' => ['nullable', 'date'],
             'expires_at' => ['nullable', 'date', 'after:published_at'],
         ]);
-        $data['app_slug'] = $data['app_slug'] ?: null;
+        $data['app_slug'] = ($data['app_slug'] ?? null) ?: null;
         if ($request->boolean('publish_now')) {
             $data['published_at'] = now();
         }

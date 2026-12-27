@@ -39,6 +39,7 @@ All notable changes to HEL.ink (the HOP hub and HOP ID) are listed here, written
 
 ### Fixed
 
+- **Announcements.** Saving or editing an announcement through a request without the App field gave a server error. It is now saved for all apps.
 - **Two-factor setup.** Entering a code in a second tab after the setup was cancelled showed a server error. Now it says there is no setup waiting and how to start again.
 - **Profile photo.** When a photo does not load, the initial is shown instead of a broken image. Reason: a broken picture icon.
 - **Imperium, owner filter.** Filtering accounts by the owner role now finds the owner named by SUPERADMIN_EMAIL, as long as no owner role has been given yet. Reason: the list said "Nothing matches" although the owner exists.

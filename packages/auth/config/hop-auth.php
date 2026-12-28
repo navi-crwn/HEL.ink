@@ -27,8 +27,21 @@ return [
     // Where to land after a successful sign-in when the app did not say.
     'home' => '/dashboard',
 
-    // Requests per hour for an API token that has no limit of its own.
-    'api_rate_limit' => 100,
+    // API keys (`hop.token`). The limits are per account and per app: all keys of an account share them. A value that is
+    // missing or not above zero gets the default. Keep them the same in every app, or the hub's API page is wrong.
+    'api' => [
+        // Keys a person may have at the same time (expired keys and keys made by an app do not count), and new keys per hour.
+        'max_keys' => (int) env('HOP_API_MAX_KEYS', 10),
+        'new_keys_per_hour' => 10,
+        // All requests.
+        'per_minute' => (int) env('HOP_API_PER_MINUTE', 60),
+        'per_hour' => (int) env('HOP_API_PER_HOUR', 600),
+        // Requests that change something (anything but GET and HEAD); they count as requests too.
+        'writes_per_minute' => (int) env('HOP_API_WRITES_PER_MINUTE', 30),
+        'writes_per_hour' => (int) env('HOP_API_WRITES_PER_HOUR', 300),
+        // Requests with a missing, unknown or expired key, per IP address.
+        'refused_per_minute' => 30,
+    ],
 
     // Hosts the chained logout may send the browser on to (`next`), besides the hub,
     // this app and the app URLs in config/hop.php. Exact hostnames only: no wildcards.

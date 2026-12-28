@@ -11,7 +11,7 @@ The hub itself uses only the `ApiToken` model and the middleware aliases. The SS
 - Three routes for the sign-in round trip: start, callback and logout.
 - `Hop\Auth\Ticket`, which verifies a ticket signed with HMAC-SHA256. It checks the signature, the audience (this app), the expiry and the `state` the app sent. A previous secret is accepted during a rotation.
 - The `hop.auth` middleware: like Laravel's `auth`, but a guest is sent through the hub instead of to a local login page.
-- The `hop.token` middleware: bearer API tokens from the shared `api_tokens` table, with scopes, expiry and an hourly rate limit per token.
+- The `hop.token` middleware: bearer API keys from the shared `api_tokens` table, with scopes, expiry and a rate limit per account.
 - A chained logout that only follows links to trusted hosts.
 - A receiver for the hub's account events (`POST /hop/events`): signature check, once-only event ids, and hooks for the app. Signing out at the hub, an admin ending sessions, a suspension or a deletion reach the app this way, even if the app was down when it happened.
 
@@ -34,7 +34,7 @@ The package is not on Packagist. Add the repository to the app's `composer.json`
     }
 ],
 "require": {
-    "hop/auth": "^0.2.0"
+    "hop/auth": "^0.3.0"
 }
 ```
 
@@ -69,6 +69,11 @@ HOP_SSO_SECRET=at-least-32-characters-shared-with-the-hub
 | `HOP_TRUSTED_HOSTS` | the production family hosts | Hosts the chained logout may redirect to. See below. |
 | `HOP_RECHECK` | `true` | Silent account re-check on page loads (`false` turns it off). See below. |
 | `HOP_RECHECK_MAX_AGE` | `300` | Seconds a session counts as fresh after the hub last vouched for it. `0` turns the re-check off. |
+| `HOP_API_MAX_KEYS` | `10` | Keys a person may have at the same time. Expired keys and keys an app made for itself do not count. The hub checks it. |
+| `HOP_API_PER_MINUTE` | `60` | Requests a minute per account in this app, all keys together. |
+| `HOP_API_PER_HOUR` | `600` | The same per hour. |
+| `HOP_API_WRITES_PER_MINUTE` | `30` | Writes a minute (anything but `GET` and `HEAD`). They count as requests too. |
+| `HOP_API_WRITES_PER_HOUR` | `300` | The same per hour. |
 
 The remaining options have no environment variable. Publish the config file to change them:
 
@@ -80,7 +85,7 @@ php artisan vendor:publish --tag=hop-auth-config
 | --- | --- | --- |
 | `leeway` | `30` | Seconds of clock skew tolerated when checking a ticket's `exp` and `iat`. |
 | `home` | `/dashboard` | Where to land after sign-in when the app did not ask for a page. |
-| `api_rate_limit` | `100` | Requests per hour for an API token that has no limit of its own. |
+| `api.new_keys_per_hour`, `api.refused_per_minute` | `10`, `30` | New keys per hour per account (checked by the hub), and requests with a missing, unknown or expired key per minute and IP address. |
 | `events.hub_app`, `events.max_age`, `events.seen_ttl` | `helink`, `120`, `172800` | Account events: the app slug the hub signs with, the seconds of clock difference tolerated (each nonce works once within twice this), and how long an event id is remembered. |
 | `routes.events` | `null` | Path of the account-event receiver. Off by default; see below. |
 | `routes.start`, `routes.callback`, `routes.logout` | `/auth/sso`, `/auth/sso/callback`, `/auth/sso/logout` | The route paths. Set `routes.start` to `null` to skip the package routes and register your own. |
@@ -117,17 +122,24 @@ A client sends `Authorization: Bearer hlk_…`. The package stores only the SHA-
 | --- | --- |
 | 401 | Missing or malformed header, unknown token, or expired token. |
 | 403 | The account is suspended, or the token lacks the required scope. |
-| 429 | The token's hourly limit is used up. |
+| 429 | The account's allowance is used up, or this address sent too many requests without a valid key. |
 
 On success the request carries the `api_user` and `api_token` attributes, and `$request->user()` returns the token's owner.
 
-`hop.token` without a scope only checks that the token is valid. `hop.token:link:create` also needs the `link:create` scope. A token with no scopes (null or an empty list) may do everything. Otherwise `can()` accepts an exact match, a prefix wildcard such as `link:*`, or `*`. The scopes the family defines are in `ApiToken::SCOPES`: `link:read`, `link:create`, `link:write`, `bio:read`, `bio:write`, `pixel:read` and `pixel:write`. The HOP hub offers only the `link:*` scopes when someone makes a new token (hub tokens are for LinkHop), and it refuses a new token that carries a `pixel:*` scope, because PixelHop issues its own keys. The `bio:*` scopes are in the list but the form does not offer them. A token that was made earlier with a `pixel:*` scope stays valid, but that scope no longer does anything: PixelHop accepts only its own `ph_` keys, never a hub token.
+`hop.token` without a scope only checks that the key is valid. `hop.token:link:create` also needs the `link:create` scope, and `hop.token:link:write,link:delete` needs one of the two. `can()` accepts the scope itself, a prefix wildcard such as `link:*`, or `*`. `pixel:write` covers `pixel:upload`. A key without scopes, made before scopes existed, may do everything except what needs a `pixel:*` scope, which has to be named. The scopes the family defines are in `ApiToken::SCOPES`. Keys are made at the hub, which asks for at least one scope.
+
+`ApiToken::activeKeys($userId)` is the query for the keys that count towards `api.max_keys`. An app that makes a key for itself passes its slug, as in `ApiToken::generate($userId, 'BioHop', scopes: ['link:create'], service: 'biohop')`. The slug is kept in the `service` column of `api_tokens`. The hub's migration adds that column, and the package also works while it is missing.
 
 ### API token rate limit
 
-Each token may make `rate_limit` requests per hour. A token whose `rate_limit` is empty or not above zero gets `hop-auth.api_rate_limit` (100 by default). The window starts at the token's first request and ends an hour later. The counter lives in the rate limiter's cache store and is incremented before it is compared with the limit, so parallel requests cannot all pass together.
+The limits belong to the account. All its keys share one allowance in each app:
 
-A refused request gets a `429` with `retry_after` in the body and a matching `Retry-After` header, both in seconds until the window ends.
+- 60 requests a minute and 600 an hour;
+- 30 writes a minute and 300 an hour, which also count as requests.
+
+Each app counts in its own cache. Keys with a `service` have an allowance of their own with the same numbers. `rate_limit` in `api_tokens` is an extra hourly cap for that one key, and its old default of 100 means there is none. A request that is refused (401, 403 or 429) uses up nothing. Requests of one account are counted one at a time, under a short cache lock, so parallel requests cannot pass the limit together. If the lock cannot be had within 3 seconds, the request is counted without it.
+
+Every answer to a valid key carries `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset` (seconds) for the window closest to its end, and the same three as `X-RateLimit-*`, where `Reset` is a Unix time. A `429` adds `Retry-After` and `retry_after` in the body, both in seconds. Requests with a missing, unknown or expired key are counted per IP address and get a `429` after 30 in a minute. A valid key from that address keeps working.
 
 ## Silent account re-check
 
@@ -167,6 +179,7 @@ The hub tells every app that declares the `events` capability when something hap
 | `account.deleted` | the account is deleted | Ends every session of that account here. Delete the app's own data with a handler of yours. |
 | `account.status` | the status changes (`data.status`: `active`, `suspended`) | Nothing. LinkHop and BioHop already sign a suspended account out on its next request; add a handler if your app needs more. |
 | `profile.updated` | the profile changes | Nothing. |
+| `api_tokens.revoked` | a key is revoked at the hub, or the account is suspended or deleted (`data.token_hashes`; an empty list means every key) | Nothing, because this package reads the shared table. The event is for apps that keep a cache of keys. |
 
 `data.sub` is the account id in the shared `users` table. Any other type gets a 200 `{handled: false}`, so the hub never retries what this app does not know.
 

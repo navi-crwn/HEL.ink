@@ -1,0 +1,26 @@
+<?php
+
+test('the buttons that show a password can be reached with the keyboard and say which field they belong to', function () {
+    $this->withoutVite();
+    $login = $this->get('/login')->assertOk()->getContent();
+    $register = $this->get('/register')->assertOk()->getContent();
+    expect($login.$register)->not->toContain('tabindex="-1"')
+        ->and($login)->toContain('aria-controls="password"')
+        ->and($register)->toContain('aria-controls="password"')->toContain('aria-controls="password_confirmation"');
+});
+
+test('the picture field of the feedback form has a name', function () {
+    expect($this->withoutVite()->get('/feedback')->assertOk()->getContent())->toContain('<label for="fb-image"');
+});
+
+test('a hub on a plain http address does not ask for its styles and scripts over https', function () {
+    config(['app.url' => 'http://hop.example.test:8000']);
+    $csp = $this->withoutVite()->get('http://hop.example.test:8000/login')->headers->get('Content-Security-Policy');
+    expect($csp)->toContain("default-src 'self'")->not->toContain('upgrade-insecure-requests');
+
+    // On https, also behind a proxy that hands the request on over http, it stays.
+    config(['app.url' => 'https://hub.example.test']);
+    expect($this->get('http://hub.example.test/login')->headers->get('Content-Security-Policy'))->toContain('upgrade-insecure-requests');
+    config(['app.url' => 'http://hop.example.test']);
+    expect($this->get('https://hop.example.test/login')->headers->get('Content-Security-Policy'))->toContain('upgrade-insecure-requests');
+});

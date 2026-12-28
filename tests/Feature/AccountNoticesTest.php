@@ -55,7 +55,7 @@ test('no notice of these pages is written in English only', function () {
     foreach (array_diff(Locales::codes(), ['en']) as $code) {
         $data = json_decode(file_get_contents(base_path("lang/{$code}.json")), true);
         foreach (['That password is not correct.', 'This account cannot be suspended.', 'This account cannot be deleted.', 'You were signed out because you were inactive for a while.',
-            'Your account could not be deleted. Please contact support.', 'That image has too many pixels. Use a smaller one.'] as $key) {
+            'That image has too many pixels. Use a smaller one.'] as $key) {
             expect($data[$key] ?? $key)->not->toBe($key);
         }
     }

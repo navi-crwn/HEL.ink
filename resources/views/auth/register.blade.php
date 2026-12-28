@@ -77,7 +77,7 @@
                     type="button"
                     @click="showPassword = !showPassword"
                     class="absolute inset-y-0 right-0 flex items-center px-3 text-xs font-medium text-muted hover:text-ink"
-                    tabindex="-1"
+                    aria-controls="password"
                 >
                     <span x-show="!showPassword">{{ __('Show') }}</span>
                     <span x-show="showPassword" x-cloak>{{ __('Hide') }}</span>
@@ -96,7 +96,7 @@
                     type="button"
                     @click="showConfirm = !showConfirm"
                     class="absolute inset-y-0 right-0 flex items-center px-3 text-xs font-medium text-muted hover:text-ink"
-                    tabindex="-1"
+                    aria-controls="password_confirmation"
                 >
                     <span x-show="!showConfirm">{{ __('Show') }}</span>
                     <span x-show="showConfirm" x-cloak>{{ __('Hide') }}</span>

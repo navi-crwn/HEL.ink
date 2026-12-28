@@ -77,7 +77,7 @@
             </div>
 
             <div>
-                <span class="label">{{ __('Screenshot (optional)') }}</span>
+                <label for="fb-image" class="label">{{ __('Screenshot (optional)') }}</label>
                 <div class="mt-1 rounded-xl border border-dashed border-slate-300 bg-white/50 p-4 dark:border-white/20 dark:bg-white/3">
                     <input id="fb-image" type="file" name="image" accept="image/png,image/jpeg,image/webp" class="block w-full text-sm {{ $muted }} file:me-3 file:rounded-lg file:border-0 file:bg-slate-900 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-white dark:file:bg-white dark:file:text-slate-900" data-fb-file>
                     <p class="mt-2 text-xs {{ $muted }}">{{ __('Choose an image or paste one with Ctrl+V. PNG, JPEG or WebP, up to 5 MB.') }}</p>

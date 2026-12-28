@@ -141,7 +141,7 @@ test('use a different account on the two-factor page signs out the same way', fu
         eventApp($slug);
     }
     $this->withoutVite();
-    $user = User::factory()->create();
+    $user = User::factory()->create(['two_factor_secret' => encrypt('JBSWY3DPEHPK3PXP'), 'two_factor_confirmed_at' => now()]);
     $this->actingAs($user)->get('/two-factor-challenge')->assertOk()->assertSee(route('logout'), false);
 
     $this->actingAs($user)->post('/logout')->assertRedirect(route('home'));

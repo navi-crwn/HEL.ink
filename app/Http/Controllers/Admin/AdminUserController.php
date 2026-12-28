@@ -56,7 +56,7 @@ class AdminUserController extends Controller
         Suspension::suspend($user);
         ActivityLog::log('suspended', 'User', $user->id, 'Suspended by '.$request->user()->email);
 
-        return back()->with('status', $user->email.' suspended. Its sessions and API keys are ended; the apps are told to drop theirs.');
+        return back()->with('status', __(':email is suspended. Its sessions and API keys are ended, and the apps are told to end theirs.', ['email' => $user->email]));
     }
 
     public function activate(Request $request, User $user): RedirectResponse
@@ -67,7 +67,7 @@ class AdminUserController extends Controller
         Suspension::activate($user);
         ActivityLog::log('activated', 'User', $user->id, 'Reinstated by '.$request->user()->email);
 
-        return back()->with('status', $user->email.' is active again.');
+        return back()->with('status', __(':email is active again.', ['email' => $user->email]));
     }
 
     public function role(Request $request, User $user): RedirectResponse

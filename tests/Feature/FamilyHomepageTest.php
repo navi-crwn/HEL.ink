@@ -76,7 +76,12 @@ test('every language file has every string, with placeholders kept', function ()
     foreach (['zh-CN', 'de', 'es', 'pt-BR', 'fr', 'ja', 'ru'] as $locale) {
         $other = json_decode(file_get_contents(lang_path($locale.'.json')), true);
         expect(array_keys($other))->toEqual(array_keys($base));
-        expect($other['More about :app'])->toContain(':app');
+        foreach ($other as $key => $text) {
+            preg_match_all('/:(?:app|apps|name|email|count|date|time|url|days|max|version)\b/', $key, $found);
+            foreach (array_unique($found[0]) as $placeholder) {
+                expect(str_contains($text, $placeholder))->toBeTrue("{$locale}: {$key}");
+            }
+        }
     }
 });
 

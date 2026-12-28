@@ -25,7 +25,7 @@
                 <span>
                     <span class="mr-1 inline-block h-2 w-2 rounded-full align-middle {{ $tone }}" aria-hidden="true"></span>
                     @if ($summary['state'] === 'ok')
-                        {{ trans_choice('{1} :count app running, all normal|[2,*] :count apps running, all normal', $summary['up'], ['count' => $summary['up']]) }}
+                        {{ trans_choice('{1} :count app running, all normal|[0,*] :count apps running, all normal', $summary['up'], ['count' => $summary['up']]) }}
                     @elseif ($summary['state'] === 'problem')
                         {{ __('Problem with :apps', ['apps' => implode(', ', $summary['down'])]) }}
                     @else

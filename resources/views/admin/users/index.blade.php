@@ -14,7 +14,7 @@
                     <li>
                         @switch($p['problem'])
                             @case('missed')
-                                {{ trans_choice('{1} :app missed 1 account change (:what, :when).|[2,*] :app missed :count account changes (last: :what, :when).', $p['count'], [
+                                {{ trans_choice('{1} :app missed 1 account change (:what, :when).|[0,*] :app missed :count account changes (last: :what, :when).', $p['count'], [
                                     'app' => $p['app'], 'count' => \Hop\Ui\Format::number($p['count']),
                                     'what' => $types[$p['type']] ?? __('an account change'),
                                     'when' => $p['at'] ? \Hop\Ui\Format::date($p['at']->timezone(auth()->user()->timezone ?: config('app.timezone')), true) : __('time unknown'),

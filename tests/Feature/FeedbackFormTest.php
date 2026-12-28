@@ -214,7 +214,7 @@ test('the form and its refusals follow the language in all nine languages', func
 });
 
 test('a failed security check refuses a guest, and a member is not asked', function () {
-    config(['services.turnstile.secret' => 'secret']);
+    config(['services.turnstile.secret' => 'secret', 'services.turnstile.site_key' => '1x00000000000000000000AA']);
     Http::fake(['challenges.cloudflare.com/*' => Http::response(['success' => false])]);
     fbSend($this, ['cf-turnstile-response' => 'bad'])->assertSessionHasErrors(['security' => 'The security check failed. Please try again.'])
         ->assertSessionHasInput('message');

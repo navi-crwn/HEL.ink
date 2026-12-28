@@ -17,7 +17,7 @@
         </div>
     @endif
     @php
-        $turnstileKey = config('services.turnstile.site_key');
+        $turnstileKey = \App\Services\TurnstileService::siteKey();
     @endphp
     {{-- The tick survives a failed submit (old input), and the button stays usable: pressing it without the tick says why. --}}
     <div x-data="{ tosAccepted: @js((bool) old('tos_accepted')), showTosError: false }">

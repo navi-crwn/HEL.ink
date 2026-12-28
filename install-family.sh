@@ -90,7 +90,7 @@ rand_hex() { if have openssl; then openssl rand -hex "$1"; else LC_ALL=C tr -dc 
 # a full disk or an interrupted run cannot leave a cut-off .env behind.
 set_env() {
   local f="$1" k="$2" v="$3" tmp
-  case "$v" in *[[:space:]\#\"\$\\]*|'') v="\"$(printf '%s' "$v" | sed 's/[\\"$]/\\&/g')\"" ;; esac
+  case "$v" in *[[:space:]\#\"\'\$\\]*|'') v="\"$(printf '%s' "$v" | sed 's/[\\"$]/\\&/g')\"" ;; esac
   tmp="$(umask 077; mktemp "$f.XXXXXX")" || return 1
   trap 'rm -f "$tmp"; trap - RETURN' RETURN
   [ ! -e "$f" ] || cp -p "$f" "$tmp" || return 1

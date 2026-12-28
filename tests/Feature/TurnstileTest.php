@@ -2,9 +2,14 @@
 
 use App\Models\User;
 use App\Services\TurnstileService;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\MessageBag;
+use Illuminate\Support\ViewErrorBag;
 
 const SITEVERIFY = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 
@@ -61,4 +66,45 @@ test('auth pages render the turnstile widget container when configured', functio
             ->assertSee('id="turnstile-script"', false)
             ->assertSee('name="cf-turnstile-response"', false);
     }
+});
+
+test('in production without keys the forms say why nobody can send them', function () {
+    $this->withoutVite();
+    config(['services.turnstile.secret' => '', 'services.turnstile.site_key' => '']);
+    app()->detectEnvironment(fn () => 'production');
+    foreach (['/login', '/register', '/forgot-password'] as $page) {
+        $this->get($page)->assertOk()->assertSee('TURNSTILE_ENABLED=false')->assertDontSee('id="turnstile-script"', false);
+    }
+    $this->withoutMiddleware(ValidateCsrfToken::class);
+    $this->post('/login', ['email' => 'a@example.test', 'password' => 'x'])->assertSessionHasErrors(['turnstile' => TurnstileService::message()]);
+    // One key alone does not help either.
+    config(['services.turnstile.secret' => 'only-the-secret']);
+    $this->get('/login')->assertSee('TURNSTILE_ENABLED=false');
+    app()->detectEnvironment(fn () => 'testing');
+});
+
+test('switched off on purpose, sign-in works in production and its limits stay', function () {
+    $this->withoutVite();
+    config(['services.turnstile.enabled' => false, 'services.turnstile.secret' => '', 'services.turnstile.site_key' => '']);
+    app()->detectEnvironment(fn () => 'production');
+    $user = User::factory()->create();
+    $this->withoutMiddleware(ValidateCsrfToken::class);
+    $this->post('/login', ['email' => $user->email, 'password' => 'password'])->assertSessionHasNoErrors();
+    $this->assertAuthenticated();
+    Auth::logout();
+    Cache::flush();
+    $this->get('/login')->assertOk()->assertDontSee('TURNSTILE_ENABLED')->assertDontSee('id="turnstile-script"', false);
+    $this->get('/security')->assertOk()->assertDontSee('Cloudflare Turnstile');
+    foreach (range(1, 5) as $i) {
+        $this->post('/login', ['email' => $user->email, 'password' => 'wrong'])->assertSessionHasErrors('email')->assertSessionDoesntHaveErrors('turnstile');
+    }
+    $this->post('/login', ['email' => $user->email, 'password' => 'password'])->assertStatus(429);
+    $this->assertGuest();
+    app()->detectEnvironment(fn () => 'testing');
+});
+
+test('a refusal is shown on a page without the widget too', function () {
+    config(['services.turnstile.site_key' => '']);
+    $html = $this->withoutVite()->withSession(['errors' => (new ViewErrorBag)->put('default', new MessageBag(['turnstile' => ['The security check failed. Please try again.']]))])->get('/login')->getContent();
+    expect($html)->toContain('The security check failed. Please try again.');
 });

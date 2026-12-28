@@ -68,6 +68,7 @@ Secrets are placeholders here. Make each one with `openssl rand -hex 32`.
 APP_URL=https://hub.example.org
 HUB_HOST=hub.example.org
 HOP_SSO_SECRET=<32+ random characters, shared with LinkHop and BioHop>
+TURNSTILE_ENABLED=false        # no check against bots; true needs TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY, or nobody can sign in
 DB_CONNECTION=mysql            # or sqlite
 DB_MIGRATIONS_TABLE=migrations_hub
 LINKHOP_URL=https://link.example.org

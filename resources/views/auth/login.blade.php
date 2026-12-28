@@ -26,7 +26,7 @@
         </div>
     @endif
     @php
-        $turnstileKey = config('services.turnstile.site_key');
+        $turnstileKey = \App\Services\TurnstileService::siteKey();
         $turnstileFormAttributes = $turnstileKey ? 'x-data="turnstileForm('.e(json_encode($turnstileKey)).')" x-on:submit="handleSubmit($event)"' : '';
     @endphp
     {{-- "Continue with Google" only when Google sign-in is set up. --}}

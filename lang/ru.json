@@ -1304,5 +1304,8 @@
     "Reinstated by :email": "Разблокировано: :email",
     "Gave the role :role to account :id": "Роль :role выдана аккаунту :id",
     "Took the role :role from account :id": "Роль :role снята с аккаунта :id",
-    "Deleted account :id": "Аккаунт :id удалён"
+    "Deleted account :id": "Аккаунт :id удалён",
+    "This form cannot be sent yet: the check against bots is switched on, but its keys are missing. If you run this site, set TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY in .env, or TURNSTILE_ENABLED=false to go without the check.": "Эту форму пока нельзя отправить: проверка от ботов включена, но её ключи не заданы. Если вы управляете этим сайтом, укажите TURNSTILE_SITE_KEY и TURNSTILE_SECRET_KEY в .env или TURNSTILE_ENABLED=false, чтобы работать без проверки.",
+    "The security check could not load.": "Не удалось загрузить проверку безопасности.",
+    "Rate limits on sign-in, sign-up and password reset.": "Ограничение числа попыток входа, регистрации и сброса пароля."
 }

@@ -96,7 +96,7 @@ class FeedbackController extends Controller
         }
         if (! $user && ! $this->turnstile->verify($request->input('cf-turnstile-response'), $request->ip())) {
             // Not named turnstile: the check's own widget would print this message a second time, away from the top.
-            return $back(['security' => __('The security check failed. Please try again.')]);
+            return $back(['security' => TurnstileService::message()]);
         }
 
         // The limit on reports: a place is reserved now, before the expensive work (so requests that run at the same time are
@@ -254,7 +254,7 @@ class FeedbackController extends Controller
         return $params + [
             'input' => $input, 'ip' => $request->ip(), 'member' => $request->user(),
             'browser' => collect([$agent['browser'] ?? null, $agent['os'] ?? null])->reject(fn ($p) => ! $p || $p === 'Unknown')->implode(' · ') ?: null,
-            'turnstileKey' => config('services.turnstile.site_key'),
+            'turnstileKey' => TurnstileService::siteKey(),
             'query' => array_filter(['app' => $params['app'], 'from' => $params['from'], 'v' => $params['v']]),
         ];
     }

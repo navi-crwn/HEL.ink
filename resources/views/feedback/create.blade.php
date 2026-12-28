@@ -97,9 +97,9 @@
                 @endif
             </p>
 
-            @if ($turnstile)
+            @unless ($member)
                 <x-turnstile size="flexible" />
-            @endif
+            @endunless
 
             {{-- Everything that goes along with the text, said plainly before the button. --}}
             <div class="rounded-xl border border-slate-200/80 bg-slate-100/60 p-4 text-sm dark:border-white/10 dark:bg-white/5" data-fb-sent-box>

@@ -18,7 +18,10 @@ return [
             'channel' => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
         ],
     ],
+    // The check against bots on sign-in, sign-up, password reset and guest feedback. Without keys those forms are refused in
+    // production, so that a lost key never switches it off by itself; TURNSTILE_ENABLED=false goes without it on purpose.
     'turnstile' => [
+        'enabled' => (bool) env('TURNSTILE_ENABLED', true),
         'site_key' => env('TURNSTILE_SITE_KEY'),
         'secret' => env('TURNSTILE_SECRET_KEY'),
     ],

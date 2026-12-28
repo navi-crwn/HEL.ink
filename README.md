@@ -89,6 +89,7 @@ Open `.env` (detailed in `.env.example`) to configure essential settings:
 | `APP_URL` | Public front-facing address (`https://hel.ink`) |
 | `HUB_HOST` | Hostname for HOP ID sign-in (`hub.hel.ink` on hel.ink) |
 | `HOP_SSO_SECRET` | Secret key (32+ random characters) for signing SSO tickets |
+| `TURNSTILE_ENABLED` | The check against bots (Cloudflare Turnstile) on sign-in, sign-up, password reset and guest feedback. `true` needs `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY`: with `APP_ENV=production` and no keys nobody can sign in. `false` goes without it and keeps the rate limits; `install.sh` writes that when it gets no keys |
 | `HOP_FEEDBACK_ENABLED` | `true` (default) shows the Feedback form at `/feedback`; it also needs Imperium registered. `false` switches it off |
 | `DB_CONNECTION`, `DB_*` | Database connection settings |
 | `DB_MIGRATIONS_TABLE` | Keep set to `migrations_hub` to isolate the hub's migration history |

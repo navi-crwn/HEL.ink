@@ -609,7 +609,7 @@
                             <div class="mt-3 grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
                                 <div>
                                     <p class="font-medium text-muted">{{ __('IP address') }}</p>
-                                    <p class="text-ink">{{ $history->ip_address ?? __('Unknown') }}</p>
+                                    <p class="break-all text-ink">{{ $history->ip_address ?? __('Unknown') }}</p>
                                 </div>
                                 <div>
                                     <p class="font-medium text-muted">{{ __('Location') }}</p>

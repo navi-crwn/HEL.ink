@@ -8,7 +8,7 @@
     @endphp
     <div class="grid gap-4 lg:grid-cols-3">
         <div class="glass space-y-3 rounded-2xl p-5">
-            <h3 class="section-title">{{ __('Account') }}</h3>
+            <h2 class="section-title">{{ __('Account') }}</h2>
             <dl class="text-sm">
                 <div class="flex justify-between gap-3 py-1"><dt class="text-muted">{{ __('Status') }}</dt><dd>@if ($user->isSuspended())<span class="chip-red">{{ __('Suspended') }}</span>@elseif (! $user->hasVerifiedEmail())<span class="chip-gray">{{ __('Not verified') }}</span>@else<span class="chip-green">{{ __('Active') }}</span>@endif</dd></div>
                 <div class="flex justify-between gap-3 py-1"><dt class="text-muted">{{ __('Roles') }}</dt><dd class="text-right text-ink">{{ \App\Support\HubNav::roles($user) ?: '—' }}</dd></div>
@@ -40,7 +40,7 @@
         </div>
         <div class="glass space-y-4 rounded-2xl p-5 lg:col-span-2">
             <div>
-                <h3 class="section-title">{{ __('Recent sign-ins') }}</h3>
+                <h2 class="section-title">{{ __('Recent sign-ins') }}</h2>
                 <ul class="divide-glass mt-2 text-sm">
                     @forelse ($logins as $l)
                         <li class="flex flex-wrap gap-2 py-1.5"><time class="text-muted" datetime="{{ $l->logged_in_at->toIso8601String() }}">{{ \Hop\Ui\Format::date($l->logged_in_at->timezone(\App\Support\LocalDate::zone(auth()->user())), true) }}</time><span class="text-ink">{{ $l->provider }}</span><span class="text-muted">{{ $l->ip_address }} {!! country_flag($l->country) !!} {{ $l->city }}</span><span class="text-muted">{{ $l->device }} · {{ $l->browser }}</span>@if ($l->is_proxy)<span class="chip-amber">{{ __('Maybe a VPN or proxy') }}</span>@endif</li>
@@ -50,7 +50,7 @@
                 </ul>
             </div>
             <div>
-                <h3 class="section-title">{{ __('Activity') }}</h3>
+                <h2 class="section-title">{{ __('Activity') }}</h2>
                 <ul class="divide-glass mt-2 text-sm">
                     @forelse ($activity as $a)
                         <li class="py-1.5"><time class="text-muted" datetime="{{ $a->created_at->toIso8601String() }}">{{ \Hop\Ui\Format::date($a->created_at->timezone(\App\Support\LocalDate::zone(auth()->user())), true) }}</time> <span class="text-ink">{{ \App\Support\ActivityText::of($a->description) }}</span></li>

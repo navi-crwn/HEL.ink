@@ -14,6 +14,11 @@ test('install.sh run again keeps the address, the port, the database, the mail s
     expect($run->output())->not->toContain('FAIL')->and($run->successful())->toBeTrue($run->output().$run->errorOutput());
 });
 
+test('update.sh prints commands that restore the database, and uninstall.sh --purge leaves only the program', function () {
+    $run = Process::timeout(110)->env(['PHP_BIN' => PHP_BINARY])->run(['bash', base_path('tests/test_backup_and_purge.sh')]);
+    expect($run->output())->not->toContain('FAIL')->and($run->successful())->toBeTrue($run->output().$run->errorOutput());
+});
+
 test('a value written to .env by any of the scripts comes back the same, in the script and in the app', function (string $script) {
     $values = ['plain', 'two words', 'da$h', 'q"uote', 'back\\slash', 'end\\', '${HOME}', "it's", "'single'", "'open", '#hash', 'a=b', '"quoted"', '\\n', '\\\\two', 'back`tick`', 'é ü ß', "'p\$a\"s\\s #1"];
     $functions = '';

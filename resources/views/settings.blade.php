@@ -104,7 +104,7 @@
                     {{-- Each setting is a row: what it is on the left, the fields on the right. --}}
                     <section class="grid gap-4 p-5 md:grid-cols-3 md:gap-8">
                         <div>
-                            <h3 class="section-title">{{ __('HOP ID profile') }}</h3>
+                            <h2 class="section-title">{{ __('HOP ID profile') }}</h2>
                             <p class="mt-1 text-xs text-muted">{{ __('One profile for every HOP app: :apps. A new email address counts once you open the link we send there.', ['apps' => collect($apps)->pluck('name')->join(', ')]) }}</p>
                         </div>
                         <div class="space-y-5 md:col-span-2">
@@ -142,7 +142,7 @@
                             @error('avatar')<p class="text-sm text-rose-700 dark:text-rose-400">{{ $message }}</p>@enderror
                             <form method="POST" action="{{ route('profile.update') }}" class="space-y-4"
                                   x-data="{
-                                      current: @js((string) $u->username), value: @js((string) $u->username), ok: null,
+                                      current: @js((string) $u->username), value: @js((string) ($usernameBlocked ? $u->username : \App\Support\Input::text(old('username', $u->username)))), ok: null,
                                       message: @js(__('Your handle in every HOP app: 3 to 30 lowercase letters, numbers, dots, dashes or underscores.')),
                                       async check() {
                                           const v = (this.value || '').trim().toLowerCase().replace(/^@/, '');
@@ -227,7 +227,7 @@
                     </section>
                     <section class="grid gap-4 p-5 md:grid-cols-3 md:gap-8">
                         <div>
-                            <h3 class="section-title">{{ __('Password') }}</h3>
+                            <h2 class="section-title">{{ __('Password') }}</h2>
                             <p class="mt-1 text-xs text-muted">{{ __("Use a long, random password you don't use anywhere else.") }}</p>
                             <x-no-password-hint class="mt-2" />
                         </div>
@@ -265,7 +265,7 @@
                     </section>
                     <section class="grid gap-4 p-5 md:grid-cols-3 md:gap-8">
                         <div>
-                            <h3 class="section-title">{{ __('Interface style') }}</h3>
+                            <h2 class="section-title">{{ __('Interface style') }}</h2>
                             <p class="mt-1 text-xs text-muted">{{ __('Applies to every HOP app on this browser.') }}</p>
                         </div>
                         <div class="md:col-span-2">
@@ -296,7 +296,7 @@
                             }
                         }">
                             <div>
-                                <h3 class="section-title text-rose-700 dark:text-rose-400">{{ __('Delete account') }}</h3>
+                                <h2 class="section-title text-rose-700 dark:text-rose-400">{{ __('Delete account') }}</h2>
                                 <p class="mt-1 text-xs text-muted">{{ __('Removes your HOP ID and everything you made in the HOP family for good: LinkHop (links, analytics), BioHop (bio pages), PixelHop (images), NoteHop (notes, folders, tags), FileHop and PayHop (your account there).') }}</p>
                                 @if ($notExported !== '')
                                     <p class="mt-2 text-xs font-medium text-ink">{{ __('There is no export yet for :apps. What you keep there is gone after this, so copy it yourself first.', ['apps' => $notExported]) }}</p>
@@ -309,7 +309,7 @@
                             <template x-teleport="body">
                             <div x-show="showModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-xs" @click.self="showModal = false; password = ''" @keydown.escape.window="showModal = false; password = ''">
                                 <div class="glass-strong w-full max-w-sm rounded-2xl p-5" x-modal="showModal" data-modal-close="showModal = false; password = ''" role="dialog" aria-modal="true" aria-labelledby="delete-account-title">
-                                    <h3 id="delete-account-title" class="text-base font-semibold text-rose-700 dark:text-rose-400">{{ __('Delete account') }}</h3>
+                                    <h2 id="delete-account-title" class="text-base font-semibold text-rose-700 dark:text-rose-400">{{ __('Delete account') }}</h2>
                                     <p class="mt-1 text-sm text-muted"><strong class="text-ink">{{ __('This is permanent.') }}</strong> {{ __('What you have in LinkHop, BioHop, PixelHop, NoteHop, FileHop and PayHop is deleted together with your HOP ID.') }}</p>
                                     @if ($notExported !== '')
                                         <p class="mt-2 text-sm text-muted">{{ __('There is no export yet for :apps. What you keep there is gone after this, so copy it yourself first.', ['apps' => $notExported]) }}</p>
@@ -340,12 +340,12 @@
                 </div>
                 <div x-show="tab === '2fa'" x-cloak class="space-y-4 p-5">
                     <div>
-                        <h3 class="text-base font-semibold text-ink">{{ __('Two-factor authentication') }}</h3>
+                        <h2 class="text-base font-semibold text-ink">{{ __('Two-factor authentication') }}</h2>
                         <p class="text-sm text-muted">{{ __('A code from your phone at sign-in, on top of your password.') }}</p>
                     </div>
                     @if(!$u->two_factor_secret)
                         <div class="glass-inset rounded-xl p-4">
-                            <h4 class="font-medium text-ink">{{ __('Turn on two-factor') }}</h4>
+                            <h3 class="font-sans tracking-normal font-medium text-ink">{{ __('Turn on two-factor') }}</h3>
                             <p class="mt-1 text-sm text-muted">
                                 {{ __('Each sign-in then asks for a code from your authenticator app. You also get recovery codes for when the phone is not at hand.') }}
                             </p>
@@ -364,7 +364,7 @@
                     @else
                         @if(!$u->two_factor_confirmed_at)
                             <div class="rounded-xl border border-indigo-500/30 bg-indigo-500/10 p-4">
-                                <h4 class="font-medium text-ink">{{ __('Finish the setup') }}</h4>
+                                <h3 class="font-sans tracking-normal font-medium text-ink">{{ __('Finish the setup') }}</h3>
                                 <p class="mt-1 text-sm text-muted">
                                     {{ __('Scan the QR code with your authenticator app (Google Authenticator, Authy, Aegis, …), then enter the code it shows.') }}
                                 </p>
@@ -410,14 +410,14 @@
                                     <svg class="w-5 h-5 text-green-700 dark:text-green-400" fill="currentColor" viewBox="0 0 20 20">
                                         <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
                                     </svg>
-                                    <h4 class="font-medium text-green-900 dark:text-green-100">{{ __('Two-factor is on') }}</h4>
+                                    <h3 class="font-sans tracking-normal font-medium text-green-900 dark:text-green-100">{{ __('Two-factor is on') }}</h3>
                                 </div>
                                 <p class="mt-1 text-sm text-green-800 dark:text-green-200">
                                     {{ __('Your account asks for a code from your authenticator app at every sign-in.') }}
                                 </p>
                             </div>
                             <div class="glass-inset rounded-xl p-4">
-                                <h4 class="font-medium text-ink">{{ __('Recovery codes') }}</h4>
+                                <h3 class="font-sans tracking-normal font-medium text-ink">{{ __('Recovery codes') }}</h3>
                                 <p class="mt-1 text-sm text-muted">
                                     {{ __('Keep these codes somewhere safe. Each one signs you in once if you lose your phone.') }}
                                 </p>
@@ -445,7 +445,7 @@
                                 <p class="text-sm text-muted" role="status">{{ __('Two-factor stays on for this account. If the authenticator is lost, the server owner can reset it with the hop:reset-2fa command.') }}</p>
                             @else
                             <div class="rounded-lg border border-red-200 bg-red-50 p-4 dark:border-red-900/30 dark:bg-red-900/20">
-                                <h4 class="font-medium text-red-900 dark:text-red-100">{{ __('Turn off two-factor') }}</h4>
+                                <h3 class="font-sans tracking-normal font-medium text-red-900 dark:text-red-100">{{ __('Turn off two-factor') }}</h3>
                                 <p class="mt-1 text-sm text-red-800 dark:text-red-200">
                                     {{ __('Your password alone then signs you in. The account is less protected without it.') }}
                                 </p>
@@ -464,13 +464,13 @@
                 </div>
                 <div x-show="tab === 'backup'" x-cloak class="space-y-4 p-5">
                     <div>
-                        <h3 class="text-base font-semibold text-ink">{{ __('Export data') }}</h3>
+                        <h2 class="text-base font-semibold text-ink">{{ __('Export data') }}</h2>
                         <p class="text-sm text-muted">{{ __('Your account lives here; your content lives in each app. Download both.') }}</p>
                     </div>
                     <div class="glass-inset rounded-xl p-4">
                         <div class="flex flex-wrap items-center justify-between gap-3">
                             <div>
-                                <h4 class="font-medium text-ink">{{ __('Account data (JSON)') }}</h4>
+                                <h3 class="font-sans tracking-normal font-medium text-ink">{{ __('Account data (JSON)') }}</h3>
                                 <p class="mt-1 text-sm text-muted">{{ __('Profile, roles, recent sign-ins, activity log, API key names and the feedback you sent.') }}</p>
                             </div>
                             <form method="POST" action="{{ route('settings.export.account') }}">
@@ -483,7 +483,7 @@
                         @if ($app->exportUrl())
                             <div class="glass-inset flex flex-wrap items-center justify-between gap-3 rounded-xl p-4">
                                 <div>
-                                    <h4 class="font-medium text-ink">{{ $app->name }}</h4>
+                                    <h3 class="font-sans tracking-normal font-medium text-ink">{{ $app->name }}</h3>
                                     <p class="mt-1 text-sm text-muted">{{ __(config('hop.export_notes.'.$app->slug) ?? $app->tagline) }}</p>
                                 </div>
                                 <a href="{{ $app->exportUrl() }}" class="btn-soft btn-sm">{{ __('Export in :app', ['app' => $app->name]) }}</a>
@@ -491,7 +491,7 @@
                         @elseif ($note = config('hop.export_notes.'.$app->slug))
                             <div class="glass-inset flex flex-wrap items-center justify-between gap-3 rounded-xl p-4">
                                 <div>
-                                    <h4 class="font-medium text-ink">{{ $app->name }}</h4>
+                                    <h3 class="font-sans tracking-normal font-medium text-ink">{{ $app->name }}</h3>
                                     <p class="mt-1 text-sm text-muted">{{ __($note) }}</p>
                                 </div>
                                 <span class="text-xs text-muted">{{ in_array($app->slug, (array) config('hop.export_missing'), true) ? __('No export yet') : __('Nothing to export') }}</span>
@@ -502,7 +502,7 @@
                 <div x-show="tab === 'activity'" x-cloak class="space-y-4 p-5">
                     <div class="flex items-center justify-between">
                         <div>
-                            <h3 class="text-base font-semibold text-ink">{{ __('Activity log') }}</h3>
+                            <h2 class="text-base font-semibold text-ink">{{ __('Activity log') }}</h2>
                             <p class="text-sm text-muted">{{ __('25 actions a page, newest first. Pick a type or dates to narrow the list.') }} {{ __('Times in :zone', ['zone' => $tz]) }}.</p>
                         </div>
                     </div>
@@ -573,7 +573,7 @@
                 </div>
                 <div x-show="tab === 'login'" x-cloak class="space-y-4 p-5">
                     <div>
-                        <h3 class="text-base font-semibold text-ink">{{ __('Login history') }}</h3>
+                        <h2 class="text-base font-semibold text-ink">{{ __('Login history') }}</h2>
                         <p class="text-sm text-muted">{{ __('Your last 5 sign-ins') }} · {{ __('Times in :zone', ['zone' => $tz]) }}</p>
                     </div>
                     @forelse($loginHistories as $index => $history)
@@ -671,7 +671,7 @@
                         <p role="status">{{ __('Superadmin accounts are permanent and read-only, including for the account itself.') }}</p>
                     @else
                     <div class="space-y-1">
-                        <h3 class="text-base font-semibold text-ink">{{ __('API keys') }}</h3>
+                        <h2 class="text-base font-semibold text-ink">{{ __('API keys') }}</h2>
                         <p class="text-sm text-muted">{{ __('A key lets a program or script use :apps for you. You choose what each key may do.', ['apps' => $apiApps->pluck('name')->join(', ')]) }}</p>
                         <p class="text-sm text-muted">{{ __('In each app, all your keys together can make :minute requests a minute and :hour an hour. Of those, :wminute a minute and :whour an hour can create, change or delete something.', $apiLimits) }}</p>
                         @foreach ($ownKeyApps as $app)
@@ -680,7 +680,7 @@
                         @endforeach
                     </div>
                     <div class="glass-inset rounded-xl p-4">
-                        <h4 class="mb-3 text-sm font-semibold text-ink">{{ __('Create a key') }}</h4>
+                        <h3 class="font-sans tracking-normal mb-3 text-sm font-semibold text-ink">{{ __('Create a key') }}</h3>
                         <form method="POST" action="{{ route('api-tokens.store') }}" @submit.prevent="createKey" class="space-y-4">
                             @csrf
                             <div class="field-narrow">
@@ -723,7 +723,7 @@
                     <!-- New keys, shown until the person closes the box -->
                     <template x-for="made in newKeys" :key="made.token">
                         <div class="rounded-xl border border-emerald-300 bg-emerald-50 p-4 dark:border-emerald-700 dark:bg-emerald-900/20" role="status" data-new-key>
-                            <h4 class="mb-1 break-words text-sm font-semibold text-emerald-900 dark:text-emerald-200" x-text="made.name ? @js(__('Key created: :name')).replace(':name', () => made.name) : @js(__('Key created'))"></h4>
+                            <h3 class="font-sans tracking-normal mb-1 break-words text-sm font-semibold text-emerald-900 dark:text-emerald-200" x-text="made.name ? @js(__('Key created: :name')).replace(':name', () => made.name) : @js(__('Key created'))"></h3>
                             <p class="mb-3 text-xs text-emerald-800 dark:text-emerald-300">{{ __('Copy it now. It stays here until you close this box or leave the page, and is never shown again.') }}</p>
                             <div class="flex flex-wrap items-center gap-2">
                                 <div class="min-w-0 max-w-[28rem] flex-1 basis-56">
@@ -740,7 +740,7 @@
                     <!-- Keys the person made -->
                     <div>
                         <div class="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-                            <h4 class="text-sm font-semibold text-ink">{{ __('Your API keys') }}</h4>
+                            <h3 class="font-sans tracking-normal text-sm font-semibold text-ink">{{ __('Your API keys') }}</h3>
                             <p class="text-sm tabular-nums text-muted" x-text="countText" data-key-count>{{ __(':count of :max keys', ['count' => $activeKeys, 'max' => $maxKeys]) }}</p>
                         </div>
                         <ul class="space-y-3" x-ref="keys" @submit="revokeKey">
@@ -753,7 +753,7 @@
                     <!-- Keys an app made for itself -->
                     @if ($serviceKeys->isNotEmpty())
                         <div>
-                            <h4 class="mb-1 text-sm font-semibold text-ink">{{ __('Made by your apps') }}</h4>
+                            <h3 class="font-sans tracking-normal mb-1 text-sm font-semibold text-ink">{{ __('Made by your apps') }}</h3>
                             <p class="mb-3 text-sm text-muted">{{ __('They do not count towards your :max keys and have a request limit of their own.', ['max' => $maxKeys]) }}</p>
                             <ul class="space-y-3" @submit="revokeKey">
                                 @foreach ($serviceKeys as $key)
@@ -764,7 +764,7 @@
                     @endif
                     <!-- API documentation -->
                     <div class="rounded-xl border border-indigo-500/30 bg-indigo-500/10 p-4">
-                        <h4 class="section-title mb-1">{{ __('API documentation') }}</h4>
+                        <h3 class="section-title mb-1">{{ __('API documentation') }}</h3>
                         <p class="mb-3 text-sm text-muted">{{ __('Where each API lives, how to send a key and what happens at the limit.') }}</p>
                         <a href="{{ route('api-docs') }}" class="btn-outline btn-sm">
                             {{ __('View API docs') }}

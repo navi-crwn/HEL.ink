@@ -16,7 +16,7 @@
         <p>{!! __('Make a key in :settings and send it with every request. An app refuses a key that lacks the scope for what you ask.', ['settings' => '<a href="'.route('settings').'#api" class="underline">'.e(__('Settings → API keys')).'</a>']) !!}</p>
         <pre class="overflow-x-auto rounded-xl bg-slate-900 p-4 text-xs text-slate-100">Authorization: Bearer hlk_…</pre>
         <p>{{ __('An account can have :max keys at a time and make :count an hour. Expired keys and keys made by an app do not count. A revoked key normally stops working at once.', ['max' => \Hop\Auth\ApiLimits::get('max_keys'), 'count' => \Hop\Auth\ApiLimits::get('new_keys_per_hour')]) }}</p>
-        <h3 class="section-title">{{ __('Where the APIs live') }}</h3>
+        <h2 class="section-title">{{ __('Where the APIs live') }}</h2>
         <ul class="list-disc space-y-1 pl-5">
             @foreach ($withApi as $app)
                 @php($api = config('hop.api_docs.'.$app->slug))
@@ -30,7 +30,7 @@
             @php($own = config('hop.api_docs.'.$app->slug.'.own_keys'))
             <p>{!! __('Keys you made in :app earlier (:prefix…) keep working. You find and revoke them at :link.', ['app' => e($app->name), 'prefix' => e($own['prefix']), 'link' => '<a href="'.e($app->url.$own['path']).'" class="underline">'.e(parse_url($app->url, PHP_URL_HOST).$own['path']).'</a>']) !!}</p>
         @endforeach
-        <h3 class="section-title">{{ __('Scopes') }}</h3>
+        <h2 class="section-title">{{ __('Scopes') }}</h2>
         <ul class="list-disc space-y-1 pl-5">
             @foreach (\App\Http\Controllers\ApiTokenController::availableScopes(array_map(fn ($a) => $a->slug, $withApi)) as $scope => $what)
                 <li><code>{{ $scope }}</code>: {{ __($what) }}</li>
@@ -39,7 +39,7 @@
         @if ($old && $named)
             <p class="text-muted">{{ __('A key made before scopes existed can do everything in :apps. :others needs a key that names its scopes.', ['apps' => $names($old), 'others' => $names($named)]) }}</p>
         @endif
-        <h3 class="section-title">{{ __('Request limits') }}</h3>
+        <h2 class="section-title">{{ __('Request limits') }}</h2>
         <p>{{ __('In each app, all your keys together can make :minute requests a minute and :hour an hour. Of those, :wminute a minute and :whour an hour can create, change or delete something.', $limits) }}</p>
         <p>{{ __('Every answer says how much is left:') }}</p>
         <ul class="list-disc space-y-1 pl-5">

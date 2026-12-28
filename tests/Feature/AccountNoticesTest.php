@@ -29,7 +29,7 @@ test('a refused announcement shows its message once and keeps every choice', fun
         'published_at' => '2027-01-02T10:00', 'expires_at' => '2027-01-01T10:00', 'publish_now' => '1'])->assertOk()->getContent();
 
     expect(Announcement::count())->toBe(0)
-        ->and(substr_count($html, 'must be a date after'))->toBe(1)
+        ->and(substr_count($html, 'The end has to be in the future and after the start.'))->toBe(1)
         ->and($html)->toContain('<option value="linkhop" selected>')->toContain('<option value="warning" selected>')
         ->toContain('value="2027-01-02T10:00"')->toContain('value="2027-01-01T10:00"')->toMatch('/name="publish_now" value="1"\s+checked/');
 });

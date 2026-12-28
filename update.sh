@@ -203,7 +203,7 @@ no_backup() {
 # A value for a my.cnf-style option file: double-quoted, with \ and " escaped.
 cnf_q() { printf '"%s"' "$(printf '%s' "$1" | sed 's/[\\"]/\\&/g')"; }
 backup_db() {
-  local ts dbc dbf out dbn dbh dbp dbu dbw
+  local ts dbc dbf out dbn dbh dbp dbu dbw dump
   ts="$(date +%Y%m%d-%H%M%S)"; dbc="$(get_env .env DB_CONNECTION)"
   [ "$NOBACKUP" = 1 ] && { warn "Skipping the database copy (--no-backup)."; return 0; }
   mkdir -p backups && chmod 700 backups
@@ -225,14 +225,15 @@ backup_db() {
       dbn="$(get_env .env DB_DATABASE)"; dbh="$(get_env .env DB_HOST)"; dbp="$(get_env .env DB_PORT)"
       dbu="$(get_env .env DB_USERNAME)"; dbw="$(get_env .env DB_PASSWORD)"
       case "$dbn" in ''|*[!A-Za-z0-9_]*) die "DB_DATABASE '$dbn' has characters other than letters, digits and _: make the dump yourself, then run ./update.sh --no-backup" ;; esac
-      have mysqldump || { no_backup "mysqldump is not installed, so the MySQL/MariaDB database cannot be copied first."; return 0; }
+      dump=mysqldump; have "$dump" || dump=mariadb-dump   # newer MariaDB packages only have the second name
+      have "$dump" || { no_backup "mysqldump (or mariadb-dump) is not installed, so the MySQL/MariaDB database cannot be copied first."; return 0; }
       CNF="$(umask 077; mktemp)"
       printf '[client]\nuser=%s\npassword=%s\nhost=%s\nport=%s\n' "$(cnf_q "$dbu")" "$(cnf_q "$dbw")" "$(cnf_q "${dbh:-127.0.0.1}")" "${dbp:-3306}" >"$CNF"
       out="backups/$dbn-$ts.sql"
-      if ( umask 077; mysqldump --defaults-extra-file="$CNF" --single-transaction --quick --routines "$dbn" >"$out" ) 2>/dev/null && [ -s "$out" ]; then
+      if ( umask 077; "$dump" --defaults-extra-file="$CNF" --single-transaction --quick --routines "$dbn" >"$out" ) 2>/dev/null && [ -s "$out" ]; then
         chmod 600 "$out"; BACKUP_FILE="$out"; ok "Database dumped to $out"
       else
-        rm -f "$out"; no_backup "mysqldump failed (check DB_HOST, DB_USERNAME and DB_PASSWORD in .env)."
+        rm -f "$out"; no_backup "$dump failed (check DB_HOST, DB_USERNAME and DB_PASSWORD in .env)."
       fi
       rm -f "$CNF"; CNF='' ;;
     *) warn "Database type '${dbc:-unknown}': no automatic copy. Make your own backup first."
@@ -240,6 +241,17 @@ backup_db() {
   esac
 }
 if [ "$DRY" = 1 ]; then say " … Database copy: (dry run) skipped"; else backup_db; fi
+# The commands that put the copy back. Everything goes first: tables or a journal of the newer version must not stay behind.
+restore_hint() {
+  local dbf cli
+  case "$BACKUP_FILE" in
+    *.sqlite) dbf="$(get_env .env DB_DATABASE)"; [ -n "$dbf" ] || dbf="$SELF_DIR/database/database.sqlite"
+      say "         cd $SELF_DIR && rm -f '$dbf-wal' '$dbf-shm' && cp '$BACKUP_FILE' '$dbf'" ;;
+    *) cli=mysql; have "$cli" || cli=mariadb
+      say "         cd $SELF_DIR && $PHP_BIN artisan db:wipe --force"
+      say "         $cli -h '$(get_env .env DB_HOST)' -P '$(get_env .env DB_PORT)' -u '$(get_env .env DB_USERNAME)' -p '$(get_env .env DB_DATABASE)' < '$BACKUP_FILE'" ;;
+  esac
+}
 
 # --- 2. Code, packages, front end, migrations ----------------------------------------------
 # STAGE says how far the update got: 0 not started · 1 pull · 2 composer · 3 npm ci · 4 build · 5 migrations and after · 9 done.
@@ -277,7 +289,8 @@ on_exit() {
     say "    cd $SELF_DIR && $PHP_BIN artisan up"
     say "  To go back to the previous version ($BEFORE):"
     if [ -n "$BACKUP_FILE" ]; then
-      say "    1. Restore the database from $SELF_DIR/$BACKUP_FILE (taken before this update)"
+      say "    1. Put the database back as it was before this update:"
+      restore_hint
     else
       say "    1. Restore your own database backup (no copy was made by this run)"
     fi

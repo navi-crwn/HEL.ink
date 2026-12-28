@@ -1308,5 +1308,7 @@
     "This form cannot be sent yet: the check against bots is switched on, but its keys are missing. If you run this site, set TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY in .env, or TURNSTILE_ENABLED=false to go without the check.": "Este formulário ainda não pode ser enviado: a verificação contra bots está ligada, mas faltam as chaves. Se você administra este site, defina TURNSTILE_SITE_KEY e TURNSTILE_SECRET_KEY no .env, ou TURNSTILE_ENABLED=false para ficar sem a verificação.",
     "The security check could not load.": "Não foi possível carregar a verificação de segurança.",
     "Rate limits on sign-in, sign-up and password reset.": "Limites de tentativas no login, no cadastro e na redefinição de senha.",
-    ":app user guide": "Guia do :app"
+    ":app user guide": "Guia do :app",
+    "The end has to be in the future and after the start.": "O fim precisa ser no futuro e depois do início.",
+    "Times are in your timezone, :zone.": "Os horários estão no seu fuso horário, :zone."
 }

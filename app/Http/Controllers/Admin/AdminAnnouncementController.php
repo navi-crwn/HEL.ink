@@ -6,8 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\Announcement;
 use App\Support\HopApps;
+use App\Support\LocalDate;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class AdminAnnouncementController extends Controller
@@ -55,14 +58,22 @@ class AdminAnnouncementController extends Controller
             'level' => ['required', 'in:'.implode(',', Announcement::LEVELS)],
             'app_slug' => ['nullable', 'in:'.implode(',', $slugs)],
             'published_at' => ['nullable', 'date'],
-            'expires_at' => ['nullable', 'date', 'after:published_at'],
+            'expires_at' => ['nullable', 'date'],
         ]);
+        // The form has no timezone of its own: a time means the clock of the person who types it (the form names the zone).
+        foreach (array_filter(array_intersect_key($data, ['published_at' => 1, 'expires_at' => 1])) as $field => $typed) {
+            $data[$field] = Carbon::parse($typed, LocalDate::zone($request->user()))->utc();
+        }
         // Empty means all apps. A field that was not sent leaves the app of an existing announcement as it is.
         if (array_key_exists('app_slug', $data)) {
             $data['app_slug'] = $data['app_slug'] ?: null;
         }
+        $start = max(now(), $data['published_at'] ?? now()); // also with Publish now: two times that contradict each other are a mistake
         if ($request->boolean('publish_now')) {
             $data['published_at'] = now();
+        }
+        if (($data['expires_at'] ?? null) && $data['expires_at'] <= $start) {
+            throw ValidationException::withMessages(['expires_at' => __('The end has to be in the future and after the start.')]);
         }
 
         return $data;

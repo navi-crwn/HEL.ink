@@ -30,3 +30,11 @@ test('the grey of secondary text reads on white and on a tinted card', function 
     $tint = [222, 226, 240]; // the darkest place a card had behind such text
     expect(($luminance($tint) + 0.05) / ($luminance(array_slice($m, 1)) + 0.05))->toBeGreaterThan(4.5);
 });
+
+test('the mist and sand sets keep labels readable on the accent, light and dark', function () {
+    $css = file_get_contents(resource_path('css/palette.css'));
+    foreach (['mist', 'sand'] as $set) {
+        expect($css)->toContain(':root.dark[data-palette="'.$set.'"] .bg-indigo-600.text-white');
+    }
+    expect($css)->toContain(':root:not(.dark)[data-palette="sand"] { --color-indigo-600:');
+});

@@ -296,7 +296,7 @@ class HopAdminController extends Controller
                 $params = ['roles' => array_values(array_unique($roles))];
                 break;
             case 'note':
-                $text = trim((string) ($params['text'] ?? ''));
+                $text = trim(Input::text($params['text'] ?? ''));
                 if ($text === '') {
                     return $this->fail('bad_params', 'params.text is required', 422);
                 }

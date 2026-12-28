@@ -43,14 +43,14 @@ check "the printed commands put the old database back" "$([ -s "$tmp/restore.sh"
 check "the copy is for the owner of the files only" "$([ "$(mode backups/*.sqlite)" = 600 ] && echo 1 || echo 0)"
 
 # a copy that ran before the update still answers
-printf 'php artisan serve --host=127.0.0.1 --port=18935 &\n' >start.sh; mkdir -p "$tmp/empty"
+printf 'php artisan serve --host=127.0.0.1 --port=19105 &\n' >start.sh; mkdir -p "$tmp/empty"
 MIGRATES=1 run ./update.sh --yes
 check "a good update, and nothing runs: no word about an old copy" "$([ "$rc" = 0 ] && [ -e two ] && ! grep -q 'still answers' "$tmp/log" && echo 1 || echo 0)"
-"$php" -S 127.0.0.1:18935 -t "$tmp/empty" >/dev/null 2>&1 & old=$!; for i in 1 2 3 4 5 6 7 8 9 10 11 12; do (exec 3<>/dev/tcp/127.0.0.1/18935) 2>/dev/null && break; sleep 0.25; done
+"$php" -S 127.0.0.1:19105 -t "$tmp/empty" >/dev/null 2>&1 & old=$!; for i in 1 2 3 4 5 6 7 8 9 10 11 12; do (exec 3<>/dev/tcp/127.0.0.1/19105) 2>/dev/null && break; sleep 0.25; done
 MIGRATES=1 run ./update.sh --yes
-check "with an old copy that runs, update.sh says so" "$([ "$rc" = 0 ] && grep -q 'still answers on port 18935, and its queue worker has stopped' "$tmp/log" && echo 1 || echo 0)"
+check "with an old copy that runs, update.sh says so" "$([ "$rc" = 0 ] && grep -q 'still answers on port 19105, and its queue worker has stopped' "$tmp/log" && echo 1 || echo 0)"
 run ./uninstall.sh --dry-run
-check "and so does uninstall.sh" "$(grep -q 'Something answers on port 18935' "$tmp/log" && echo 1 || echo 0)"
+check "and so does uninstall.sh" "$(grep -q 'Something answers on port 19105' "$tmp/log" && echo 1 || echo 0)"
 kill "$old"; old=''
 
 # --- uninstall.sh

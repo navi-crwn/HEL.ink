@@ -80,6 +80,7 @@ Your email address, username and password are better protected, and one API key 
 - **Settings, sign-in list.** On a phone, a long IPv6 address no longer runs over the location next to it.
 - **Announcements.** A long web address in an announcement no longer makes the page scroll sideways.
 - **For app operators.** A silent sign-in check (prompt=none) for an account that has not confirmed its address answers login_required instead of showing a page.
+- **Password and email changes.** The window in which you change your password, email address or two-factor stays signed in. When LinkHop or BioHop runs beside the hub, it was signed out a moment later, and a sign-in made after signing out could end by itself.
 
 ## [1.7.0] - 2026-12-27 - A hub that lists only its own apps
 

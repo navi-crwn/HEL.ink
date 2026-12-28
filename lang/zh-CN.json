@@ -1097,7 +1097,6 @@
     "Applies to every HOP app on this browser.": "适用于此浏览器中的所有 HOP 应用。",
     "Two-factor stays on for this account. If the authenticator is lost, the server owner can reset it with the hop:reset-2fa command.": "此账号的两步验证将保持开启。如果验证器丢失，服务器所有者可以用 hop:reset-2fa 命令重置。",
     "Open Imperium": "打开 Imperium",
-    "Uploads": "上传",
     "Never": "从不",
     "Two-factor is already on for this account.": "此账号已开启两步验证。",
     "Stored": "已存储",
@@ -1418,5 +1417,7 @@
     "Your :app account is ready.": "你的 :app 账户已就绪。",
     "We recommend two-factor codes. You turn them on in Settings, under Two-factor.": "建议启用双重验证码。你可以在设置的“双重验证”中开启。",
     "Open your dashboard": "打开控制台",
-    "Questions? The <a href=\":url\">Help Center</a> has a short guide for every app.": "有疑问？<a href=\":url\">帮助中心</a>为每个应用提供了简短指南。"
+    "Questions? The <a href=\":url\">Help Center</a> has a short guide for every app.": "有疑问？<a href=\":url\">帮助中心</a>为每个应用提供了简短指南。",
+    "Converting": "转换",
+    "On your device": "在你的设备上"
 }

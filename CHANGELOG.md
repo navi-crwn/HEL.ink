@@ -67,6 +67,8 @@ Your email address, username and password are better protected, and one API key 
 - **Suspended and deleted accounts.** Every app now hears at once when the keys of an account stop working, also when an admin revokes them.
 - **FAQ.** The answer about the API gave an address that does not exist. It now shows the address of the LinkHop API.
 - **robots.txt.** On your own hub it names your own sitemap. It pointed search engines to the sitemap of hel.ink on every install.
+- **Dashboard.** On a window between 1100 and about 1255 pixels wide the boxes under My apps ran past the right edge and the page scrolled sideways. They now stay inside the page.
+- **Dashboard, FileHop.** The card says that converting happens on your device. "Uploads: Never" was wrong once you use Save to PixelHop or Send.
 
 ## [1.7.0] - 2026-12-27 - A hub that lists only its own apps
 

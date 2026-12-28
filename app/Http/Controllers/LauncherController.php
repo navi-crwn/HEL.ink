@@ -69,7 +69,7 @@ class LauncherController extends Controller
     private static function storesNothing(): array
     {
         $rows = [
-            ['label' => 'Uploads', 'value' => __('Never')],
+            ['label' => 'Converting', 'value' => __('On your device')],
             ['label' => 'Stored', 'value' => '0 B'],
         ];
 

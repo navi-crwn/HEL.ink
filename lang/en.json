@@ -1097,7 +1097,6 @@
     "Applies to every HOP app on this browser.": "Applies to every HOP app on this browser.",
     "Two-factor stays on for this account. If the authenticator is lost, the server owner can reset it with the hop:reset-2fa command.": "Two-factor stays on for this account. If the authenticator is lost, the server owner can reset it with the hop:reset-2fa command.",
     "Open Imperium": "Open Imperium",
-    "Uploads": "Uploads",
     "Never": "Never",
     "Two-factor is already on for this account.": "Two-factor is already on for this account.",
     "Stored": "Stored",
@@ -1418,5 +1417,7 @@
     "Your :app account is ready.": "Your :app account is ready.",
     "We recommend two-factor codes. You turn them on in Settings, under Two-factor.": "We recommend two-factor codes. You turn them on in Settings, under Two-factor.",
     "Open your dashboard": "Open your dashboard",
-    "Questions? The <a href=\":url\">Help Center</a> has a short guide for every app.": "Questions? The <a href=\":url\">Help Center</a> has a short guide for every app."
+    "Questions? The <a href=\":url\">Help Center</a> has a short guide for every app.": "Questions? The <a href=\":url\">Help Center</a> has a short guide for every app.",
+    "Converting": "Converting",
+    "On your device": "On your device"
 }

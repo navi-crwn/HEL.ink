@@ -1097,7 +1097,6 @@
     "Applies to every HOP app on this browser.": "Vale para todos os apps HOP neste navegador.",
     "Two-factor stays on for this account. If the authenticator is lost, the server owner can reset it with the hop:reset-2fa command.": "A verificação em duas etapas permanece ativa nesta conta. Se o autenticador for perdido, o dono do servidor pode redefini-la com o comando hop:reset-2fa.",
     "Open Imperium": "Abrir o Imperium",
-    "Uploads": "Envios",
     "Never": "Nunca",
     "Two-factor is already on for this account.": "A verificação em duas etapas já está ativa nesta conta.",
     "Stored": "Armazenado",
@@ -1418,5 +1417,7 @@
     "Your :app account is ready.": "Sua conta :app está pronta.",
     "We recommend two-factor codes. You turn them on in Settings, under Two-factor.": "Recomendamos os códigos de dois fatores. Ative-os em Configurações, em “Dois fatores”.",
     "Open your dashboard": "Abrir seu painel",
-    "Questions? The <a href=\":url\">Help Center</a> has a short guide for every app.": "Dúvidas? A <a href=\":url\">Central de ajuda</a> tem um guia curto para cada app."
+    "Questions? The <a href=\":url\">Help Center</a> has a short guide for every app.": "Dúvidas? A <a href=\":url\">Central de ajuda</a> tem um guia curto para cada app.",
+    "Converting": "Conversão",
+    "On your device": "No seu aparelho"
 }

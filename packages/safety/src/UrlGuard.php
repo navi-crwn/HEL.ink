@@ -128,15 +128,39 @@ class UrlGuard
     }
 
     /**
-     * Whether an IP is a publicly routable address (not private/reserved).
+     * Whether an IP is a publicly routable address (not private, reserved, shared or used for tests).
+     *
+     * GLOBAL_RANGE also refuses the ranges the two older flags let through, such as 100.64.0.0/10 (carrier-grade NAT,
+     * where Tailscale lives) and 198.18.0.0/15. An IPv6 address that carries an IPv4 one is judged by both.
      */
     protected function isPublicIp(string $ip): bool
     {
-        return (bool) filter_var(
-            $ip,
-            FILTER_VALIDATE_IP,
-            // GLOBAL_RANGE also refuses CGNAT (100.64.0.0/10, where Tailscale lives), 198.18.0.0/15 and the other non-global ranges.
-            FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE | FILTER_FLAG_GLOBAL_RANGE
-        );
+        if (! filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE | FILTER_FLAG_GLOBAL_RANGE)) {
+            return false;
+        }
+        $inside = self::embeddedIpv4($ip);
+
+        return $inside === null || $this->isPublicIp($inside);
+    }
+
+    /**
+     * The IPv4 address inside an IPv6 one that a NAT64 gateway (64:ff9b::/96, 64:ff9b:1::/48) or a 6to4 relay (2002::/16)
+     * would forward to, or that is only written the IPv6 way (::ffff:10.0.0.1). Null for every other address.
+     */
+    private static function embeddedIpv4(string $ip): ?string
+    {
+        $bytes = (string) inet_pton($ip);
+        if (strlen($bytes) !== 16) {
+            return null;
+        }
+        $offset = match (true) {
+            str_starts_with($bytes, str_repeat("\0", 10)."\xFF\xFF"),
+            str_starts_with($bytes, "\x00\x64\xFF\x9B".str_repeat("\0", 8)),
+            str_starts_with($bytes, "\x00\x64\xFF\x9B\x00\x01") => 12,
+            str_starts_with($bytes, "\x20\x02") => 2,
+            default => null,
+        };
+
+        return $offset === null ? null : (string) inet_ntop(substr($bytes, $offset, 4));
     }
 }

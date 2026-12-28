@@ -7,6 +7,7 @@ use App\Services\MailAllowance;
 use App\Support\Avatar;
 use Hop\Ui\Locales;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -18,7 +19,7 @@ use Illuminate\Support\Str;
  * A HOP ID. The hub is the only app that writes to `users`; the other apps
  * read it (same database) and sign people in with the hub's SSO ticket.
  */
-class User extends Authenticatable implements MustVerifyEmail
+class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail
 {
     use HasFactory, Notifiable;
 
@@ -140,6 +141,12 @@ class User extends Authenticatable implements MustVerifyEmail
     public function provedAnAddress(): bool
     {
         return $this->hasVerifiedEmail() || $this->email_proven_at !== null;
+    }
+
+    /** The language of mails to this account; null keeps the language of the page that sends them. */
+    public function preferredLocale(): ?string
+    {
+        return Locales::resolve($this->locale);
     }
 
     /** The "confirm your address" mail, within MailAllowance: sign-up and every resend end here. */

@@ -10,12 +10,15 @@ use App\Services\TurnstileService;
 use App\Support\AuthTime;
 use App\Support\Legal;
 use App\Support\Username;
+use App\Support\Wait;
+use Hop\Safety\ClientAddress;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rules;
 use Illuminate\View\View;
 
@@ -56,6 +59,12 @@ class RegisteredUserController extends Controller
         if (! $this->turnstile->verify($request->input('cf-turnstile-response'), $request->ip())) {
             return back()
                 ->withErrors(['turnstile' => __('The security check failed. Please try again.')])
+                ->withInput($request->only('name', 'email'));
+        }
+        $made = 'accounts-made:'.ClientAddress::group($request->ip());
+        if (RateLimiter::hit($made, 3600) > (int) config('abuse.register_per_ip_per_hour', 3)) {
+            return back()
+                ->withErrors(['email' => __('Several accounts were just made from your connection. Try again in :time.', ['time' => Wait::words(RateLimiter::availableIn($made))])])
                 ->withInput($request->only('name', 'email'));
         }
         $user = DB::transaction(function () use ($request, $requiredVersion): User {

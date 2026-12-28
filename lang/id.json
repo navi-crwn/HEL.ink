@@ -1273,5 +1273,14 @@
     "Open your dashboard": "Buka dasbormu",
     "Questions? The <a href=\":url\">Help Center</a> has a short guide for every app.": "Ada pertanyaan? <a href=\":url\">Pusat Bantuan</a> punya panduan singkat untuk setiap aplikasi.",
     "Converting": "Konversi",
-    "On your device": "Di perangkatmu"
+    "On your device": "Di perangkatmu",
+    "Someone asked to reset the password of your HOP ID (:email). It is the one account for :apps.": "Seseorang meminta mengatur ulang kata sandi HOP ID kamu (:email). Akun ini dipakai untuk :apps.",
+    "Someone asked to reset the password of your HOP ID (:email).": "Seseorang meminta mengatur ulang kata sandi HOP ID kamu (:email).",
+    "Choose a new password": "Buat kata sandi baru",
+    "The link works for :time and only for this address.": "Tautan berlaku selama :time dan hanya untuk alamat ini.",
+    "The link works for :time.": "Tautan berlaku selama :time.",
+    "If you did not ask for this, you can ignore this email: your password stays as it is.": "Jika kamu tidak memintanya, abaikan email ini: kata sandimu tidak berubah.",
+    "If the button does not work, open this address in your browser:": "Jika tombolnya tidak berfungsi, buka alamat ini di browser:",
+    "One HOP ID for :apps.": "Satu HOP ID untuk :apps.",
+    "Several accounts were just made from your connection. Try again in :time.": "Beberapa akun baru saja dibuat dari koneksimu. Coba lagi dalam :time."
 }

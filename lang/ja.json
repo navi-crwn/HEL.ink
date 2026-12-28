@@ -1273,5 +1273,14 @@
     "Open your dashboard": "ダッシュボードを開く",
     "Questions? The <a href=\":url\">Help Center</a> has a short guide for every app.": "ご不明な点は、<a href=\":url\">ヘルプセンター</a>の各アプリの短いガイドをご覧ください。",
     "Converting": "変換",
-    "On your device": "お使いの端末で"
+    "On your device": "お使いの端末で",
+    "Someone asked to reset the password of your HOP ID (:email). It is the one account for :apps.": "HOP ID（:email）のパスワード再設定が申請されました。このアカウントは :apps で共通です。",
+    "Someone asked to reset the password of your HOP ID (:email).": "HOP ID（:email）のパスワード再設定が申請されました。",
+    "Choose a new password": "新しいパスワードを設定する",
+    "The link works for :time and only for this address.": "リンクの有効期間は:timeで、このアドレスでのみ使えます。",
+    "The link works for :time.": "リンクの有効期間は:timeです。",
+    "If you did not ask for this, you can ignore this email: your password stays as it is.": "心当たりがない場合は、このメールを無視してください。パスワードは変わりません。",
+    "If the button does not work, open this address in your browser:": "ボタンが使えない場合は、次のアドレスをブラウザで開いてください：",
+    "One HOP ID for :apps.": "1 つの HOP ID で :apps。",
+    "Several accounts were just made from your connection. Try again in :time.": "お使いの接続から複数のアカウントが作成されたばかりです。:time後にもう一度お試しください。"
 }

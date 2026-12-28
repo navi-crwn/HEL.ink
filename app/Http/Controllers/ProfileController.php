@@ -134,7 +134,7 @@ class ProfileController extends Controller
         $user = $request->user();
         // Check if user is superadmin
         if ($user->isSuperAdmin()) {
-            return back()->withErrors(['delete' => 'The superadmin account cannot be deleted.']);
+            return back()->withErrors(['delete' => __('The superadmin account cannot be deleted.')]);
         }
         // Always require password for all users
         $request->validateWithBag('userDeletion', [
@@ -152,7 +152,7 @@ class ProfileController extends Controller
             \Log::error('Failed to delete user account: '.$e->getMessage());
             \Log::error('Stack trace: '.$e->getTraceAsString());
 
-            return back()->withErrors(['delete' => 'Failed to delete account. Please contact support.']);
+            return back()->withErrors(['delete' => __('Your account could not be deleted. Please contact support.')]);
         }
     }
 }

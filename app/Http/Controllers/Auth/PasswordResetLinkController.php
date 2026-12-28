@@ -22,7 +22,7 @@ class PasswordResetLinkController extends Controller
             'email' => ['required', 'email'],
         ]);
         if (! $turnstile->verify($request->input('cf-turnstile-response'), $request->ip())) {
-            return back()->withErrors(['turnstile' => 'Security verification failed, please try again.'])->onlyInput('email');
+            return back()->withErrors(['turnstile' => __('The security check failed. Please try again.')])->onlyInput('email');
         }
         Password::sendResetLink($request->only('email'));
 

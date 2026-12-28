@@ -9,6 +9,9 @@ All notable changes to HEL.ink (the HOP hub and HOP ID) are listed here, written
 - **Settings, email.** The old address gets a link that stops a change, and that takes the account back for 7 days after it. The link signs everybody out and sends a mail to choose a new password. Until those 7 days are over, nobody else can sign up with the old address.
 - **Settings, password.** With a new password you can end your API keys as well. The box shows how many you have. It is ticked when you set a new password from the reset mail, since keys keep working otherwise.
 - **For app operators.** LinkHop and BioHop can ask the hub to suspend an account that their abuse scan caught. The hub then ends its sessions and keys and tells every app. Accounts with a role are refused, and HOP_SUSPEND_APPS sets which apps may ask.
+- **Account deletion.** If an app cannot be reached when you delete your account, the hub sends the deletion again every day until the app accepts it. It used to give up after about eight hours, sixteen for LinkHop and BioHop, and your data could stay in that app. Suspensions and revoked keys are repeated the same way.
+- **Accounts page.** Admins see which apps still have to accept a deletion, a suspension or a revoked key. This includes apps that are switched off or not connected, which were skipped without a word before. The notice stays until the app has accepted; until now, any later message that arrived cleared it.
+- **Commands for self-hosters.** php artisan hop:events-retry sends the waiting account changes at once instead of at 04:30. With --forget and the name of an app it drops what waits for that app, for when you removed its data by hand.
 
 ### Changed
 
@@ -17,11 +20,15 @@ All notable changes to HEL.ink (the HOP hub and HOP ID) are listed here, written
 - **Deleted accounts.** The username of a deleted account stays unavailable for 90 days, so nobody can pass for its owner.
 - **Sign-up.** The welcome mail comes after you confirm your address. A new account used to get two mails at once, and so did a stranger whose address somebody else typed in.
 - **Emails.** One account can make the hub send at most 5 mails an hour and 10 a day to addresses that are not confirmed, and one address gets at most 3 of them a day. The pages say when to try again.
-
 - **Admin activity.** Deleting an account, giving or taking a role, and changes to announcements and apps now leave a line in the admin's activity log, like suspending did. A deleted account is named by its number only.
+- **Settings, Export data.** The page now says that NoteHop and PayHop have no export yet, so your notes, saved payment methods and bills are in none of the files. The same note stands beside Delete account, so you can copy what you need first. The JSON file lists what it leaves out.
+- **Privacy.** The page gives the real periods for backup copies. It promised that copies are deleted after 14 days, but some are kept longer. It also no longer calls the account file a complete archive of every app. Help, FAQ and the home page say the same.
+- **Status.** When an app has not been checked for five minutes, the page says "not checked" and when the last check was. It went on showing the old result as operational. The launcher, Admin → Apps, the product pages and status.json follow the same rule.
+- **Failed background jobs.** Records of failed jobs are deleted after 30 days, because they can hold a visitor's address. They were kept for ever. A deletion that an app has not accepted is never thrown away.
 
 ### Fixed
 
+- **Settings, Delete account.** When a deletion fails you stay signed in and read that the account is still there. The hub signed you out first and said nothing.
 - **Google accounts.** The hub remembers that you set a password of your own. It used to forget after 90 days, asked you to set one again and hid the two-factor invitation. Accounts without a password now see how to set one next to every field that asks for it.
 - **Two-factor.** Changing your email address and then resetting the password no longer turns two-factor off.
 - **Reset password.** Somebody else who sends wrong reset links can no longer stop you from using the right one. The same goes for wrong passwords in an app's own sign-in form.
@@ -29,6 +36,17 @@ All notable changes to HEL.ink (the HOP hub and HOP ID) are listed here, written
 - **Sign in.** The page says an account is suspended only after the right password. Anybody could find that out with just the email address.
 - **Suspended accounts.** Pressing Suspend or Reinstate always tells the apps, also when the hub had that status already. An app that missed the first message stayed out of step.
 - **Limits and bans.** An IPv6 network (a /64) counts as one visitor, so changing the address inside it gives no new tries and does not get around a ban.
+- **Account changes in the apps.** A profile change or suspension that reaches an app late now carries the account as it is at that moment. An old message could bring back an old name, or lock someone out whose suspension was already lifted.
+- **Account deletion.** The hub now names every file of your bio pages to BioHop, also the cover, the preview picture, the favicon, gallery pictures, audio, PDF files and the pictures of saved versions. Those could stay behind when BioHop was not reachable at that moment.
+- **Settings, Delete account.** On a phone the last step opened mostly above the screen, so you saw little more than Cancel. It now opens in the middle of the screen. A wrong password there is now explained at the top of the page; before, the page came back without a word.
+- **Two-factor sign-in.** An account without recovery codes got a server error when it entered a wrong code, and again on the Settings page. Sign-in now says the code did not work, and Settings says that no recovery codes are left.
+- **Google sign-in.** The messages after a refused Google sign-in are in your language, and the link to create an account shows only when that would help.
+- **Announcements.** A form that was refused keeps the app, the level, the dates and "publish now", and shows its error once. Changing an announcement without naming an app no longer turns it into one for all apps.
+- **Refusals in your language.** Messages about passwords, profile photos, two-factor codes, automatic sign-out, suspended accounts and the security check appeared in English whatever the language.
+- **Feedback.** Pictures between 2 and 5 MB are accepted on servers with PHP's standard limit of 2 MB. The form promised 5 MB, but PHP refused them first. The same goes for profile photos up to 6 MB.
+- **Home page.** The GitHub numbers load on a hub without a GitHub token. The hub asked for more in one go than GitHub allows without one, so numbers stayed empty or old. It now takes a few repositories an hour, and the total shows once all are in.
+- **Sign-up.** The weekly update of the list of throwaway e-mail addresses tries three times and logs why it failed. The last good list stays in use.
+- **Background jobs.** A job that was cut off by a crash or a restart runs again after a few minutes, two hours at most. It could stay blocked for a day, and the app checks with it.
 
 ## [1.7.0] - 2026-12-27 - A hub that lists only its own apps
 

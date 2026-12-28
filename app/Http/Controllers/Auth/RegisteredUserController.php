@@ -50,12 +50,12 @@ class RegisteredUserController extends Controller
             // the client cannot name an arbitrary version.
             'terms_version' => $requiredVersion === null ? ['prohibited'] : ['required', 'in:'.$requiredVersion],
         ], [
-            'terms_version.required' => 'Please accept the current terms.',
-            'terms_version.in' => 'Please accept the current terms.',
+            'terms_version.required' => __('Please accept the current terms.'),
+            'terms_version.in' => __('Please accept the current terms.'),
         ]);
         if (! $this->turnstile->verify($request->input('cf-turnstile-response'), $request->ip())) {
             return back()
-                ->withErrors(['turnstile' => 'Security verification failed, please try again.'])
+                ->withErrors(['turnstile' => __('The security check failed. Please try again.')])
                 ->withInput($request->only('name', 'email'));
         }
         $user = DB::transaction(function () use ($request, $requiredVersion): User {

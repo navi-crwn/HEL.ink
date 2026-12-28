@@ -31,7 +31,7 @@ class AuthenticatedSessionController extends Controller
     {
         if (! $this->turnstile->verify($request->input('cf-turnstile-response'), $request->ip())) {
             return back()
-                ->withErrors(['turnstile' => 'Security verification failed, please try again.'])
+                ->withErrors(['turnstile' => __('The security check failed. Please try again.')])
                 ->onlyInput('email');
         }
         // Only the right password learns that the account is suspended; everybody else gets the usual "wrong" answer.

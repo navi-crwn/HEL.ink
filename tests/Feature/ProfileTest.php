@@ -147,3 +147,19 @@ test('avatar uploads are rate limited', function () {
 
     $this->post('/profile/avatar', ['avatar' => $file()])->assertStatus(429);
 });
+
+test('a deletion that fails keeps the person signed in and says so; one that works signs out for good', function () {
+    $user = User::factory()->create(['remember_token' => 'remember-me']);
+    User::deleting(fn () => throw new RuntimeException('forced failure'));
+    $this->actingAs($user)->delete('/profile', ['password' => 'password'])
+        ->assertRedirect(route('settings').'#account')
+        ->assertSessionHasErrors('delete');
+    $this->assertAuthenticatedAs($user);
+    expect($user->fresh())->not->toBeNull();
+    $this->withoutVite()->get('/settings')->assertOk()->assertSee('Your account was not deleted, and you are still signed in.');
+
+    User::flushEventListeners();
+    $this->actingAs($user->fresh())->delete('/profile', ['password' => 'password'])->assertRedirect(route('goodbye'));
+    $this->assertGuest();
+    expect(User::whereKey($user->id)->exists())->toBeFalse();
+});

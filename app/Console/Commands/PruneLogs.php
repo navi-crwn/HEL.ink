@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\EmailChange;
 use App\Models\FeedbackReport;
+use App\Models\UndeliveredEvent;
 use App\Models\UsernameHistory;
 use App\Support\Username;
 use Illuminate\Console\Command;
@@ -16,7 +17,9 @@ class PruneLogs extends Command
 {
     protected $signature = 'hop:prune-logs {--days=90 : Delete records older than this many days}';
 
-    protected $description = 'Delete account activity and sign-in records older than the retention period (90 days by default), forget old e-mail changes and released usernames, and apply the Feedback report schedule (IP 30 days, finished 180 days, all 365 days)';
+    protected $description = 'Delete account activity and sign-in records older than the retention period (90 days by default), forget old e-mail changes and released usernames, drop failed background jobs after 30 days, and apply the Feedback report schedule (IP 30 days, finished 180 days, all 365 days)';
+
+    private const FAILED_JOB_DAYS = 30;
 
     public function handle(): int
     {
@@ -35,9 +38,28 @@ class PruneLogs extends Command
         $this->line(sprintf('%-16s %d deleted', 'email_changes', EmailChange::forgetOld()));
         $holdDays = max((int) config('hop.username_hold_days', 90), Username::CHANGE_DAYS);
         $this->line(sprintf('%-16s %d deleted', 'username_history', UsernameHistory::where('released_at', '<', now()->subDays($holdDays))->delete()));
+        $this->pruneFailedJobs();
         $this->pruneFeedback();
 
         return self::SUCCESS;
+    }
+
+    /**
+     * Failed background jobs of the hub, LinkHop and BioHop (one table): their payload can hold an address of a visitor.
+     * A deletion an app has not accepted is moved to its own table first; one that cannot be moved stays.
+     */
+    private function pruneFailedJobs(): void
+    {
+        if (! Schema::hasTable('failed_jobs')) {
+            return;
+        }
+        $moved = UndeliveredEvent::adoptFailedJobs();
+        $deleted = 0;
+        DB::table('failed_jobs')->where('failed_at', '<', now()->subDays(self::FAILED_JOB_DAYS))->chunkById(200, function ($rows) use (&$deleted) {
+            $ids = $rows->filter(fn ($row) => UndeliveredEvent::adopt($row) !== false)->pluck('id');
+            $deleted += DB::table('failed_jobs')->whereIn('id', $ids)->delete();
+        });
+        $this->line(sprintf('%-16s %d deleted, %d kept for the apps', 'failed_jobs', $deleted, $moved));
     }
 
     /**

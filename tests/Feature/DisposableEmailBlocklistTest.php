@@ -5,9 +5,13 @@ use App\Models\User;
 use App\Support\EmailDomains;
 use App\Support\HopSignature;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Http\Client\Factory;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Sleep;
 use Illuminate\Testing\TestResponse;
 use Laravel\Socialite\Facades\Socialite;
 
@@ -185,7 +189,7 @@ test('the refresh writes a good list and keeps the old one when the download fai
 ';
     Http::fake(['*' => Http::sequence()
         ->push($good)
-        ->push('', 500)
+        ->push('', 500)->push('', 500)->push('', 500)
         ->push('<html>not a list</html>')
         ->push('a.example
 b.example
@@ -195,7 +199,8 @@ b.example
         ->push(implode('
 ', array_map(fn ($i) => "few{$i}.example", range(1, 1100))).'
 ')
-        ->pushFailedConnection('down')]);
+        ->pushFailedConnection('down')->pushFailedConnection('down')->pushFailedConnection('down')]);
+    Sleep::fake();
 
     $this->artisan('hop:email-blocklist:refresh')->assertSuccessful();
     expect(file_exists(EmailDomains::refreshedPath()))->toBeTrue()
@@ -211,6 +216,66 @@ b.example
     EmailDomains::forget();
     expect(EmailDomains::blocked('a@'.listedDomain()))->toBeTrue();
 });
+
+function blocklistBody(string $name = 'throwaway'): string
+{
+    return implode("\n", array_map(fn ($i) => "{$name}{$i}.example", range(1, 1500)))."\n";
+}
+
+test('a source that is busy for a moment is asked again', function () {
+    Sleep::fake();
+    Http::fake(['*' => Http::sequence()->push('', 503)->push('', 429)->push(blocklistBody())]);
+    $this->artisan('hop:email-blocklist:refresh')->assertSuccessful();
+    expect(EmailDomains::blocked('a@throwaway77.example'))->toBeTrue();
+
+    Http::swap(new Factory);
+    Http::fake(['*' => Http::sequence()->push('', 404)]);   // asking again would not help
+    Log::spy();
+    $this->artisan('hop:email-blocklist:refresh')->expectsOutputToContain('the source answered 404')->assertFailed();
+    Http::assertSentCount(1);
+    Log::shouldHaveReceived('warning')->withArgs(fn ($m, $c) => str_contains($m, 'email-blocklist') && str_contains($c['reason'], '404'))->once();
+    expect(EmailDomains::blocked('a@throwaway77.example'))->toBeTrue();
+});
+
+test('a file this user cannot write is a reason in the log, not a crash, and the last good list still counts', function () {
+    $dir = storage_path('framework/blocklist-test-'.getmypid());
+    @mkdir($dir);
+    app()->useStoragePath($dir);
+    @mkdir($dir.'/framework');
+    $target = EmailDomains::refreshedPath();
+    Http::fake(['*' => Http::sequence()->push(blocklistBody())->push(blocklistBody('fresh'))->push(blocklistBody('newest'))]);
+    try {
+        // The mode does not depend on the umask of the user who runs it: the web server reads this file.
+        $old = umask(0077);
+        $this->artisan('hop:email-blocklist:refresh')->assertSuccessful();
+        umask($old);
+        expect(fileperms($target) & 0777)->toBe(0644);
+
+        chmod($dir.'/framework', 0555);   // a folder of another user, a file this one may change
+        $this->artisan('hop:email-blocklist:refresh')->assertSuccessful();
+        expect(EmailDomains::blocked('a@fresh77.example'))->toBeTrue();
+
+        chmod($target, 0444);             // and neither
+        Log::spy();
+        $this->artisan('hop:email-blocklist:refresh')->expectsOutputToContain('could not be written as user')->assertFailed();
+        Log::shouldHaveReceived('warning')->withArgs(fn ($m, $c) => str_contains($c['reason'], 'Permission denied'))->once();
+        EmailDomains::forget();
+        expect(EmailDomains::blocked('a@fresh77.example'))->toBeTrue()->and(EmailDomains::blocked('a@'.listedDomain()))->toBeTrue();
+        expect(glob($dir.'/framework/*.tmp'))->toBe([]);
+    } finally {
+        chmod($dir.'/framework', 0755);
+        app()->useStoragePath(base_path('storage'));
+        File::deleteDirectory($dir);
+    }
+})->skip(fn () => function_exists('posix_geteuid') && posix_geteuid() === 0, 'root may write everywhere');
+
+test('a copy this user cannot read is replaced', function () {
+    file_put_contents(EmailDomains::refreshedPath(), blocklistBody('old'));
+    chmod(EmailDomains::refreshedPath(), 0000);
+    Http::fake(['*' => Http::response(blocklistBody())]);
+    $this->artisan('hop:email-blocklist:refresh')->assertSuccessful();
+    expect(EmailDomains::blocked('a@throwaway77.example'))->toBeTrue();
+})->skip(fn () => function_exists('posix_geteuid') && posix_geteuid() === 0, 'root may read everything');
 
 test('a new list that is under half of the current one is refused', function () {
     $big = implode('

@@ -149,25 +149,27 @@ class ProfileController extends Controller
         $user = $request->user();
         // Check if user is superadmin
         if ($user->isSuperAdmin()) {
-            return back()->withErrors(['delete' => 'The superadmin account cannot be deleted.']);
+            return back()->withErrors(['delete' => __('The superadmin account cannot be deleted.')]);
         }
+        $wrong = __('The password is not correct. If you signed up with Google and never set a password, use "Forgot your password" first.');
         // Always require password for all users
         $request->validateWithBag('userDeletion', [
-            'password' => ['bail', 'required', 'string', new AccountPassword($request->user())],
-        ]);
+            'password' => ['bail', 'required', 'string', new AccountPassword($request->user(), $wrong)],
+        ], array_fill_keys(['password.required', 'password.string'], $wrong));
         try {
-            // Sign out first: logout() cycles the remember token with save(), which would re-insert a deleted row.
-            Auth::logout();
             $this->deletion->delete($user);
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
+        } catch (\Throwable $e) {
+            report($e);
 
-            return redirect()->route('goodbye');
-        } catch (\Exception $e) {
-            \Log::error('Failed to delete user account: '.$e->getMessage());
-            \Log::error('Stack trace: '.$e->getTraceAsString());
-
-            return back()->withErrors(['delete' => 'Failed to delete account. Please contact support.']);
+            // Still signed in, with the account as it was. The apps are asked first, so what they hold may be gone.
+            return redirect()->to(route('settings').'#account')->withErrors(['delete' => __('Your account was not deleted, and you are still signed in. Some of what you made in the apps may be gone already. Try again, or write to :email.',
+                ['email' => config('mail.addresses.support', 'support@hel.ink')])]);
         }
+        // Not logout(): it saves a new remember token, which would write the deleted row back.
+        Auth::guard('web')->logoutCurrentDevice();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('goodbye');
     }
 }

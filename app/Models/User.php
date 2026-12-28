@@ -293,6 +293,21 @@ class User extends Authenticatable implements MustVerifyEmail
         return (bool) ($this->two_factor_secret && $this->two_factor_confirmed_at);
     }
 
+    /** @return list<string> the unused recovery codes; empty when there are none or they cannot be read (another APP_KEY) */
+    public function recoveryCodes(): array
+    {
+        if (! $this->two_factor_recovery_codes) {
+            return [];
+        }
+        try {
+            $codes = json_decode(decrypt($this->two_factor_recovery_codes), true);
+        } catch (\Throwable) {
+            return [];
+        }
+
+        return is_array($codes) ? array_values(array_filter($codes, 'is_string')) : [];
+    }
+
     public function isSuspended(): bool
     {
         return $this->status === self::STATUS_SUSPENDED;

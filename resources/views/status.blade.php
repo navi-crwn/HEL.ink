@@ -9,7 +9,7 @@
                     <span class="font-semibold text-slate-900 dark:text-white">{{ $s['app']->name }}</span>
                     <span class="text-xs text-slate-500 dark:text-white/60">{{ parse_url($s['app']->url, PHP_URL_HOST) }}</span>
                     <span class="ml-auto text-xs text-slate-600 dark:text-white/70">
-                        @if ($s['ok'] === null) {{ __('not checked yet') }}
+                        @if ($s['ok'] === null) {{ $s['checked_at'] ? __('not checked, last check :when', ['when' => $s['checked_at']->diffForHumans()]) : __('not checked yet') }}
                         @else {{ $s['ok'] ? __('operational') : __('down') }} · {{ $s['latency_ms'] }} ms · {{ $s['uptime'] !== null ? $s['uptime'].'% (24h)' : '' }} · {{ $s['checked_at']?->diffForHumans() }}
                         @endif
                     </span>

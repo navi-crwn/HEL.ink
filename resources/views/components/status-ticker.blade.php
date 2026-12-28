@@ -28,7 +28,7 @@
                                 {{ __('DOWN') }}
                             </span>
                         @else
-                            <span class="text-[11px] text-slate-400">{{ __('ONLINE') }}</span>
+                            <span class="text-[11px] text-slate-400">{{ __('Not checked') }}</span>
                         @endif
                         @if (isset($s['latency_ms']))
                             <span class="text-[10px] text-slate-400 dark:text-slate-500">{{ $s['latency_ms'] }}ms</span>

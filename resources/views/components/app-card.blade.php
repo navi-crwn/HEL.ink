@@ -21,9 +21,9 @@
             <p class="truncate text-xs text-muted" title="{{ parse_url($app->url, PHP_URL_HOST) }}">{{ $app->tagline !== '' ? __($app->tagline) : parse_url($app->url, PHP_URL_HOST) }}</p>
         </div>
         @if ($ok === null)
-            {{-- No check yet: nothing alarming for people; the owner sees it plainly (the setup card says how to start the checks). --}}
+            {{-- No check yet, or none for some minutes: nothing alarming for people; the owner sees it plainly (the setup card says how to start the checks). --}}
             @if ($owner)
-                <span class="chip-gray shrink-0" title="{{ __('No check yet') }}">{{ __('Not checked yet') }}</span>
+                <span class="chip-gray shrink-0" title="{{ ($state['checked_at'] ?? null) ? __('Last check :when', ['when' => $state['checked_at']->diffForHumans()]) : __('No check yet') }}">{{ ($state['checked_at'] ?? null) ? __('Not checked') : __('Not checked yet') }}</span>
             @endif
         @elseif ($ok)
             <span class="chip-green shrink-0" title="{{ __('Last check :when', ['when' => $state['checked_at']?->diffForHumans()]) }}">{{ __('Up') }}</span>

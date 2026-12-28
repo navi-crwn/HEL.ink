@@ -21,7 +21,7 @@ class PasswordController extends Controller
     {
         $user = $request->user();
         if (! $user->google_id || ! empty($user->password)) {
-            return back()->withErrors(['password' => 'Password creation is only for Google OAuth users without password.']);
+            return back()->withErrors(['password' => __('A password can only be set here for an account that signed up with Google and has none yet.')]);
         }
         $validated = $request->validateWithBag('updatePassword', [
             'password' => ['required', Password::defaults(), 'confirmed'],

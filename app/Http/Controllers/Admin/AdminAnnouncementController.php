@@ -57,7 +57,10 @@ class AdminAnnouncementController extends Controller
             'published_at' => ['nullable', 'date'],
             'expires_at' => ['nullable', 'date', 'after:published_at'],
         ]);
-        $data['app_slug'] = ($data['app_slug'] ?? null) ?: null;
+        // Empty means all apps. A field that was not sent leaves the app of an existing announcement as it is.
+        if (array_key_exists('app_slug', $data)) {
+            $data['app_slug'] = $data['app_slug'] ?: null;
+        }
         if ($request->boolean('publish_now')) {
             $data['published_at'] = now();
         }

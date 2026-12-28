@@ -234,10 +234,10 @@ test('the status line follows the watchdog', function () {
 
     // Before any check: nothing alarming for a member; the owner reads it in plain words.
     signIn();
-    $this->get('/dashboard')->assertDontSee('Status checks have not run yet')->assertDontSee('We have not checked your apps yet');
+    $this->get('/dashboard')->assertDontSee('Status checks have not run yet')->assertDontSee('Your apps have not been checked in the last few minutes');
     $owner = User::factory()->create();
     $owner->roles()->create(['role' => Role::OWNER, 'app_slug' => null]);
-    $this->actingAs($owner)->withSession(['2fa_verified' => true])->get('/dashboard')->assertSee('We have not checked your apps yet');
+    $this->actingAs($owner)->withSession(['2fa_verified' => true])->get('/dashboard')->assertSee('Your apps have not been checked in the last few minutes');
     signIn();
     foreach ($apps as $app) {
         ServiceCheck::create(['app_slug' => $app->slug, 'kind' => 'health', 'ok' => true, 'checked_at' => now()]);

@@ -82,6 +82,8 @@
                             <td class="px-4 py-3 text-xs">
                                 @if (! $a['health'])
                                     <span class="text-muted">{{ __('admin-apps.health_unknown') }}</span>
+                                @elseif (\App\Services\Watchdog::isStale($a['health']))
+                                    <span class="text-muted">{{ __('not checked, last check :when', ['when' => $a['health']->checked_at?->diffForHumans()]) }}</span>
                                 @elseif ($a['health']->ok)
                                     <span class="chip-green">{{ __('admin-apps.health_up') }}</span> <span class="text-muted">{{ $a['health']->checked_at?->diffForHumans() }}</span>
                                 @else

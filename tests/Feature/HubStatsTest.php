@@ -25,16 +25,18 @@ beforeEach(function () {
 /**
  * A GitHub that answers like the real one for every repo. $mode changes one behaviour:
  * 'etag' answers 304 to If-None-Match, 'limit' answers 403, 'missing:Repo' 404s that repo,
- * 'computing' answers 202 for the weekly stats, 'notag' has no release (tags instead).
- *
- * @return list<Request> filled with every request sent
+ * 'computing' answers 202 for the weekly stats, 'notag' has no release (tags instead), 'down:/path' answers 502 there.
+ * $sent is filled with every request that counts; $left is what this IP address may still ask (null: not said).
  */
-function fakeGithub(string $mode = 'ok', array &$sent = []): void
+function fakeGithub(string $mode = 'ok', array &$sent = [], ?int $left = null): void
 {
     Http::swap(new Factory);   // a new fake replaces the old one instead of queueing behind it
-    Http::fake(function (Request $request) use ($mode, &$sent) {
-        $sent[] = $request;
+    Http::fake(function (Request $request) use ($mode, &$sent, &$left) {
         $url = $request->url();
+        if (str_ends_with($url, '/rate_limit')) {   // free, and it answers even when nothing is left
+            return Http::response(['resources' => ['core' => ['limit' => 60, 'remaining' => $mode === 'limit' ? 0 : ($left ?? 60)]]]);
+        }
+        $sent[] = $request;
         preg_match('#/repos/navi-crwn/([^/?]+)(/[^?]*)?#', $url, $m);
         $repo = $m[1] ?? '';
         $path = $m[2] ?? '';
@@ -49,6 +51,12 @@ function fakeGithub(string $mode = 'ok', array &$sent = []): void
             return Http::response('', 304, ['ETag' => $etag]);
         }
         $headers = ['ETag' => $etag];
+        if ($left !== null) {
+            $headers['X-RateLimit-Remaining'] = (string) --$left;
+        }
+        if ($mode === 'down:'.$path) {
+            return Http::response('', 502);
+        }
         $page = fn (int $last) => ['Link' => '<https://api.github.com/repositories/1'.$path.'?per_page=1&page=2>; rel="next", <https://api.github.com/repositories/1'.$path.'?per_page=1&page='.$last.'>; rel="last"'];
 
         return match ($path) {
@@ -107,6 +115,7 @@ test('a second run sends the stored ETags and a 304 keeps the numbers', function
 });
 
 test('a rate limit keeps the old numbers and stops the run', function () {
+    config()->set('hop.github.token', 'ghp_test');
     $this->travelTo('2026-11-06 12:00:00'); // the clock must not decide this test
     fakeGithub();
     $this->artisan('hop:github-stats')->assertSuccessful();
@@ -118,6 +127,121 @@ test('a rate limit keeps the old numbers and stops the run', function () {
 
     expect($sent)->toHaveCount(1);   // the first request was refused, nothing else is tried
     expect(app(GithubStats::class)->all())->toEqual($before);
+});
+
+/** The seven repos of the real configuration, without a token. */
+function sevenRepos(): array
+{
+    $repos = array_map(fn ($n) => 'navi-crwn/'.$n, ['HEL.ink', 'LinkHop', 'BioHop', 'PixelHop', 'NoteHop', 'FileHop', 'PayHop']);
+    config()->set('hop.github.repos', $repos);
+
+    return $repos;
+}
+
+test('without a token the first numbers arrive over a few runs, 20 requests at most each, and never half a repo', function () {
+    $this->travelTo('2026-11-06 12:00:00');
+    $repos = sevenRepos();
+    $runs = 0;
+    while (GithubStat::count() < 7 && $runs < 10) {
+        $sent = [];
+        fakeGithub('ok', $sent, 60);
+        $this->artisan('hop:github-stats')->assertSuccessful();
+        expect(count($sent))->toBeGreaterThan(0)->toBeLessThanOrEqual(20);
+        foreach (app(GithubStats::class)->all()['repos'] as $repo) {
+            expect($repo)->toMatchArray(['stars' => 42, 'commits' => 345, 'contributors' => 7, 'releases' => 12, 'version' => 'v1.2.3']);
+            expect($repo['languages'])->toHaveCount(3)->and($repo['weeks'])->toHaveCount(52);
+        }
+        // The home page adds the commits up only when every repo is in.
+        $html = $this->withoutVite()->get('/')->assertOk()->getContent();
+        GithubStat::count() < 7
+            ? expect($html)->not->toContain('commits in the open')->toContain('open source repositories')
+            : expect($html)->toContain('commits in the open')->toContain('data-count="2415"');
+        $runs++;
+        $this->travel(1)->hours();
+    }
+    expect($runs)->toBe(4)->and(app(GithubStats::class)->all()['repos'])->toHaveCount(count($repos));
+});
+
+test('without a token a day of hourly runs stays within 20 requests each, and every repo stays fresh', function () {
+    $this->travelTo('2026-11-06 12:00:00');
+    sevenRepos();
+    $languages = 0;
+    foreach (range(1, 48) as $hour) {
+        $sent = [];
+        fakeGithub($hour % 2 ? 'ok' : 'etag', $sent, 60);
+        $this->artisan('hop:github-stats')->assertSuccessful();
+        expect(count($sent))->toBeLessThanOrEqual(20);
+        if ($hour > 24) {
+            $languages += count(array_filter($sent, fn ($r) => str_ends_with($r->url(), '/languages')));
+        }
+        if ($hour > 4) {
+            expect(GithubStat::min('fetched_at'))->toBeGreaterThanOrEqual(now()->subHours(4)->toDateTimeString());
+        }
+        $this->travel(1)->hours();
+    }
+    expect($languages)->toBeGreaterThanOrEqual(7)->toBeLessThanOrEqual(9);   // what rarely changes is asked about once a day per repo
+});
+
+test('without a token the last 25 requests of the hour are left for the other apps on the server', function () {
+    $this->travelTo('2026-11-06 12:00:00');
+    sevenRepos();
+    $sent = [];
+    fakeGithub('ok', $sent, 32);   // 7 to spend: not enough for a first fill, so nothing is started
+    $this->artisan('hop:github-stats')->expectsOutputToContain('skipped')->assertSuccessful();
+    expect($sent)->toBe([])->and(GithubStat::count())->toBe(0);
+
+    fakeGithub('ok', $sent, 39);
+    $this->artisan('hop:github-stats')->assertSuccessful();
+    expect(count($sent))->toBeLessThanOrEqual(15)->and(GithubStat::count())->toBe(1);
+
+    $sent = [];
+    fakeGithub('limit', $sent);   // nothing left at all: not one more request
+    $this->artisan('hop:github-stats')->assertSuccessful();
+    expect($sent)->toBe([])->and(app(GithubStats::class)->all()['repos'])->toHaveCount(1);
+});
+
+test('with a token every repo is asked everything on every run', function () {
+    config()->set('hop.github.token', 'ghp_test');
+    sevenRepos();
+    foreach (range(1, 2) as $_) {
+        $sent = [];
+        fakeGithub('ok', $sent, 4000);
+        $this->artisan('hop:github-stats')->assertSuccessful();
+        expect($sent)->toHaveCount(7 * 7);
+    }
+});
+
+test('numbers stored by the previous version are kept and refreshed in turn', function () {
+    $this->travelTo('2026-11-06 12:00:00');
+    foreach (sevenRepos() as $i => $repo) {
+        GithubStat::create(['repo' => $repo, 'payload' => ['repo' => $repo, 'commits' => 10, 'version' => 'v1.0.0'], 'etags' => ['repo' => '"a"'], 'fetched_at' => now()->subHours(10 - $i)]);
+    }
+    expect(app(GithubStats::class)->totalCommits())->toBe(70);
+    fakeGithub();
+    $this->artisan('hop:github-stats')->assertSuccessful();
+    $repos = collect(app(GithubStats::class)->all()['repos']);
+    expect($repos)->toHaveCount(7)->and($repos->where('version', 'v1.2.3')->pluck('name')->all())->toBe(['HEL.ink', 'LinkHop']);
+});
+
+test('a first fill with a failed request is not shown, and is asked again', function () {
+    config()->set('hop.github.repos', ['navi-crwn/HEL.ink']);
+    fakeGithub('down:/languages');
+    $this->artisan('hop:github-stats')->expectsOutputToContain('failed')->assertSuccessful();
+    expect(app(GithubStats::class)->all()['repos'])->toBe([]);
+
+    fakeGithub();
+    $this->artisan('hop:github-stats')->expectsOutputToContain('updated')->assertSuccessful();
+    // Later the old value stays and the rest is refreshed.
+    fakeGithub('down:/commits');
+    $this->artisan('hop:github-stats')->assertSuccessful();
+    expect(app(GithubStats::class)->all()['repos'][0]['commits'])->toBe(345);
+});
+
+test('a repo GitHub does not know does not hold back the total', function () {
+    fakeGithub('missing:LinkHop');
+    expect(app(GithubStats::class)->totalCommits())->toBeNull();
+    $this->artisan('hop:github-stats')->assertSuccessful();
+    expect(app(GithubStats::class)->totalCommits())->toBe(345);
 });
 
 test('a missing repo is skipped and the others are still stored', function () {

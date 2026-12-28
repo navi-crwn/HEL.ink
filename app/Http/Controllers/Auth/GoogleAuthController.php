@@ -73,10 +73,10 @@ class GoogleAuthController extends Controller
             'accept' => ['required', 'accepted'],
             'terms_version' => $requiredVersion === null ? ['prohibited'] : ['required', 'in:'.$requiredVersion],
         ], [
-            'accept.accepted' => 'Please accept the current terms.',
-            'accept.required' => 'Please accept the current terms.',
-            'terms_version.required' => 'Please accept the current terms.',
-            'terms_version.in' => 'Please accept the current terms.',
+            'accept.accepted' => __('Please accept the current terms.'),
+            'accept.required' => __('Please accept the current terms.'),
+            'terms_version.required' => __('Please accept the current terms.'),
+            'terms_version.in' => __('Please accept the current terms.'),
         ]);
         // One array key avoids Laravel session dot-notation collisions.
         $request->session()->put(self::CONSENT_KEY, [
@@ -121,7 +121,7 @@ class GoogleAuthController extends Controller
             // Accounts are matched by email, so only trust addresses Google has verified.
             $raw = (array) ($googleUser->user ?? []);
             if (! ($raw['email_verified'] ?? $raw['verified_email'] ?? false)) {
-                return redirect()->route('login')->with('error', 'Your Google email address is not verified.');
+                return $this->refuse('login', 'google_unverified', __('Your Google email address is not verified. Verify it at Google first, then try again.'));
             }
             // Two different ways to match, kept apart: the Google link and the address Google proved.
             $googleEmail = mb_strtolower(trim((string) $googleUser->email));
@@ -147,7 +147,7 @@ class GoogleAuthController extends Controller
                     // Found by the address Google proved, and the account has no link to this Google identity.
                     if ($user->hasVerifiedEmail() && $user->google_id) {
                         // Do not move a verified account to another Google account silently.
-                        return redirect()->route('login')->with('error', __('This email address is already linked to a different Google account. Sign in with your password, or reset it, instead.'));
+                        return $this->refuse('login', 'google_other_link', __('This email address is already linked to a different Google account. Sign in with your password, or reset it, instead.'));
                     }
                     if (! $user->hasVerifiedEmail()) {
                         // Google proves who owns the address, so whoever made this sign-up without proving it loses everything
@@ -176,7 +176,7 @@ class GoogleAuthController extends Controller
                     }
                 }
                 if ($user->isSuspended()) {
-                    return redirect()->route('suspended')->with('error', 'Your account has been suspended.');
+                    return $this->refuse('suspended', 'suspended', __('Your HOP ID is suspended, so you cannot sign in to HEL.ink or any HOP app right now.'));
                 }
                 Auth::login($user, true);
                 if ($user->hasTwoFactor()) {
@@ -186,11 +186,11 @@ class GoogleAuthController extends Controller
                 }
                 app(LoginRecorder::class)->record($user, request()->ip(), request()->userAgent(), 'google');
 
-                return redirect()->intended(AfterLogin::home($user))->with('success', 'Welcome back, '.$user->name.'!');
+                return redirect()->intended(AfterLogin::home($user))->with('success', __('Welcome back, :name!', ['name' => $user->name]));
             } else {
                 // A throwaway domain does not become an account because Google vouches for it.
                 if (EmailDomains::blocked($googleEmail)) {
-                    return redirect()->route('login')->with('error', __('This email address cannot be used. Please use another address.'));
+                    return $this->refuse('login', 'email_refused', __('This email address cannot be used. Please use another address.'));
                 }
                 if (EmailChange::keeps($googleEmail)) {
                     return redirect()->route('login')->with('error', __('This address was on another HOP ID until a few days ago and is kept for it. Sign in with the new address of that account, or use the link we sent you to take the account back.'));
@@ -202,8 +202,7 @@ class GoogleAuthController extends Controller
                 Legal::assertUsable($requiredVersion);
                 $acceptedVersion = $requiredVersion === null ? null : $this->consumeConsent();
                 if ($requiredVersion !== null && $acceptedVersion === null) {
-                    return redirect()->route('register')
-                        ->with('error', 'Please accept the terms before creating your account.');
+                    return $this->refuse('register', 'terms_required', __('Please accept the terms before creating your account.'));
                 }
                 $user = DB::transaction(function () use ($googleUser, $acceptedVersion): User {
                     $user = (new User)->fill([
@@ -250,14 +249,19 @@ class GoogleAuthController extends Controller
                     return redirect()->intended(route('onboarding'));
                 }
 
-                return redirect()->route('onboarding')->with('success', 'Welcome to HOP'.', '.$user->name.'!');
+                return redirect()->route('onboarding')->with('success', __('Welcome to HOP, :name!', ['name' => $user->name]));
             }
         } catch (Exception $e) {
             \Log::error('Google OAuth Error: '.$e->getMessage());
 
-            return redirect()->route('login')
-                ->with('error', 'Unable to login with Google. You may not have registered yet. Please register first.');
+            return $this->refuse('login', 'google_failed', __('Signing in with Google did not work. Please try again. If you do not have an account yet, register first.'));
         }
+    }
+
+    /** Back to a page with a message for the person and a code for the page: pages decide by the code, the text is translated. */
+    private function refuse(string $route, string $code, string $message): RedirectResponse
+    {
+        return redirect()->route($route)->with(['error' => $message, 'error_code' => $code]);
     }
 
     /**

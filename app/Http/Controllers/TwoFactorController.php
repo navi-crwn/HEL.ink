@@ -136,7 +136,7 @@ class TwoFactorController extends Controller
             return back()->withErrors(['code' => __('That code did not work. Check the time on your phone and enter the newest code.')]);
         }
         if (! $valid) {
-            $recoveryCodes = json_decode(decrypt($user->two_factor_recovery_codes), true);
+            $recoveryCodes = $user->recoveryCodes();
             $valid = in_array(strtoupper($request->code), $recoveryCodes, true);
             if ($valid) {
                 $recoveryCodes = array_values(array_diff($recoveryCodes, [strtoupper($request->code)]));

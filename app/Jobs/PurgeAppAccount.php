@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Models\UndeliveredEvent;
 use App\Support\HopApp;
 use App\Support\HopApps;
 use Illuminate\Bus\Queueable;
@@ -15,12 +16,16 @@ use Illuminate\Support\Facades\Log;
  * Asks one sibling app (LinkHop, BioHop) to purge the rows and files of a
  * deleted HOP ID: DELETE {app}/internal/accounts/{id}, signed with the app's
  * secret. UserDeletion tries once inline; when the app is down or answers with
- * an error this job repeats the call with backoff for about a day. The purge
+ * an error this job repeats the call with backoff for about 16 hours, and after
+ * that it is kept and sent every day (UndeliveredEvent). The purge
  * endpoints work by user id and are idempotent, so repeating is safe.
  */
 class PurgeAppAccount implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable;
+
+    /** The apps that share the hub's database and are asked this way. */
+    public const APPS = ['linkhop', 'biohop'];
 
     public int $tries = 8;
 
@@ -41,6 +46,8 @@ class PurgeAppAccount implements ShouldQueue
     {
         $app = HopApps::find($this->slug);
         if (! $app || ! $app->isConfigured()) {
+            $this->keep(); // switched off or without a secret now: the daily retry waits for it or lets it go
+
             return;
         }
         if (! self::send($app, $this->userId, $this->files)) {
@@ -50,7 +57,13 @@ class PurgeAppAccount implements ShouldQueue
 
     public function failed(\Throwable $e): void
     {
-        Log::error('App account purge gave up', ['app' => $this->slug]);
+        Log::error('App account purge not accepted yet, it is sent again every day', ['app' => $this->slug, 'kept' => $this->keep()]);
+    }
+
+    /** Keeps this call for the daily retry; false when it could not be saved. */
+    public function keep(): bool
+    {
+        return UndeliveredEvent::keep($this->slug, UndeliveredEvent::PURGE, 'purge-'.$this->userId, '', ['user_id' => $this->userId, 'files' => $this->files]);
     }
 
     /**

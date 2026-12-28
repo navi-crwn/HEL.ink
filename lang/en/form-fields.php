@@ -39,7 +39,7 @@ return [
     'messages' => [
         'avatar.required' => 'Choose a picture.',
         'code.size' => 'Enter the 6 digits from your authenticator app.',
-        'expires_at.after' => 'This has to be later than the publication date.',
+        'expires_at.after' => 'This must be a date after the publication date.',
         'tos_accepted.accepted' => 'Tick the box to accept the Terms of Service.',
         'tos_accepted.required' => 'Tick the box to accept the Terms of Service.',
     ],

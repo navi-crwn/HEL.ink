@@ -1,6 +1,6 @@
 {
     "20+ themes, or your own colors and CSS": "20 以上のテーマ、または自分の色と CSS",
-    "When you change your email address, we keep the old one for 7 days, so you can take the account back if somebody else made the change. A username you leave, or that belonged to a deleted account, stays unavailable to other people for 90 days. After a deletion we keep only that name and the date.": "メールアドレスを変更すると、他の人による変更だった場合にアカウントを取り戻せるよう、以前のアドレスを 7 日間保管します。使わなくなったユーザー名や、削除されたアカウントのユーザー名は、90 日間ほかの人が使えません。アカウントの削除後に残すのは、その名前と日付だけです。",
+    "When you change your email address, we keep the old one for 7 days, so you can take the account back if somebody else made the change. A username you leave, or that belonged to a deleted account, stays unavailable to other people for 90 days. For a deleted account we store the name and the date, not whose it was.": "メールアドレスを変更すると、他の人による変更だった場合にアカウントを取り戻せるよう、以前のアドレスを 7 日間保管します。使わなくなったユーザー名や、削除されたアカウントのユーザー名は、90 日間ほかの人が使えません。削除されたアカウントについては、その名前と日付を保管し、誰のものだったかは記録しません。",
     "Your account was not deleted, and you are still signed in. Some of what you made in the apps may be gone already. Try again, or write to :email.": "アカウントは削除されておらず、サインインしたままです。アプリで作成したものの一部はすでに消えている可能性があります。もう一度試すか、:email までご連絡ください。",
     "An account with this email already exists. Sign in instead.": "このメールアドレスのアカウントはすでにあります。サインインしてください。",
     "We cannot send more emails for this address right now. Try again in :time.": "現在、このアドレスにはこれ以上メールを送信できません。:time後にもう一度お試しください。",

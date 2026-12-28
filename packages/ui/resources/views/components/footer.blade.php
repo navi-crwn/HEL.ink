@@ -24,7 +24,7 @@
             <div class="hop-footer-brand mb-8">{{ $brand }}</div>
         @else
             {{-- Family row, first inside the footer: HOP ID mark + "Part of HEL.ink", for everyone. --}}
-            <a href="{{ \Hop\Ui\Apps::siteUrl() }}" class="mb-8 flex w-fit items-center gap-2.5 text-[13px] text-slate-500 dark:text-slate-400">
+            <a href="{{ \Hop\Ui\Apps::siteUrl() }}" class="mb-8 flex w-fit items-center gap-2.5 text-[13px] text-slate-600 dark:text-slate-400">
                 @if ($hopMark)<img src="{{ $hopMark }}" alt="" width="20" height="20" class="h-5 w-5 rounded">@endif
                 <span>{!! __('Part of :name', ['name' => '<b class="font-medium text-slate-900 dark:text-white">HEL.ink</b>']) !!}</span>
             </a>
@@ -32,7 +32,7 @@
         <div class="grid grid-cols-2 gap-8 md:grid-cols-4 lg:gap-12">
             {{-- Column 1: App --}}
             <div class="space-y-3">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">{{ $name }}</h3>
+                <h2 class="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">{{ $name }}</h2>
                 <ul class="space-y-2 text-slate-600 dark:text-slate-400">
                     <li><a href="/about" class="transition hover:text-slate-900 dark:hover:text-white">{{ __('About') }}</a></li>
                     @if ($featuresUrl)
@@ -48,7 +48,7 @@
 
             {{-- Column 2: Support --}}
             <div class="space-y-3">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">{{ __('Support') }}</h3>
+                <h2 class="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">{{ __('Support') }}</h2>
                 <ul class="space-y-2 text-slate-600 dark:text-slate-400">
                     <li><a href="/help" class="transition hover:text-slate-900 dark:hover:text-white">{{ __('Help') }}</a></li>
                     @if ($feedbackUrl)
@@ -64,7 +64,7 @@
 
             {{-- Column 3: Policies --}}
             <div class="space-y-3">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">{{ __('Policies') }}</h3>
+                <h2 class="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">{{ __('Policies') }}</h2>
                 <ul class="space-y-2 text-slate-600 dark:text-slate-400">
                     <li><a href="/terms" class="transition hover:text-slate-900 dark:hover:text-white">{{ __('Terms') }}</a></li>
                     <li><a href="/privacy" class="transition hover:text-slate-900 dark:hover:text-white">{{ __('Privacy') }}</a></li>
@@ -73,7 +73,7 @@
 
             {{-- Column 4: HOP Family (installed apps only) --}}
             <div class="space-y-3">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">{{ __('HOP Family') }}</h3>
+                <h2 class="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">{{ __('HOP Family') }}</h2>
                 <ul class="space-y-2 text-slate-600 dark:text-slate-400">
                     @foreach ($family as $fapp)
                         <li>
@@ -90,7 +90,7 @@
 
         {{-- Bottom row: licence, right-aligned on desktop and centred on phones --}}
         <div class="mt-12 flex flex-col items-center gap-4 border-t border-slate-200/80 pt-8 sm:flex-row sm:justify-end dark:border-white/10">
-            <p class="text-center font-mono text-xs sm:text-right text-slate-500 dark:text-slate-400">
+            <p class="text-center font-mono text-xs sm:text-right text-slate-600 dark:text-slate-400">
                 &copy; {{ date('Y') }} navi-crwn · {{ __('Open source under MIT License') }}
             </p>
         </div>

@@ -70,14 +70,14 @@
         main{flex:1;display:grid;place-items:center;padding:24px}
         .hop-err-card{width:min(520px,100%);padding:32px;border:1px solid #cbd5e180;border-radius:24px;background:#ffffffcc;box-shadow:0 18px 55px #0f172a14;text-align:center}
         .dark .hop-err-card{background:#151b2bcc;border-color:#39415580}
-        .hop-err-code{margin:0;font:600 13px/1 var(--hop-font-mono,ui-monospace,monospace);letter-spacing:.2em;color:#6366f1}
+        .hop-err-code{margin:0;font:600 13px/1 var(--hop-font-mono,ui-monospace,monospace);letter-spacing:.2em;color:#4f46e5}.dark .hop-err-code{color:#a5b4fc}
         h1{margin:12px 0 8px;font-family:var(--hop-font-display,inherit);font-size:30px;font-weight:600;line-height:1.2}
         .hop-err-msg{margin:0 auto;max-width:42ch;line-height:1.55;opacity:.8}
         .hop-err-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:24px}
         .hop-err-actions a,.hop-err-actions button{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 18px;border-radius:14px;font:600 15px/1 inherit;text-decoration:none;cursor:pointer}
         .hop-err-home{border:0;background:#0f172a;color:#fff}.dark .hop-err-home{background:#f1f5f9;color:#0f172a}
         .hop-err-back{border:1px solid #cbd5e1;background:none;color:inherit}.dark .hop-err-back{border-color:#394155}
-        :focus-visible{outline:2px solid #6366f1;outline-offset:2px}
+        :focus-visible{outline:2px solid var(--hop-focus,#4f46e5);outline-offset:2px}.dark :focus-visible{outline-color:var(--hop-focus,#a5b4fc)}
         @media(max-width:560px){.hop-err-menu{margin:0;width:100%}.hop-err-card{padding:24px}h1{font-size:25px}.hop-err-actions a,.hop-err-actions button{flex:1;justify-content:center}}
     </style>
 </head>

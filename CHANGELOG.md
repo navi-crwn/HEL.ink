@@ -90,6 +90,7 @@ Your email address, username and password are better protected, and one API key 
 - **Announcements and home page.** Dates in Japanese, Chinese and the other languages have the order that language uses.
 - **All pages, colours.** Grey text, small coloured labels and links are darker in the light theme and lighter in the dark one, so they can be read everywhere. Some of them, such as the line above an announcement, were very faint.
 - **All pages, keyboard.** The element you are on with the Tab key has a solid line around it in every theme. It was a pale shadow that was hard to see.
+- **All pages, footer and language menu.** The small grey text is darker in the light theme, and voice control finds the language button by the letters it shows.
 - **Self-hosting, without captcha keys.** Sign-in and sign-up work on a hub that has no Cloudflare Turnstile keys: the new setting TURNSTILE_ENABLED=false goes without that check, the rate limits stay, and install.sh sets it when you give no keys. With the check on and no keys, the forms say what is missing. They used to refuse everybody without a word.
 - **Self-hosting, install.sh.** Run again, it keeps your address, port, database, mail server and keys, and it asks before it starts another database. It checks for the PHP extensions gd and intl before it begins, and the SQLite file is readable for its owner only. A password that begins with a single quote is saved as you typed it.
 - **Self-hosting on a plain http address, in production.** Links and styles stay on http when APP_URL begins with http.

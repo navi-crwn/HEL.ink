@@ -147,8 +147,20 @@ class HopAccountEventsTest extends TestCase
         ])]);
         $bioFiles = ['avatars/older.webp', 'qr-logos/old.png', 'bio-files/old.pdf', 'bio-images/old-slide.webp', 'bio-images/bg1.jpg', 'bio-images/cover.webp', 'bio-images/og.webp', 'bio-icons/fav.png', 'bio-thumbnails/thumb1.png', 'bio-files/menu.pdf', 'bio-images/slide.webp', 'bio-audio/song.mp3'];
 
+        // Another account's page uses the same picture; JSON keeps its slashes escaped, so a search for the path misses it.
+        DB::table('bio_pages')->insert([
+            'user_id' => User::factory()->create()->id, 'slug' => 'bio2', 'qr_settings' => json_encode(['image' => 'qr-logos/old.png']),
+        ]);
+        foreach ($bioFiles as $file) {
+            Storage::disk('public')->put($file, 'x');
+        }
+
         app(UserDeletion::class)->delete($u);
 
+        // The hub deletes none of BioHop's files, not even on a disk they share: only BioHop decides what is still in use.
+        foreach ($bioFiles as $file) {
+            Storage::disk('public')->assertExists($file);
+        }
         Storage::disk('public')->assertMissing('avatars/hub-user.png');
         Storage::disk('public')->assertMissing('qrcodes/link1.svg');
 

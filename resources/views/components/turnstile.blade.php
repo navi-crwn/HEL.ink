@@ -7,7 +7,7 @@
     @endonce
     <div {{ $attributes }}>
         <div x-ref="captcha" data-size="{{ $size }}"></div>
-        <p x-cloak x-show="status === 'error'" class="mt-2 text-sm text-red-500" role="alert">
+        <p x-cloak x-show="status === 'error'" class="mt-2 text-sm text-red-700 dark:text-red-400" role="alert">
             Security check could not load.
             <button type="button" class="btn-link btn-sm" @click="retry()">Try again</button>
         </p>

@@ -67,7 +67,7 @@
                     <li>&bull; <strong>{{ __('Gated Content:') }}</strong> {{ __('Enable an 18+ content disclaimer or a passcode protection gate in page settings for private or mature portfolios.') }}</li>
                 </ul>
                 <div class="pt-2 border-t border-slate-200/60 dark:border-white/10">
-                    <a href="https://bio.hel.ink/help" class="text-xs font-semibold text-purple-600 underline hover:text-purple-700 dark:text-purple-400">{{ __('Open BioHop Help') }} &rarr;</a>
+                    <a href="https://bio.hel.ink/help" class="text-xs font-semibold text-purple-700 underline hover:text-purple-800 dark:text-purple-400">{{ __('Open BioHop Help') }} &rarr;</a>
                 </div>
             </div>
 
@@ -84,7 +84,7 @@
                     <li>&bull; <strong>{{ __('Desktop ShareX:') }}</strong> {{ __('Download your custom .sxcu config file in PixelHop settings to enable one-click screenshot uploads directly from your desktop.') }}</li>
                 </ul>
                 <div class="pt-2 border-t border-slate-200/60 dark:border-white/10">
-                    <a href="https://pixel.hel.ink/help" class="text-xs font-semibold text-cyan-600 underline hover:text-cyan-700 dark:text-cyan-400">{{ __('Open PixelHop Help') }} &rarr;</a>
+                    <a href="https://pixel.hel.ink/help" class="text-xs font-semibold text-cyan-700 underline hover:text-cyan-800 dark:text-cyan-400">{{ __('Open PixelHop Help') }} &rarr;</a>
                 </div>
             </div>
 
@@ -101,7 +101,7 @@
                     <li>&bull; <strong>{{ __('Key Responsibility:') }}</strong> {{ __('Nobody can make a new key for you. If you were signed in and saved the note to your account, open My notes, unlock your vault, and the note opens from there. Otherwise an encrypted note stays closed. A basic note has no such key: you only need its link.') }}</li>
                 </ul>
                 <div class="pt-2 border-t border-slate-200/60 dark:border-white/10">
-                    <a href="https://note.hel.ink/faq" class="text-xs font-semibold text-emerald-600 underline hover:text-emerald-700 dark:text-emerald-400">{{ __('Open NoteHop Help') }} &rarr;</a>
+                    <a href="https://note.hel.ink/faq" class="text-xs font-semibold text-emerald-700 underline hover:text-emerald-800 dark:text-emerald-400">{{ __('Open NoteHop Help') }} &rarr;</a>
                 </div>
             </div>
 

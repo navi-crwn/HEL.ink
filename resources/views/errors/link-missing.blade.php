@@ -27,14 +27,14 @@
                     <p class="text-lg text-gray-600 dark:text-gray-400 mb-2">
                         The short link <span class="font-semibold text-blue-600 dark:text-blue-400">{{ $slug }}</span> was a guest link and has expired.
                     </p>
-                    <p class="text-sm text-gray-500 dark:text-gray-500">
+                    <p class="text-sm text-gray-600 dark:text-gray-400">
                         Guest links are deleted after {{ config('shortener.guest_idle_days') }} days without a click, or after {{ config('shortener.guest_max_days') }} days. Ask the person who shared it for a new link.
                     </p>
                     @else
                     <p class="text-lg text-gray-600 dark:text-gray-400 mb-2">
                         The short link <span class="font-semibold text-blue-600 dark:text-blue-400">{{ $slug ?? 'unknown' }}</span> doesn't exist or has been disabled.
                     </p>
-                    <p class="text-sm text-gray-500 dark:text-gray-500">
+                    <p class="text-sm text-gray-600 dark:text-gray-400">
                         It may have been deleted, expired, or you may have mistyped the URL.
                     </p>
                     @endif

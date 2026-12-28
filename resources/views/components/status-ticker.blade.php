@@ -18,23 +18,23 @@
                         <img src="{{ $app['mark'] }}" alt="" width="16" height="16" class="h-4 w-4 rounded">
                         <span class="font-sans font-semibold text-slate-800 dark:text-slate-200">{{ $app['name'] }}</span>
                         @if (($s['ok'] ?? null) === true)
-                            <span class="inline-flex items-center gap-1 text-[11px] text-emerald-600 dark:text-emerald-400 font-bold">
+                            <span class="inline-flex items-center gap-1 text-[11px] text-emerald-700 dark:text-emerald-400 font-bold">
                                 <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
                                 {{ __('UP') }}
                             </span>
                         @elseif (($s['ok'] ?? null) === false)
-                            <span class="inline-flex items-center gap-1 text-[11px] text-rose-600 dark:text-rose-400 font-bold">
+                            <span class="inline-flex items-center gap-1 text-[11px] text-rose-700 dark:text-rose-400 font-bold">
                                 <span class="h-1.5 w-1.5 rounded-full bg-rose-500"></span>
                                 {{ __('DOWN') }}
                             </span>
                         @else
-                            <span class="text-[11px] text-slate-400">{{ __('Not checked') }}</span>
+                            <span class="text-[11px] text-slate-600 dark:text-slate-400">{{ __('Not checked') }}</span>
                         @endif
                         @if (isset($s['latency_ms']))
-                            <span class="text-[10px] text-slate-400 dark:text-slate-500">{{ $s['latency_ms'] }}ms</span>
+                            <span class="text-[10px] text-slate-600 dark:text-slate-400">{{ $s['latency_ms'] }}ms</span>
                         @endif
                         @if (isset($s['uptime']))
-                            <span class="text-[10px] text-slate-400 dark:text-slate-500">{{ $s['uptime'] }}%</span>
+                            <span class="text-[10px] text-slate-600 dark:text-slate-400">{{ $s['uptime'] }}%</span>
                         @endif
                     </li>
                 @endforeach

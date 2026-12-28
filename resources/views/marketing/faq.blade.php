@@ -120,7 +120,7 @@
                     <span class="h-3 w-3 rounded-full bg-purple-500"></span>
                     <h2 class="text-xl font-bold text-slate-900 dark:text-white">BioHop</h2>
                 </div>
-                <a href="https://bio.hel.ink/faq" class="text-xs font-semibold text-purple-600 underline underline-offset-2 dark:text-purple-400">{{ __('Full BioHop FAQ') }} &rarr;</a>
+                <a href="https://bio.hel.ink/faq" class="text-xs font-semibold text-purple-700 underline underline-offset-2 dark:text-purple-400">{{ __('Full BioHop FAQ') }} &rarr;</a>
             </div>
             <div class="space-y-3">
                 <details class="{{ $card }}">
@@ -153,7 +153,7 @@
                     <span class="h-3 w-3 rounded-full bg-cyan-500"></span>
                     <h2 class="text-xl font-bold text-slate-900 dark:text-white">PixelHop</h2>
                 </div>
-                <a href="https://pixel.hel.ink/faq" class="text-xs font-semibold text-cyan-600 underline underline-offset-2 dark:text-cyan-400">{{ __('Full PixelHop FAQ') }} &rarr;</a>
+                <a href="https://pixel.hel.ink/faq" class="text-xs font-semibold text-cyan-700 underline underline-offset-2 dark:text-cyan-400">{{ __('Full PixelHop FAQ') }} &rarr;</a>
             </div>
             <div class="space-y-3">
                 <details class="{{ $card }}">
@@ -186,7 +186,7 @@
                     <span class="h-3 w-3 rounded-full bg-emerald-500"></span>
                     <h2 class="text-xl font-bold text-slate-900 dark:text-white">NoteHop</h2>
                 </div>
-                <a href="https://note.hel.ink/faq" class="text-xs font-semibold text-emerald-600 underline underline-offset-2 dark:text-emerald-400">{{ __('Full NoteHop FAQ') }} &rarr;</a>
+                <a href="https://note.hel.ink/faq" class="text-xs font-semibold text-emerald-700 underline underline-offset-2 dark:text-emerald-400">{{ __('Full NoteHop FAQ') }} &rarr;</a>
             </div>
             <div class="space-y-3">
                 <details class="{{ $card }}">

@@ -54,7 +54,7 @@
             </button>
         </div>
     </nav>
-    <div id="app-menu" x-show="open" x-cloak class="fixed inset-0 z-50 xl:hidden" role="dialog" aria-modal="true" aria-label="{{ __('Menu') }}">
+    <div id="app-menu" x-show="open" x-modal="open" x-cloak class="fixed inset-0 z-50 xl:hidden" role="dialog" aria-modal="true" aria-label="{{ __('Menu') }}">
         <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" x-show="open" x-transition.opacity.duration.200ms @click="open = false" aria-hidden="true"></div>
         <aside class="marketing-drawer" x-show="open" x-transition:enter="transition duration-200 ease-out" x-transition:enter-start="translate-x-full" x-transition:enter-end="translate-x-0" x-transition:leave="transition duration-150 ease-in" x-transition:leave-start="translate-x-0" x-transition:leave-end="translate-x-full">
             <div class="flex items-center justify-between">

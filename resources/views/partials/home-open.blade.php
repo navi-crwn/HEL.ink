@@ -9,7 +9,7 @@
     $repoNames = collect((array) config('hop.github.repos', []));
     $orgUrl = (string) config('hop.github.org_url');
     $fmtNum = fn (?int $n) => $n === null ? '–' : number_format($n);
-    $fmtDate = fn (?string $iso) => $iso ? \Illuminate\Support\Carbon::parse($iso)->translatedFormat('j M Y') : '–';
+    $fmtDate = fn (?string $iso) => \Hop\Ui\Format::date($iso) ?: '–';
     $fmtPct = fn (?float $p) => $p === null ? '–' : rtrim(rtrim(number_format($p, 2, '.', ''), '0'), '.').'%';
     $asset = fn (string $path) => asset($path).'?v='.substr((string) @md5_file(public_path($path)), 0, 8);
     $measured = collect($uptime['apps'])->max('days_measured') ?? 0;

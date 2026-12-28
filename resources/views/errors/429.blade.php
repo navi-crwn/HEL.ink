@@ -8,9 +8,9 @@
 @endphp
 @section('content')
     <div class="mx-auto max-w-lg py-20 text-center">
-        <h1 class="text-4xl font-bold text-rose-600 mb-4">429: {{ __('Too many requests') }}</h1>
+        <h1 class="text-4xl font-bold text-rose-700 dark:text-rose-400 mb-4">429: {{ __('Too many requests') }}</h1>
         <p class="text-lg text-gray-700 dark:text-gray-300 mb-6">{{ __('Too many requests or attempts came from your connection in a short time. Please wait a moment, then try again.') }}</p>
-        <p class="text-sm text-gray-500 dark:text-gray-400 mb-8">
+        <p class="text-sm text-gray-600 dark:text-gray-400 mb-8">
             <span data-retry-message>{!! __('You can try again in :seconds seconds.', ['seconds' => '<strong data-retry-seconds>'.$retryAfter.'</strong>']) !!}</span>
         </p>
         <div class="flex flex-wrap justify-center gap-3">

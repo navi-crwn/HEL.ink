@@ -24,14 +24,16 @@
                 $sectionTitle = trim(\Illuminate\Support\Str::beforeLast($pageTitle ?? '', ' · ')) ?: 'HOP';
             @endphp
             {{-- The drawer is modal on phones: Escape closes it, the page behind does not scroll while it is open,
-                 and growing past the lg breakpoint (where the sidebar is static) drops the state. --}}
-            <div x-data="{ nav: false }" @keydown.escape.window="nav = false"
-                 @resize.window="if (nav && window.innerWidth >= 1024) nav = false"
-                 x-effect="document.documentElement.classList.toggle('overflow-hidden', nav && window.innerWidth < 1024)"
+                 and growing past the lg breakpoint (where the sidebar is static) drops the state. What is hidden, the page
+                 behind an open drawer or the closed drawer itself, is inert: the keyboard and a screen reader skip it. --}}
+            <div x-data="{ nav: false, phone: window.innerWidth < 1024 }" @keydown.escape.window="nav = false"
+                 @resize.window="phone = window.innerWidth < 1024; if (!phone) nav = false"
+                 x-effect="document.documentElement.classList.toggle('overflow-hidden', nav && phone)"
+                 x-init="$watch('nav', open => { if (phone) $nextTick(() => (open ? $refs.closeMenu : $refs.openMenu).focus({ preventScroll: true })) })"
                  class="lg:pl-68">
                 <div x-show="nav" x-cloak x-transition.opacity @click="nav = false" class="fixed inset-0 z-40 bg-slate-950/40 backdrop-blur-xs lg:hidden"></div>
                 <aside class="fixed inset-y-0 left-0 z-50 w-68 p-3 transition-transform duration-300 lg:translate-x-0"
-                       :class="nav ? 'translate-x-0' : '-translate-x-full'"
+                       id="side-menu" :class="nav ? 'translate-x-0' : '-translate-x-full'" :inert="phone && !nav"
                        @click="if ($event.target.closest('a')) nav = false">
                     <div class="glass flex h-full flex-col rounded-3xl">
                         <div class="flex h-16 items-center justify-between px-5">
@@ -39,7 +41,7 @@
                             <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5" title="{{ __('HOP ID dashboard') }}">
                                 <x-wordmark class="h-10 w-auto" />
                             </a>
-                            <button type="button" class="icon-btn lg:hidden" @click="nav = false" aria-label="{{ __('Close menu') }}">
+                            <button type="button" class="icon-btn lg:hidden" @click="nav = false" x-ref="closeMenu" aria-label="{{ __('Close menu') }}">
                                 <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></svg>
                             </button>
                         </div>
@@ -65,9 +67,9 @@
                     </div>
                 </aside>
 
-                <header class="sticky top-0 z-30 px-3 pt-3 sm:px-5">
+                <header class="sticky top-0 z-30 px-3 pt-3 sm:px-5" :inert="phone && nav">
                     <div class="glass flex h-14 items-center gap-2 rounded-2xl px-2 sm:px-3">
-                        <button type="button" class="icon-btn lg:hidden" @click="nav = true" aria-label="{{ __('Open menu') }}">
+                        <button type="button" class="icon-btn lg:hidden" @click="nav = true" x-ref="openMenu" :aria-expanded="nav" aria-controls="side-menu" aria-label="{{ __('Open menu') }}">
                             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h10"/></svg>
                         </button>
                         <p class="truncate pl-1 text-sm font-semibold text-ink">{{ $sectionTitle }}</p>
@@ -93,12 +95,12 @@
                     </div>
                 </header>
 
-                <main class="app-shell px-3 pb-10 pt-4 sm:px-5 sm:pt-6">
+                <main class="app-shell px-3 pb-10 pt-4 sm:px-5 sm:pt-6" :inert="phone && nav">
                     <div class="mx-auto w-full @yield('container-width', 'max-w-(--breakpoint-xl) 2xl:max-w-(--breakpoint-2xl)') space-y-5">
                         @unless ($user->hasVerifiedEmail())
                             <div class="glass flex flex-col gap-3 rounded-2xl border-amber-400/40 px-4 py-3 sm:flex-row sm:items-center">
                                 <div class="flex flex-1 items-start gap-3">
-                                    <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-300">!</span>
+                                    <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300">!</span>
                                     <p class="text-sm text-ink">{!! __('Verify your email to open the apps. We sent a link to :email.', ['email' => '<strong>'.e($user->email).'</strong>']) !!}</p>
                                 </div>
                                 <form method="POST" action="{{ route('verification.send') }}">

@@ -6,12 +6,15 @@ use App\Models\ApiToken;
 use App\Models\EmailChange;
 use App\Models\FeedbackReport;
 use App\Models\LoginHistory;
+use App\Models\User;
 use App\Models\UsernameHistory;
 use App\Services\ApiKeys;
 use App\Support\HopApps;
 use App\Support\Input;
+use App\Support\LocalDate;
 use App\Support\Reminders;
 use App\Support\Username;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -38,11 +41,12 @@ class SettingsController extends Controller
         $activityQuery = DB::table('activity_logs')
             ->where('user_id', $user->id)
             ->orderBy('created_at', 'desc');
-        if ($from = Input::text($request->query('activity_from'))) {
-            $activityQuery->whereDate('created_at', '>=', $from);
+        // The days of the person's own timezone, as the times in the list are.
+        if ($from = self::startOfDay(Input::text($request->query('activity_from')), $user)) {
+            $activityQuery->where('created_at', '>=', $from->utc());
         }
-        if ($to = Input::text($request->query('activity_to'))) {
-            $activityQuery->whereDate('created_at', '<=', $to);
+        if ($to = self::startOfDay(Input::text($request->query('activity_to')), $user)) {
+            $activityQuery->where('created_at', '<', $to->addDay()->utc());
         }
         // The type filter offers only the kinds of entry this account's log holds (sign-ins have their own tab).
         $activityTypes = DB::table('activity_logs')->where('user_id', $user->id)->distinct()->orderBy('action')->pluck('action')
@@ -67,6 +71,16 @@ class SettingsController extends Controller
             'usernameBlocked' => Username::tooManyChanges($user),
             'workingApiKeys' => ApiKeys::active($user),
         ]);
+    }
+
+    /** The beginning of that day ("2026-12-28") where the person is; null for anything that is not a date. */
+    private static function startOfDay(string $day, User $user): ?CarbonImmutable
+    {
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $day) !== 1) {
+            return null;
+        }
+
+        return CarbonImmutable::createFromFormat('!Y-m-d', $day, LocalDate::zone($user)) ?: null;
     }
 
     /** The reports this account sent: what kind, about which app, the text and the date (the screenshot is not part of it). */

@@ -1,5 +1,8 @@
 <?php
 
+use App\Models\HopApp;
+use App\Models\User;
+
 test('the buttons that show a password can be reached with the keyboard and say which field they belong to', function () {
     $this->withoutVite();
     $login = $this->get('/login')->assertOk()->getContent();
@@ -10,6 +13,7 @@ test('the buttons that show a password can be reached with the keyboard and say 
 });
 
 test('the picture field of the feedback form has a name', function () {
+    HopApp::create(['slug' => 'imperium', 'name' => 'Imperium', 'url' => 'https://imperium.example.test', 'enabled' => true, 'secret' => 'a-secret-that-is-long-enough-123456', 'capabilities' => ['admin_client']]);
     expect($this->withoutVite()->get('/feedback')->assertOk()->getContent())->toContain('<label for="fb-image"');
 });
 
@@ -23,4 +27,17 @@ test('a hub on a plain http address does not ask for its styles and scripts over
     expect($this->get('http://hub.example.test/login')->headers->get('Content-Security-Policy'))->toContain('upgrade-insecure-requests');
     config(['app.url' => 'http://hop.example.test']);
     expect($this->get('https://hop.example.test/login')->headers->get('Content-Security-Policy'))->toContain('upgrade-insecure-requests');
+});
+
+test('an open menu or dialog keeps the keyboard, and a closed menu is skipped', function () {
+    $user = User::factory()->create();
+    $home = $this->withoutVite()->get('/')->assertOk()->getContent();
+    expect($home)->toMatch('/<div id="app-menu"[^>]* x-modal="open"/');
+
+    $page = $this->actingAs($user)->withSession(['2fa_verified' => true])->get('/settings')->assertOk()->getContent();
+    expect($page)->toMatch('/<aside [^>]*id="side-menu"[^>]* :inert="phone && !nav"/s')
+        ->toMatch('/<main [^>]*:inert="phone && nav"/')
+        ->toMatch('/<header [^>]*:inert="phone && nav"/')
+        ->toMatch('/<button [^>]*:aria-expanded="nav" aria-controls="side-menu"/')
+        ->toMatch('/<div [^>]*x-modal="showModal"[^>]* aria-labelledby="delete-account-title"/');
 });

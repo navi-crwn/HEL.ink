@@ -25,12 +25,7 @@ final class HubDashboard
     /** "morning", "afternoon" or "evening" in the person's timezone (the app's when none is set). */
     public function period(): string
     {
-        $now = $this->now ?? now();
-        try {
-            $now = $now->copy()->setTimezone($this->user->timezone ?: config('app.timezone'));
-        } catch (\Throwable) {
-            // An unknown timezone name: keep the server time.
-        }
+        $now = ($this->now ?? now())->copy()->setTimezone(LocalDate::zone($this->user));
         $hour = (int) $now->format('G');
 
         return $hour < 11 ? 'morning' : ($hour < 18 ? 'afternoon' : 'evening');

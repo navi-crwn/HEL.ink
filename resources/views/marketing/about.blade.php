@@ -55,7 +55,7 @@
                             <div class="flex items-center gap-3">
                                 <img src="{{ $app['mark'] }}" alt="" width="36" height="36" class="h-9 w-9 rounded-xl">
                                 <div>
-                                    <p class="text-[11px] font-semibold uppercase tracking-wider" style="color: {{ $app['color'] }}">{{ $app['kicker'] }}</p>
+                                    <p class="text-[11px] font-semibold uppercase tracking-wider text-app" style="--app: {{ $app['color'] }}">{{ $app['kicker'] }}</p>
                                     <h3 class="text-lg font-bold text-slate-900 dark:text-white">{{ $app['name'] }}</h3>
                                 </div>
                             </div>
@@ -94,7 +94,7 @@
         </div>
 
         {{-- Contact & Footer Note --}}
-        <div class="mt-10 border-t border-slate-200/80 pt-6 text-sm text-slate-500 dark:border-white/10 dark:text-slate-400">
+        <div class="mt-10 border-t border-slate-200/80 pt-6 text-sm text-slate-600 dark:border-white/10 dark:text-slate-400">
             <p>
                 {!! __('Questions, suggestions, or bug reports? Feel free to <a class="underline" href=":contact">contact us</a> or submit an issue on <a class="underline" href=":github">GitHub</a>.', ['contact' => route('contact'), 'github' => 'https://github.com/navi-crwn/HEL.ink/issues']) !!}
             </p>

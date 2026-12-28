@@ -25,7 +25,7 @@
                 <span>{{ __('Never used') }}</span>
             @endif
             @if ($expired)
-                <span class="font-medium text-rose-600 dark:text-rose-400">{{ __('Expired on :date', ['date' => \Hop\Ui\Format::date($key->expires_at)]) }}</span>
+                <span class="font-medium text-rose-700 dark:text-rose-400">{{ __('Expired on :date', ['date' => \Hop\Ui\Format::date($key->expires_at)]) }}</span>
             @elseif ($key->expires_at)
                 <span class="tabular-nums">{{ __('Expires on :date', ['date' => \Hop\Ui\Format::date($key->expires_at)]) }}</span>
             @else

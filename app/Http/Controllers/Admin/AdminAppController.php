@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActivityLog;
 use App\Models\HopApp as HopAppRow;
 use App\Models\ServiceCheck;
 use App\Support\AppRegistrar;
@@ -83,6 +84,7 @@ class AdminAppController extends Controller
         } catch (\InvalidArgumentException $e) {
             return back()->withInput()->withErrors(['url' => $e->getMessage()]);
         }
+        ActivityLog::log($r['created'] ? 'created' : 'updated', 'App', null, ($r['created'] ? 'Added the app ' : 'Added the app again: ').$data['slug']);
 
         return $this->reveal($request, $data['slug'], $r['secret'], $r['env'], $r['created'] ? 'added' : 'updated');
     }
@@ -96,6 +98,7 @@ class AdminAppController extends Controller
         } catch (\InvalidArgumentException $e) {
             return back()->withErrors(['slug' => $e->getMessage()]);
         }
+        ActivityLog::log('updated', 'App', null, 'Made a new secret for the app '.$slug);
 
         return $this->reveal($request, $slug, $secret, 'unchanged', 'rotated');
     }
@@ -118,6 +121,7 @@ class AdminAppController extends Controller
             $msg = __('admin-apps.turned_off', ['app' => $name]);
             $env = $r['env'];
         }
+        ActivityLog::log('updated', 'App', null, 'Switched the app '.$slug.' '.$request->input('status'));
         $back = redirect()->route('admin.apps')->with('status', $msg);
         if (str_starts_with($env, 'not writable')) {
             $back->withErrors(['env' => __('admin-apps.env_not_writable', ['command' => $request->input('status') === 'on'

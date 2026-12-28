@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActivityLog;
 use App\Models\Announcement;
 use App\Support\HopApps;
 use Illuminate\Http\RedirectResponse;
@@ -23,7 +24,8 @@ class AdminAnnouncementController extends Controller
     {
         $data = $this->validated($request);
         $data['author_id'] = $request->user()->id;
-        Announcement::create($data);
+        $made = Announcement::create($data);
+        ActivityLog::log('created', 'Announcement', $made->id, 'Made announcement '.$made->id.': '.$made->title);
 
         return back()->with('status', __('Announcement saved.'));
     }
@@ -31,6 +33,7 @@ class AdminAnnouncementController extends Controller
     public function update(Request $request, Announcement $announcement): RedirectResponse
     {
         $announcement->update($this->validated($request));
+        ActivityLog::log('updated', 'Announcement', $announcement->id, 'Changed announcement '.$announcement->id.': '.$announcement->title);
 
         return back()->with('status', __('Announcement updated.'));
     }
@@ -38,6 +41,7 @@ class AdminAnnouncementController extends Controller
     public function destroy(Announcement $announcement): RedirectResponse
     {
         $announcement->delete();
+        ActivityLog::log('deleted', 'Announcement', $announcement->id, 'Deleted announcement '.$announcement->id.': '.$announcement->title);
 
         return back()->with('status', __('Announcement deleted.'));
     }

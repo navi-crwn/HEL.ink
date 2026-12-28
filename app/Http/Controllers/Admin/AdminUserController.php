@@ -76,9 +76,12 @@ class AdminUserController extends Controller
             return back()->withErrors(['user' => 'Ownership is set with SUPERADMIN_EMAIL or hop:owner, not here.']);
         }
         if ($request->boolean('grant')) {
-            $user->roles()->firstOrCreate(['role' => $data['role'], 'app_slug' => null], ['granted_by' => $request->user()->id]);
+            $changed = $user->roles()->firstOrCreate(['role' => $data['role'], 'app_slug' => null], ['granted_by' => $request->user()->id])->wasRecentlyCreated;
         } else {
-            $user->roles()->where('role', $data['role'])->whereNull('app_slug')->delete();
+            $changed = $user->roles()->where('role', $data['role'])->whereNull('app_slug')->delete() > 0;
+        }
+        if ($changed) {
+            ActivityLog::log('updated', 'Role', $user->id, ($request->boolean('grant') ? 'Gave' : 'Took').' the role '.$data['role'].($request->boolean('grant') ? ' to' : ' from').' account '.$user->id);
         }
         $user->unsetRelation('roles');
         SendHopEvent::broadcast('profile.updated', $user->hopProfile());
@@ -91,7 +94,10 @@ class AdminUserController extends Controller
         if ($user->isOwner() || $user->is($request->user()) || $this->outranks($user, $request->user())) {
             return back()->withErrors(['user' => 'This account cannot be deleted.']);
         }
+        $id = $user->id;
         $deletion->delete($user);
+        // The number only: the name and address of a deleted account are gone, here too.
+        ActivityLog::log('deleted', 'User', $id, 'Deleted account '.$id);
 
         return redirect()->route('admin.users.index')->with('status', __('Account deleted.'));
     }

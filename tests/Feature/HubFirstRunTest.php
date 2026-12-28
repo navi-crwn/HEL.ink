@@ -171,3 +171,21 @@ test('the public product pages of a self-hosted hub show only its own apps, at i
     $story = FamilyStory::find('linkhop');
     expect($story['url'])->toBe('http://link.localhost')->and($story['host'])->toBe('link.localhost');
 });
+
+test('the home page of a hub without apps leaves out what is about apps', function () {
+    $home = fn () => $this->withoutVite()->get('/')->assertOk()->getContent();
+    $about = ['data-hx-acct', 'id="apps-list"', '>'.__('See the apps').'<', '>'.__('apps').'<'];
+    config()->set('hop-ui.installed', ['biohop']);
+    $full = $home();
+    foreach ($about as $piece) {
+        expect($full)->toContain($piece);
+    }
+    expect($full)->toContain('href="#biohop"')->not->toContain('href="#linkhop"');
+
+    config()->set('hop-ui.installed', null);
+    emptyHub();
+    $empty = $home();
+    foreach ([...$about, '0 '.__('apps')] as $piece) {
+        expect($empty)->not->toContain($piece);
+    }
+});

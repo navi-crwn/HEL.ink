@@ -77,10 +77,12 @@
 
     {{-- The apps and the uptime share one row (half and half); one column up to 1024 px. --}}
     <div class="hop-bento ho-row">
+        @if ($stories)
         <div id="apps-list" class="ho-box ho-apps" role="region" aria-labelledby="apps-list-title" data-spot>
             <h3 id="apps-list-title">{{ __('The HOP apps') }}</h3>
             <ul>@foreach ($stories as $slug => $app)<li><img src="{{ $app['mark'] }}" alt="" width="36" height="36"><div><b>{{ $app['name'] }}</b><span>{{ $app['kicker'] }}</span></div><code>{{ parse_url($app['url'], PHP_URL_HOST) }}</code><a class="h-pill" href="{{ $app['url'] }}">{{ __('Open :app', ['app' => $app['name']]) }}</a></li>@endforeach</ul>
         </div>
+        @endif
         <div class="ho-box ho-uptime" data-ho-uptime data-spot>
             <h3>{{ __('Uptime, last 30 days') }}</h3>
             @if (! $hasUptime)

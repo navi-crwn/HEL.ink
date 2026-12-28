@@ -10,4 +10,11 @@ namespace App\Models;
 class ApiToken extends \Hop\Auth\Models\ApiToken
 {
     protected static ?string $userModel = User::class;
+
+    /** How many keys of this account still work: what "end all API keys" would end. */
+    public static function working(int $userId): int
+    {
+        return static::query()->where('user_id', $userId)
+            ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))->count();
+    }
 }

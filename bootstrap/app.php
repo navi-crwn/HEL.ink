@@ -12,6 +12,7 @@ use App\Http\Middleware\ProtectPermanentSuperadmin;
 use App\Http\Middleware\RemoveWwwPrefix;
 use App\Http\Middleware\RequireHopAdminClient;
 use App\Http\Middleware\SetLocale;
+use App\Http\Middleware\ThrottlePerVisitor;
 use App\Http\Middleware\VerifyHopSignature;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -47,6 +48,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin' => AdminMiddleware::class,
             '2fa' => EnsureTwoFactorAuthenticated::class,
             'settings.tab' => KeepSettingsTab::class,
+            'throttle' => ThrottlePerVisitor::class,
             'hop.signed' => VerifyHopSignature::class,
             'hop.admin_client' => RequireHopAdminClient::class,
         ]);

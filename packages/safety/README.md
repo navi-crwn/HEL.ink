@@ -13,6 +13,7 @@ The URL and content safety rules for the HOP family ([hel.ink](https://hel.ink))
 | `Hop\Safety\EncryptedNoteLink` | Recognises an encrypted NoteHop address, whose key sits in the `#fragment`, so an app that stores destinations can refuse it. `LinkSafety` uses it. |
 | `Hop\Safety\UrlGuard` | Decides whether the server may fetch a URL: http or https only, and every address the host resolves to must be public. It can also pin the connection to the addresses it checked. |
 | `Hop\Safety\SafeContent` | Cleans user content before it is shown: sanitizes HTML, turns an unsafe link into `#`, and strips what could break out of a `<style>` element. |
+| `Hop\Safety\ClientAddress` | The part of an IP address that counts as one visitor: an IPv4 address whole, the first 64 bits of an IPv6 one. For limits and bans. |
 | `Hop\Safety\Models\DomainBlacklist` | The Eloquent model of the `domain_blacklist` table. |
 | `abuse:feeds` | Artisan command that downloads the URLhaus and OpenPhish feeds. |
 

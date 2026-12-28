@@ -11,6 +11,7 @@ use App\Support\FeedbackImageRejected;
 use App\Support\FeedbackQuota;
 use App\Support\HopApps;
 use App\Support\Input;
+use Hop\Safety\ClientAddress;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -219,16 +220,7 @@ class FeedbackController extends Controller
     /** The part of an address that counts as one visitor: the whole of an IPv4 address, the first 64 bits of an IPv6 one. */
     public static function addressKey(string $ip): string
     {
-        if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6)) {
-            $packed = inet_pton($ip);
-            if ($packed !== false && str_starts_with($packed, str_repeat("\0", 10)."\xFF\xFF")) {
-                return (string) inet_ntop(substr($packed, 12)); // an IPv4 address written the IPv6 way is that IPv4 address
-            }
-
-            return $packed === false ? $ip : bin2hex(substr($packed, 0, 8)).'/64';
-        }
-
-        return $ip;
+        return ClientAddress::group($ip);
     }
 
     private function ensureOn(): void

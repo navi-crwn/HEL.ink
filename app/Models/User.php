@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Jobs\SendHopEvent;
+use App\Services\MailAllowance;
 use App\Support\Avatar;
 use Hop\Ui\Locales;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -41,6 +42,7 @@ class User extends Authenticatable implements MustVerifyEmail
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'email_proven_at' => 'datetime',
             'last_login_at' => 'datetime',
             'two_factor_confirmed_at' => 'datetime',
             'show_owner' => 'boolean',
@@ -68,7 +70,7 @@ class User extends Authenticatable implements MustVerifyEmail
                 SendHopEvent::broadcast('profile.updated', $user->hopProfile());
             }
             if ($user->wasChanged('status')) {
-                SendHopEvent::broadcast('account.status', ['sub' => (string) $user->id, 'hop_id' => (string) $user->id, 'status' => $user->status]);
+                $user->announceStatus();
             }
         });
         static::deleted(function (User $user) {
@@ -80,13 +82,39 @@ class User extends Authenticatable implements MustVerifyEmail
         });
     }
 
-    /** Takes a new username, keeping the old one on hold for other people. */
+    /** Tells every app the status this account has now. */
+    public function announceStatus(): void
+    {
+        SendHopEvent::broadcast('account.status', ['sub' => (string) $this->id, 'hop_id' => (string) $this->id, 'status' => $this->status]);
+    }
+
+    /**
+     * Takes a new username, keeping the old one on hold for other people. The person's own limit on changes
+     * (Username::changesLeft) is checked where they ask for it, not here: an admin or a command may always rename.
+     */
     public function changeUsername(string $username): void
     {
         if ($this->username !== null && $this->username !== $username) {
-            UsernameHistory::create(['user_id' => $this->id, 'username' => $this->username, 'released_at' => now()]);
+            UsernameHistory::create(['user_id' => $this->id, 'username' => $this->username, 'released_at' => now(), 'held' => UsernameHistory::earnsHold($this)]);
         }
         $this->username = $username;
+    }
+
+    /**
+     * Was an address of this account ever confirmed? Then its two-factor belongs to the owner and stays, whoever proves
+     * the present address. (email_proven_at: accounts that changed their address before a new one had to be confirmed first.)
+     */
+    public function provedAnAddress(): bool
+    {
+        return $this->hasVerifiedEmail() || $this->email_proven_at !== null;
+    }
+
+    /** The "confirm your address" mail, within MailAllowance: sign-up and every resend end here. */
+    public function sendEmailVerificationNotification(): void
+    {
+        if (MailAllowance::toAddress($this, $this->email) === null) {
+            parent::sendEmailVerificationNotification();
+        }
     }
 
     public function roles(): HasMany

@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Http\Controllers\BrandAssetController;
 use App\Support\HopApps;
+use Hop\Safety\ClientAddress;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Middleware\TrustProxies;
@@ -48,7 +49,7 @@ class AppServiceProvider extends ServiceProvider
         }
         // Defined here (not in routes/web.php) so they exist when routes are cached.
         RateLimiter::for('register', function (Request $request) {
-            return Limit::perHour((int) config('abuse.register_per_ip_per_hour', 3))->by($request->ip());
+            return Limit::perHour((int) config('abuse.register_per_ip_per_hour', 3))->by(ClientAddress::group($request->ip()));
         });
     }
 }

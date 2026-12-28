@@ -40,7 +40,7 @@ test('the duplicate Announcement link and the colour picker are gone from the fo
 
 test('the foot is in the one scroll area with the menu, not in a box of its own', function () {
     $html = test()->withoutVite()->actingAs(User::factory()->create())->get('/dashboard')->getContent();
-    expect($html)->toMatch('#data-side-scroll>\s*<nav>.*?data-side-foot#s');
+    expect($html)->toMatch('#data-side-scroll>\s*<nav\b[^>]*>.*?data-side-foot#s');
 });
 
 test('the foot labels follow the language in all nine languages', function () {

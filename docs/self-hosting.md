@@ -39,6 +39,8 @@ It installs the hub and the apps you pick, each in its own folder, already conne
 
 A PixelHop, NoteHop, FileHop or PayHop that was installed without a hub earlier keeps running, and `./update.sh` updates it and offers to join one.
 
+The sign-in list in Settings shows where a sign-in came from. The hub reads that from two files on its own server: `storage/app/GeoLite2-City.mmdb` (place) and `storage/app/GeoLite2-ASN.mmdb` (network). LinkHop downloads both every week, so point `GEOLITE_CITY_DB` and `GEOLITE_ASN_DB` in the hub's `.env` at LinkHop's files, or make symbolic links; the hub's user must be able to read them. Without the files the list says "Unknown" and everything else works. The hub sends the address of a sign-in to an outside service only when you switch that service on with its `SEND_VISITOR_IP_TO_…=true` line, the same names as in LinkHop. All are off, a key alone switches nothing on, and the privacy page names each one you switch on.
+
 LinkHop and BioHop share the hub's database: the hub owns the account tables (`users`, `api_tokens`, …), and each app runs only its own migrations, each with its own migrations table (`DB_MIGRATIONS_TABLE`).
 
 API keys are made at the hub. LinkHop reads them in the shared database and PixelHop asks the hub; [api-keys.md](api-keys.md) has the limits you can set and the protocol.

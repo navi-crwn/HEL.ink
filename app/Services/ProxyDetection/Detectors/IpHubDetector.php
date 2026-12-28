@@ -2,6 +2,9 @@
 
 namespace App\Services\ProxyDetection\Detectors;
 
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+
 class IpHubDetector extends BaseProxyDetector
 {
     protected string $baseUrl = 'https://v2.api.iphub.info/ip/';
@@ -30,7 +33,7 @@ class IpHubDetector extends BaseProxyDetector
 
     public function isAvailable(): bool
     {
-        return ! empty($this->apiKey);
+        return parent::isAvailable() && ! empty($this->apiKey);
     }
 
     public function detect(string $ip): ?array

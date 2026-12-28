@@ -6,7 +6,7 @@ dependencies are listed in `composer.lock` and `package-lock.json`, each with
 its own license. The license of the hub itself is in `LICENSE`.
 
 The notice in `LICENSE` also names components that the sibling apps use
-(Leaflet, Chart.js, Figtree, FlagCDN, Redis, Sentry, GeoIP2). They are not part
+(Leaflet, Chart.js, Figtree, FlagCDN, Redis, Sentry). They are not part
 of this repository; their credits are in the repository of the app that ships
 them.
 
@@ -28,6 +28,7 @@ Runtime:
 | pragmarx/google2fa-laravel | 2.x | MIT |
 | simplesoftwareio/simple-qrcode | 4.x | MIT |
 | propaganistas/laravel-disposable-email | 2.x | MIT |
+| geoip2/geoip2 | 3.x | Apache-2.0 |
 | symfony/html-sanitizer | 7.x | MIT |
 | matomo/device-detector | 6.x | LGPL-3.0-or-later (used unmodified, as a library) |
 
@@ -91,11 +92,12 @@ included here.
 - Cloudflare Turnstile, bot check on sign-up, sign-in and password reset forms
   (Cloudflare terms)
 - Google OAuth 2.0, optional "Sign in with Google" (Google API terms)
-- IP geolocation, tried in order and skipped when not configured: a local
-  `.mmdb` database if one is installed, then ipapi.co, ip-api.com, freeipapi.com,
-  ipinfo.io and AbstractAPI (each under its own terms and quota)
-- Proxy and VPN detection: proxycheck.io, IPHub, IPQualityScore, vpnapi.io,
-  plus a built-in pattern check that needs no service
+- IP geolocation: a local `.mmdb` database if one is installed (DB-IP Lite,
+  CC BY 4.0, or MaxMind GeoLite2). freeipapi.com, ip-api.com, ipapi.co, ipinfo.io
+  and AbstractAPI are asked only when the operator switches them on
+  (`SEND_VISITOR_IP_TO_…` in `.env`); all are off by default
+- Proxy and VPN detection: a built-in check of the network's name that asks no
+  service. proxycheck.io, IPHub, IPQualityScore and vpnapi.io are off by default too
 
 ## Corrections
 

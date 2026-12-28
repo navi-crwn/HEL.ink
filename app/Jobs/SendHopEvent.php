@@ -12,6 +12,7 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -20,8 +21,9 @@ use Illuminate\Support\Str;
  * Tells one app that something happened to an account (HOP App Protocol §6):
  * POST {app}/hop/events with {id, type, at, data}, signed with the app's
  * secret. Retried with backoff for about eight hours; the app must be idempotent on
- * `id`. After that a deletion, a suspension or a key revocation is kept and sent
- * again every day (UndeliveredEvent). Only apps that declare the `events` capability get these;
+ * `id`. A deletion, a suspension or a key revocation is written down in the transaction
+ * that makes the change (UndeliveredEvent), queued after the commit, and after the last
+ * try sent again every day. Only apps that declare the `events` capability get these;
  * a deletion for any other app is kept as well, so that it is seen.
  * A status or a profile is read from the account at each try, so a late retry never brings back an older state.
  */
@@ -46,12 +48,16 @@ class SendHopEvent implements ShouldQueue
         public readonly array $data,
         public readonly string $eventId = '',
         public readonly string $at = '',
+        /** It has a row in UndeliveredEvent. No row means: the change was undone, or the app has accepted it. */
+        public readonly bool $hasRow = false,
     ) {}
 
     /**
-     * Queue the event for every app that listens.
+     * Queue the event for every app that listens. One that must arrive (UndeliveredEvent::KEPT) belongs inside the
+     * transaction that makes the change: it is written there and queued after the commit.
      *
-     * @return list<string> slugs of the apps whose job was queued; a queue that cannot take a job throws
+     * @return list<string> slugs of the apps whose job was queued; a queue that cannot take a job throws, except for
+     *                      the events that must arrive, which are written down already
      */
     public static function broadcast(string $type, array $data): array
     {
@@ -61,21 +67,50 @@ class SendHopEvent implements ShouldQueue
             return []; // table missing on a fresh install
         }
         $queued = [];
+        $kept = in_array($type, UndeliveredEvent::KEPT, true);
         $id = (string) Str::uuid();
         $at = now()->toIso8601String();
         foreach ($apps as $app) {
             if ($app->status !== HopApp::STATUS_OFF && $app->isConfigured() && $app->can('events')) {
+                if ($kept) {
+                    UndeliveredEvent::write((string) $app->slug, $type, $id, $at, $data);
+                    $job = new self($app->id, $type, $data, $id, $at, true);
+                    DB::afterCommit(fn () => $job->queueWritten((string) $app->slug));
+                    $queued[] = (string) $app->slug;
+
+                    continue;
+                }
                 $job = self::dispatch($app->id, $type, $data, $id, $at);
                 if (in_array($type, self::STATE, true)) {
                     $job->afterCommit(); // the job reads the account, so the change has to be saved first
                 }
                 $queued[] = (string) $app->slug;
             } elseif (self::mustKeep($app, $type)) {
-                (new self($app->id, $type, $data, $id, $at))->keep();
+                UndeliveredEvent::write((string) $app->slug, $type, $id, $at, $data, quiet: false);
             }
         }
 
         return $queued;
+    }
+
+    /** After the commit. A queue that is down changes nothing: the row is there and hop:events-retry sends it. */
+    private function queueWritten(string $slug): void
+    {
+        try {
+            $row = UndeliveredEvent::row($slug, $this->type, $this->eventId);
+            if ($row) {
+                dispatch($this);
+                $row->queued();
+            }
+        } catch (\Throwable $e) {
+            report($e);
+        }
+    }
+
+    /** False for a job that was queued before a deploy, which was made without this property. */
+    private function hasRow(): bool
+    {
+        return isset($this->hasRow) && $this->hasRow;
     }
 
     /**
@@ -98,10 +133,23 @@ class SendHopEvent implements ShouldQueue
         if (! $app) {
             return;
         }
+        $row = $this->hasRow() ? UndeliveredEvent::row((string) $app->slug, $this->type, $this->eventId) : null;
+        if ($this->hasRow() && ! $row) {
+            return;
+        }
         if (! $app->isConfigured() || ! $app->can('events')) {
             if (self::mustKeep($app, $this->type)) {
                 $this->keep();
+            } else {
+                $row?->delete();
             }
+
+            return;
+        }
+        if ($this->type === 'account.deleted' && User::whereKey((int) ($this->data['sub'] ?? 0))->exists()) {
+            // The apps would wipe the data of an account that is still here (say, back from a backup).
+            Log::critical('A deletion was not sent, because the account exists', ['app' => $app->slug]);
+            $row?->delete();
 
             return;
         }
@@ -109,6 +157,8 @@ class SendHopEvent implements ShouldQueue
         if (in_array($this->type, self::STATE, true)) {
             $user = User::find((int) ($this->data['sub'] ?? 0));
             if (! $user) {
+                $row?->delete();
+
                 return; // deleted since: account.deleted tells the app
             }
             // `mfa` is about the sign-in that made the change, which a queue worker cannot see: it stays as queued.
@@ -125,6 +175,7 @@ class SendHopEvent implements ShouldQueue
             Log::warning('HOP event not accepted', ['app' => $app->slug, 'type' => $this->type, 'status' => $res->status()]);
             $res->throw();
         }
+        $row?->delete();
         Cache::forget(self::failureKey($app->slug));
         Cache::forget(self::failureKey($app->slug).':last');
     }
@@ -139,6 +190,9 @@ class SendHopEvent implements ShouldQueue
     public function keep(): bool
     {
         $slug = HopApp::whereKey($this->appId)->value('slug');
+        if ($slug !== null && $this->hasRow() && ! UndeliveredEvent::row((string) $slug, $this->type, $this->eventId)) {
+            return true; // accepted meanwhile
+        }
 
         return $slug === null || UndeliveredEvent::keep((string) $slug, $this->type, $this->eventId ?: (string) Str::uuid(), $this->at, $this->data);
     }

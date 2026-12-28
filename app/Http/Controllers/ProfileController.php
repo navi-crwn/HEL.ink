@@ -161,8 +161,8 @@ class ProfileController extends Controller
         } catch (\Throwable $e) {
             report($e);
 
-            // Still signed in, with the account as it was. The apps are asked first, so what they hold may be gone.
-            return redirect()->to(route('settings').'#account')->withErrors(['delete' => __('Your account was not deleted, and you are still signed in. Some of what you made in the apps may be gone already. Try again, or write to :email.',
+            // The apps hear of a deletion only after it is saved, so nothing is lost anywhere.
+            return redirect()->to(route('settings').'#account')->withErrors(['delete' => __('Your account was not deleted. Everything is as it was, here and in the apps, and you are still signed in. Try again, or write to :email.',
                 ['email' => config('mail.addresses.support', 'support@hel.ink')])]);
         }
         // Not logout(): it saves a new remember token, which would write the deleted row back.

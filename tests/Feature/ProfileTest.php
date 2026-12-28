@@ -165,7 +165,7 @@ test('a deletion that fails keeps the person signed in and says so; one that wor
     $this->assertAuthenticatedAs($user);
     expect($user->fresh())->not->toBeNull();
     Queue::assertNotPushed(SendHopEvent::class, fn ($j) => $j->type === 'account.deleted');
-    $this->withoutVite()->get('/settings')->assertOk()->assertSee('Your account was not deleted, and you are still signed in.');
+    $this->withoutVite()->get('/settings')->assertOk()->assertSee('Your account was not deleted. Everything is as it was');
 
     $fail = false;
     $this->actingAs($user->fresh())->delete('/profile', ['password' => 'password'])->assertRedirect(route('goodbye'));

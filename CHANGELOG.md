@@ -37,7 +37,8 @@ Your email address, username and password are better protected, and one API key 
 
 ### Fixed
 
-- **Settings, Delete account.** When a deletion fails you stay signed in and read that the account is still there. The hub signed you out first and said nothing.
+- **Settings, Delete account.** When a deletion fails, everything stays as it was, here and in the apps, and you read that on the page while you are still signed in. LinkHop and BioHop were asked to delete before the hub was sure, and other apps could be told of a deletion that was then undone.
+- **Account changes in the apps.** If the server stops right after a deletion, a suspension or a revoked key is saved, the apps still hear of it within about ten minutes. That message could get lost.
 - **Google accounts.** The hub remembers that you set a password of your own. It used to forget after 90 days, asked you to set one again and hid the two-factor invitation. Accounts without a password now see how to set one next to every field that asks for it.
 - **Two-factor.** Changing your email address and then resetting the password no longer turns two-factor off.
 - **Reset password.** Somebody else who sends wrong reset links can no longer stop you from using the right one. The same goes for wrong passwords in an app's own sign-in form.

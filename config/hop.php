@@ -326,6 +326,9 @@ return [
     // Days a released username stays unavailable to other people.
     'username_hold_days' => 90,
 
+    // Days the names of a deleted account's short links stay unavailable; the same as RETIRED_SLUG_DAYS of LinkHop.
+    'link_name_hold_days' => max(1, (int) env('RETIRED_SLUG_DAYS', 90)),
+
     // Usernames nobody can take: site routes of every app, staff-looking names,
     // and the brands. Lowercase. Prefixes end with "-".
     'reserved_usernames' => [

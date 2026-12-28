@@ -10,8 +10,8 @@ use Illuminate\Support\Facades\Storage;
 /**
  * One report from the Feedback form. The text is kept as typed (it is escaped where it is shown). The screenshot is a
  * re-encoded JPEG on the private disk; deleting a report always deletes its file, so every path that removes
- * reports (the daily clean-up, account deletion, Imperium's Delete) goes through delete() on the model, never
- * through a bulk query.
+ * reports (the daily clean-up, Imperium's Delete) goes through delete() on the model, never through a bulk
+ * query. Only UserDeletion does it itself: there the pictures may go only after the commit.
  */
 class FeedbackReport extends Model
 {

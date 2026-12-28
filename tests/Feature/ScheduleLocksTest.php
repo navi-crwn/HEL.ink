@@ -21,4 +21,6 @@ test('no scheduled job can be blocked for longer than it needs', function () {
 test('undelivered events are sent again every day', function () {
     $event = collect(app(Schedule::class)->events())->first(fn ($e) => str_contains((string) $e->command, 'hop:events-retry'));
     expect($event)->not->toBeNull()->and($event->expression)->toBe('30 4 * * *');
+    $untried = collect(app(Schedule::class)->events())->first(fn ($e) => str_contains((string) $e->command, 'hop:events-retry --untried'));
+    expect($untried)->not->toBeNull()->and($untried->expression)->toBe('*/10 * * * *');
 });

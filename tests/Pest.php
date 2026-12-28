@@ -1,6 +1,7 @@
 <?php
 
 use Hop\Ui\Assets;
+use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -17,6 +18,8 @@ use Tests\TestCase;
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
     ->in('Feature', '../packages/auth/tests', '../packages/safety/tests', '../packages/ui/tests');
+// What happens around a commit can only be seen with real ones, so these start from an empty database each time.
+pest()->extend(TestCase::class)->use(DatabaseMigrations::class)->in('Commit');
 /*
 |--------------------------------------------------------------------------
 | Expectations

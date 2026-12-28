@@ -1304,5 +1304,8 @@
     "Reinstated by :email": "Diaktifkan kembali oleh :email",
     "Gave the role :role to account :id": "Memberi peran :role ke akun :id",
     "Took the role :role from account :id": "Mencabut peran :role dari akun :id",
-    "Deleted account :id": "Menghapus akun :id"
+    "Deleted account :id": "Menghapus akun :id",
+    "This form cannot be sent yet: the check against bots is switched on, but its keys are missing. If you run this site, set TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY in .env, or TURNSTILE_ENABLED=false to go without the check.": "Formulir ini belum bisa dikirim: pemeriksaan bot aktif, tetapi kuncinya belum diisi. Kalau kamu pengelola situs ini, isi TURNSTILE_SITE_KEY dan TURNSTILE_SECRET_KEY di .env, atau TURNSTILE_ENABLED=false untuk berjalan tanpa pemeriksaan itu.",
+    "The security check could not load.": "Pemeriksaan keamanan tidak bisa dimuat.",
+    "Rate limits on sign-in, sign-up and password reset.": "Batas percobaan untuk masuk, daftar, dan atur ulang kata sandi."
 }

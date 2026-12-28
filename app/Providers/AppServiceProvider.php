@@ -28,7 +28,8 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         URL::defaults(['v' => BrandAssetController::version()]); // brand image URLs change with the images
-        if (config('app.env') === 'production') {
+        // A hub on a plain http address (at home, by name or IP) has no https to send people to.
+        if (config('app.env') === 'production' && ! str_starts_with((string) config('app.url'), 'http://')) {
             URL::forceScheme('https');
         }
         // The framework's @csrf adds autocomplete="off" to the hidden input, which is not valid HTML.

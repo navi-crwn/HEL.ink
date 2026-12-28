@@ -27,7 +27,7 @@ class PasswordResetLinkController extends Controller
             'email' => ['required', 'email'],
         ]);
         if (! $turnstile->verify($request->input('cf-turnstile-response'), $request->ip())) {
-            return back()->withErrors(['turnstile' => __('The security check failed. Please try again.')])->onlyInput('email');
+            return back()->withErrors(['turnstile' => TurnstileService::message()])->onlyInput('email');
         }
         $email = Input::text($request->input('email'));
         if (($wait = MailAllowance::resetAsked($email, $request->ip())) !== null) {

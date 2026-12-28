@@ -1304,5 +1304,8 @@
     "Reinstated by :email": ":email が再び有効にしました",
     "Gave the role :role to account :id": "アカウント :id に役割 :role を付与しました",
     "Took the role :role from account :id": "アカウント :id から役割 :role を外しました",
-    "Deleted account :id": "アカウント :id を削除しました"
+    "Deleted account :id": "アカウント :id を削除しました",
+    "This form cannot be sent yet: the check against bots is switched on, but its keys are missing. If you run this site, set TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY in .env, or TURNSTILE_ENABLED=false to go without the check.": "このフォームはまだ送信できません。ボット対策のチェックは有効ですが、キーが設定されていません。このサイトの管理者は、.env に TURNSTILE_SITE_KEY と TURNSTILE_SECRET_KEY を設定するか、チェックを使わない場合は TURNSTILE_ENABLED=false を設定してください。",
+    "The security check could not load.": "セキュリティチェックを読み込めませんでした。",
+    "Rate limits on sign-in, sign-up and password reset.": "ログイン、登録、パスワード再設定の試行回数を制限しています。"
 }

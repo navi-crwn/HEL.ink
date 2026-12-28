@@ -1304,5 +1304,8 @@
     "Reinstated by :email": "Reinstated by :email",
     "Gave the role :role to account :id": "Gave the role :role to account :id",
     "Took the role :role from account :id": "Took the role :role from account :id",
-    "Deleted account :id": "Deleted account :id"
+    "Deleted account :id": "Deleted account :id",
+    "This form cannot be sent yet: the check against bots is switched on, but its keys are missing. If you run this site, set TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY in .env, or TURNSTILE_ENABLED=false to go without the check.": "This form cannot be sent yet: the check against bots is switched on, but its keys are missing. If you run this site, set TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY in .env, or TURNSTILE_ENABLED=false to go without the check.",
+    "The security check could not load.": "The security check could not load.",
+    "Rate limits on sign-in, sign-up and password reset.": "Rate limits on sign-in, sign-up and password reset."
 }

@@ -58,7 +58,7 @@ class RegisteredUserController extends Controller
         ]);
         if (! $this->turnstile->verify($request->input('cf-turnstile-response'), $request->ip())) {
             return back()
-                ->withErrors(['turnstile' => __('The security check failed. Please try again.')])
+                ->withErrors(['turnstile' => TurnstileService::message()])
                 ->withInput($request->only('name', 'email'));
         }
         $made = 'accounts-made:'.ClientAddress::group($request->ip());

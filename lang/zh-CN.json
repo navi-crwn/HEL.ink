@@ -1304,5 +1304,8 @@
     "Reinstated by :email": "由 :email 恢复",
     "Gave the role :role to account :id": "将角色 :role 授予账户 :id",
     "Took the role :role from account :id": "从账户 :id 收回角色 :role",
-    "Deleted account :id": "删除了账户 :id"
+    "Deleted account :id": "删除了账户 :id",
+    "This form cannot be sent yet: the check against bots is switched on, but its keys are missing. If you run this site, set TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY in .env, or TURNSTILE_ENABLED=false to go without the check.": "此表单暂时无法提交：防机器人检查已开启，但缺少密钥。如果你是本站管理员，请在 .env 中设置 TURNSTILE_SITE_KEY 和 TURNSTILE_SECRET_KEY，或设置 TURNSTILE_ENABLED=false 以关闭该检查。",
+    "The security check could not load.": "安全检查无法加载。",
+    "Rate limits on sign-in, sign-up and password reset.": "对登录、注册和重置密码的尝试次数进行限制。"
 }

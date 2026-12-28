@@ -1304,5 +1304,8 @@
     "Reinstated by :email": "Réactivé par :email",
     "Gave the role :role to account :id": "Rôle :role donné au compte :id",
     "Took the role :role from account :id": "Rôle :role retiré au compte :id",
-    "Deleted account :id": "Compte :id supprimé"
+    "Deleted account :id": "Compte :id supprimé",
+    "This form cannot be sent yet: the check against bots is switched on, but its keys are missing. If you run this site, set TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY in .env, or TURNSTILE_ENABLED=false to go without the check.": "Ce formulaire ne peut pas encore être envoyé : la vérification contre les robots est activée, mais ses clés manquent. Si vous gérez ce site, renseignez TURNSTILE_SITE_KEY et TURNSTILE_SECRET_KEY dans .env, ou TURNSTILE_ENABLED=false pour vous en passer.",
+    "The security check could not load.": "La vérification de sécurité n’a pas pu se charger.",
+    "Rate limits on sign-in, sign-up and password reset.": "Un nombre limité d’essais pour la connexion, l’inscription et la réinitialisation du mot de passe."
 }

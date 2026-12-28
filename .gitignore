@@ -38,6 +38,7 @@ docs/AI_BRIEFING.md
 # Written by install.sh / update.sh
 /start.sh
 /backups/
+/database/*.sqlite*
 /.env.backup-*
 
 # Any other .env variant or backup copy (secrets); only the example is tracked

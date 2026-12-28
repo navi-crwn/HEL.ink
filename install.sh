@@ -90,7 +90,7 @@ rand_hex() { if have openssl; then openssl rand -hex "$1"; else LC_ALL=C tr -dc 
 # a full disk or an interrupted run cannot leave a cut-off .env behind.
 set_env() {
   local f="$1" k="$2" v="$3" tmp
-  case "$v" in *[[:space:]\#\"\$\\]*|'') v="\"$(printf '%s' "$v" | sed 's/[\\"$]/\\&/g')\"" ;; esac
+  case "$v" in *[[:space:]\#\"\'\$\\]*|'') v="\"$(printf '%s' "$v" | sed 's/[\\"$]/\\&/g')\"" ;; esac
   tmp="$(umask 077; mktemp "$f.XXXXXX")" || return 1
   trap 'rm -f "$tmp"; trap - RETURN' RETURN
   [ ! -e "$f" ] || cp -p "$f" "$tmp" || return 1
@@ -175,6 +175,10 @@ U
 }
 while [ $# -gt 0 ]; do
   case "$1" in
+    --dir|--name|--url|--port|--run|--hub|--hub-*|--db|--db-*|--admin|--apps|--mail-*)
+      case "${2:-}" in ''|--*) bad "$1 needs a value"; usage; exit 2 ;; esac ;;
+  esac
+  case "$1" in
     -y|--yes) YES=1 ;; --dry-run) DRY=1 ;; --star) STAR=yes ;; --no-star) STAR=no ;;
     --dir) DIR="$2"; shift ;; --name) NAME="$2"; shift ;; --url) URL="$2"; shift ;; --port) PORT="$2"; shift ;;
     --run) RUN="$2"; shift ;; --hub) HUB="$2"; shift ;; --hub-url) HUB_URL="$2"; shift ;; --hub-secret) HUB_SECRET="$2"; shift ;;
@@ -198,10 +202,11 @@ if have "$PHP_BIN"; then
   if version_ge "$PHPV" "8.3"; then ok "PHP $PHPV"; else need "PHP $PHPV is too old (need 8.3 or newer)" "macOS: brew install php   ·   Debian/Ubuntu: https://deb.sury.org   ·   Windows: use WSL"; fi
   MISSING=''
   MODS="$("$PHP_BIN" -m 2>/dev/null)"
-  for e in mbstring openssl pdo tokenizer xml ctype fileinfo curl dom; do printf '%s\n' "$MODS" | grep -qi "^$e\$" || MISSING="$MISSING $e"; done
-  [ -n "$MISSING" ] && need "PHP extensions missing:$MISSING" "Debian/Ubuntu: sudo apt install php-mbstring php-xml php-curl php-sqlite3 php-mysql   ·   macOS (brew) has them"
+  # what composer.lock asks for (InstallScriptsTest compares the two)
+  for e in mbstring openssl pdo tokenizer xml ctype fileinfo curl dom gd intl iconv; do printf '%s\n' "$MODS" | grep -qi "^$e\$" || MISSING="$MISSING $e"; done
+  [ -n "$MISSING" ] && need "PHP extensions missing:$MISSING" "Debian/Ubuntu: sudo apt install php-mbstring php-xml php-curl php-gd php-intl php-sqlite3 php-mysql   ·   macOS (brew) has them"
 else
-  need "PHP is not installed" "macOS: brew install php   ·   Debian/Ubuntu: sudo apt install php-cli php-mbstring php-xml php-curl php-sqlite3"
+  need "PHP is not installed" "macOS: brew install php   ·   Debian/Ubuntu: sudo apt install php-cli php-mbstring php-xml php-curl php-gd php-intl php-sqlite3"
 fi
 have composer && ok "Composer $(composer_run --version 2>/dev/null | awk '{print $3}')" || need "Composer is not installed" "https://getcomposer.org/download/"
 if have node && have npm; then
@@ -217,20 +222,57 @@ hdr "A few questions (press Enter for the suggestion)"
 if [ -f "$SELF_DIR/artisan" ] && [ -z "$DIR" ]; then DIR="$SELF_DIR"; fi
 ask DIR "Install into which folder?" "$HOME/hel-ink"
 case "$DIR" in "~"*) DIR="$HOME${DIR#\~}" ;; esac
+# Run again over an install: what is there stays (address, port, database, mail, keys) unless a flag says otherwise. An
+# empty database next to the old one would leave everybody without their account.
+OLD_URL=''; OLD_PUBLIC=''; OLD_PORT=''; OLD_DB=''
+if [ -f "$DIR/.env" ]; then
+  old() { get_env "$DIR/.env" "$1"; }
+  OLD_URL="$(old APP_URL)"; OLD_URL="${OLD_URL%/}"; OLD_PUBLIC="$(old HUB_PUBLIC_URL)"; OLD_PUBLIC="${OLD_PUBLIC%/}"
+  if [ -f "$DIR/start.sh" ]; then OLD_PORT="$(sed -n 's/.* serve .*--port=\([0-9]*\).*/\1/p' "$DIR/start.sh" | head -1)"; fi
+  [ -n "$OLD_PORT" ] || OLD_PORT="$(printf '%s' "$OLD_URL" | sed -nE 's#^http://(localhost|127\.0\.0\.1):([0-9]+)$#\2#p')"
+  PORT="${PORT:-$OLD_PORT}"; NAME="${NAME:-$(old APP_NAME)}"; ADMIN="${ADMIN:-$(old SUPERADMIN_EMAIL)}"; HUB_SECRET="${HUB_SECRET:-$(old HOP_SSO_SECRET)}"
+  if [ -z "$MAIL_HOST" ] && [ "$(old MAIL_MAILER)" = smtp ]; then
+    MAIL_HOST="$(old MAIL_HOST)"; MAIL_PORT="${MAIL_PORT:-$(old MAIL_PORT)}"; MAIL_USER="${MAIL_USER:-$(old MAIL_USERNAME)}"
+    MAIL_PASS="${MAIL_PASS:-$(old MAIL_PASSWORD)}"; MAIL_FROM="${MAIL_FROM:-$(old MAIL_FROM_ADDRESS)}"
+  fi
+  OLD_DB="$(old DB_CONNECTION)"; [ "$OLD_DB" = mariadb ] && OLD_DB=mysql
+  case "$OLD_DB" in
+    sqlite) OLD_DB_AT="$(old DB_DATABASE)"; OLD_DB_AT="${OLD_DB_AT:-$DIR/database/database.sqlite}" ;;
+    mysql) OLD_DB_AT="$(old DB_DATABASE) on $(old DB_HOST)" ;;
+    *) OLD_DB='' ;;
+  esac
+  if [ -n "$OLD_DB" ] && [ "${DB:-$OLD_DB}" = "$OLD_DB" ]; then
+    DB="$OLD_DB"
+    if [ "$DB" = sqlite ]; then DB_PATH="${DB_PATH:-$OLD_DB_AT}"
+    else
+      DB_HOST="${DB_HOST:-$(old DB_HOST)}"; DB_PORT="${DB_PORT:-$(old DB_PORT)}"; DB_NAME="${DB_NAME:-$(old DB_DATABASE)}"
+      DB_USER="${DB_USER:-$(old DB_USERNAME)}"; DB_PASS="${DB_PASS:-$(old DB_PASSWORD)}"
+    fi
+  fi
+fi
 ask NAME "What do you want to call your site?" "HEL.ink"
 ask PORT "Port for the built-in server?" "8000"
 case "$PORT" in ''|*[!0-9]*) die "Port must be a number" ;; esac
-if [ -z "$URL" ] && [ -f "$DIR/.env" ]; then URL="$(get_env "$DIR/.env" APP_URL)"; [ -n "$URL" ] && say "  ${D}Keeping the address from the existing .env: $URL${Z}"; fi
+if [ -z "$URL" ] && [ -n "$OLD_URL" ]; then
+  URL="$OLD_URL"
+  if [ -n "$OLD_PORT" ]; then case "$URL" in "http://localhost:$OLD_PORT"|"http://127.0.0.1:$OLD_PORT") URL="${URL%:*}:$PORT" ;; esac; fi   # it names the port
+  say "  ${D}Keeping the address from the existing .env: $URL${Z}"
+fi
 ask URL "Public address of HEL.ink?" "http://localhost:$PORT"
 URL="${URL%/}"
 if [ -z "${NO_HUB_QUESTION:-}" ]; then
 
+  if [ -n "$OLD_PUBLIC" ]; then if [ "$OLD_PUBLIC" = "$OLD_URL" ]; then PUBLIC_URL="$URL"; else PUBLIC_URL="$OLD_PUBLIC"; fi; fi
   HOSTONLY0="$(printf '%s' "$URL" | sed -E 's#^[a-z]+://##; s#[:/].*$##')"
   case "$HOSTONLY0" in localhost|127.0.0.1|*.localhost) : ;; *) ask PUBLIC_URL "Public address of the home page (the family front door; may equal the hub address)?" "$URL" ;; esac
   PUBLIC_URL="${PUBLIC_URL:-$URL}"; PUBLIC_URL="${PUBLIC_URL%/}"
 
 fi
 choose DB "Database?" sqlite sqlite mysql
+if [ "$DRY" = 0 ] && ! printf '%s\n' "$MODS" | grep -qix "pdo_$DB"; then
+  if [ "$DB" = mysql ]; then DBPKG=php-mysql; else DBPKG=php-sqlite3; fi
+  die "PHP cannot open a $DB database yet: the extension pdo_$DB is missing. Debian/Ubuntu: sudo apt install $DBPKG. Then run this again."
+fi
 if [ "$DB" = mysql ]; then
   ask DB_HOST "MySQL/MariaDB host?" 127.0.0.1
   ask DB_PORT "MySQL/MariaDB port?" 3306
@@ -242,6 +284,13 @@ if [ "$DB" = mysql ]; then
   fi
 else
   ask DB_PATH "SQLite file?" "$DIR/database/database.sqlite"
+fi
+if [ -n "$OLD_DB" ]; then
+  if [ "$DB" = sqlite ]; then DB_AT="$DB_PATH"; else DB_AT="$DB_NAME on $DB_HOST"; fi
+  if [ "$DB $DB_AT" != "$OLD_DB $OLD_DB_AT" ]; then
+    warn "The accounts of this hub are in $OLD_DB_AT ($OLD_DB). With $DB_AT ($DB) nobody would find their account, unless you copied the data there."
+    confirm "Did you copy the data, and switch to $DB_AT now?" n || die "Nothing was changed. To move the hub to another database: copy the data, then set the DB_ lines in $DIR/.env yourself."
+  fi
 fi
 
 ask ADMIN "Your e-mail (you become the owner)?" ""
@@ -262,7 +311,7 @@ say "  Site name   $NAME"
 say "  Folder      $DIR"
 say "  Address     $URL   (built-in server on port $PORT)"
 say "  Home page   $PUBLIC_URL"
-say "  Database    $DB${DB_PATH:+ ($DB_PATH)}"
+if [ "$DB" = sqlite ]; then say "  Database    sqlite ($DB_PATH)"; else say "  Database    $DB ($DB_NAME on $DB_HOST)"; fi
 say "  Owner       ${ADMIN:-(not set)}"
 say "  E-mail      ${MAIL_HOST:-not set up (confirmation links are written to storage/logs instead)}"
 say "  Run         $RUN"
@@ -289,56 +338,74 @@ step "Building the front end" npm run build --silent
 if [ -f .env ] && [ "$DRY" = 0 ]; then
   if confirm ".env already exists. Keep it and only add what is missing?" y; then KEEP_ENV=1; else ( umask 077; cp .env ".env.backup-$(date +%Y%m%d%H%M%S)" ); KEEP_ENV=0; ok "Old .env saved next to it"; fi
 else KEEP_ENV=0; fi
+put() { [ "$(get_env .env "$1")" = "$2" ] || set_env .env "$1" "$2"; }   # a line that is right already stays as it is written
 if [ "$KEEP_ENV" = 0 ] && [ "$DRY" = 0 ]; then
-  ( umask 077; cp .env.example .env )   # private from the first byte: secrets are written below
-  set_env .env APP_NAME "$NAME"
-  set_env .env APP_URL "$URL"
-  # The apps force https in the "production" environment, so a plain http address (a trial on this computer) runs as "local".
-  case "$URL" in https://*) set_env .env APP_ENV production ;; *) set_env .env APP_ENV local ;; esac
+  # What a fresh .env must not lose: the key (stored secrets could not be read again), the ways to sign in, and the apps.
+  KEPT=''
+  if [ -f .env ]; then KEPT="$(grep -E '^(APP_KEY|HOP_CONTROL_URL|HOP_IMPERIUM_URL|TURNSTILE_[A-Z_]+|GOOGLE_[A-Z_]+|(LINKHOP|BIOHOP|PIXELHOP|NOTEHOP|FILEHOP|PAYHOP)_[A-Z_]+)=' .env || true)"; fi
+  ( umask 077; cp .env.example .env ) && chmod 600 .env   # private from the first byte: secrets are written below
   set_env .env APP_DEBUG false
-  case "$URL" in https://*) set_env .env SESSION_SECURE_COOKIE true ;; *) set_env .env SESSION_SECURE_COOKIE false ;; esac
   # Behind a reverse proxy on this machine (https address, or --run none) the proxy is 127.0.0.1; the built-in server has none.
   # Set TRUSTED_PROXIES in the environment for another front (for example "cloudflare").
   PROXIES="${TRUSTED_PROXIES:-}"
   if [ -z "$PROXIES" ]; then case "$URL" in https://*) PROXIES=127.0.0.1 ;; *) [ "$RUN" = none ] && PROXIES=127.0.0.1 ;; esac; fi
   set_env .env TRUSTED_PROXIES "$PROXIES"
   set_env .env LOG_CHANNEL daily
-  set_env .env LOG_LEVEL warning   # debug logs request details and mail bodies: only for a trial on this computer (below)
-  [ -n "$ADMIN" ] && set_env .env SUPERADMIN_EMAIL "$ADMIN"
-  [ -n "$ADMIN" ] && set_env .env ADMIN_EMAIL "$ADMIN"
-  if [ -n "$MAIL_HOST" ]; then
-    set_env .env MAIL_MAILER smtp; set_env .env MAIL_HOST "$MAIL_HOST"; set_env .env MAIL_PORT "$MAIL_PORT"
-    set_env .env MAIL_USERNAME "$MAIL_USER"; set_env .env MAIL_PASSWORD "$MAIL_PASS"; set_env .env MAIL_FROM_ADDRESS "$MAIL_FROM"
-  else
+  if [ -z "$MAIL_HOST" ]; then
     # No mail server yet: messages go to the log, which only shows them at debug level, so a local trial gets that level.
-    set_env .env MAIL_MAILER log
-    case "$URL" in https://*) warn "No mail server: sign-up and password-reset e-mails will not arrive. Set MAIL_* in .env." ;; *) set_env .env LOG_LEVEL debug ;; esac
+    set_env .env MAIL_MAILER log; set_env .env MAIL_FROM_ADDRESS "${ADMIN:-hello@example.com}"
+    case "$URL" in https://*) warn "No mail server: sign-up and password-reset e-mails will not arrive. Set MAIL_* in .env." ;; esac
   fi
-  HOSTONLY="$(printf '%s' "$URL" | sed -E 's#^[a-z]+://##; s#[:/].*$##')"
-
-  HUBHOST="$HOSTONLY"; PUBHOST="$(printf '%s' "$PUBLIC_URL" | sed -E 's#^[a-z]+://##; s#[:/].*$##')"
-  set_env .env HUB_HOST "$HUBHOST"; set_env .env HUB_PUBLIC_HOST "$PUBHOST"; set_env .env HUB_PUBLIC_URL "$PUBLIC_URL"
-  case "$HUBHOST" in localhost|127.0.0.1|*.localhost) set_env .env SESSION_DOMAIN null ;; *) set_env .env SESSION_DOMAIN "$HUBHOST" ;; esac
   set_env .env HOP_SSO_SECRET "${HUB_SECRET:-$(rand_hex 32)}"
   for A in LINKHOP BIOHOP PIXELHOP NOTEHOP FILEHOP PAYHOP; do set_env .env "${A}_URL" ""; set_env .env "${A}_ENABLED" false; done
+  if [ -n "$KEPT" ]; then printf '%s\n' "$KEPT" >.env.kept; while IFS= read -r l; do k="${l%%=*}"; set_env .env "$k" "$(get_env .env.kept "$k")"; done <.env.kept; rm -f .env.kept; fi
   set_env .env SUPPORT_EMAIL "${ADMIN:-support@example.com}"; set_env .env SECURITY_EMAIL "${ADMIN:-security@example.com}"; set_env .env FEEDBACK_EMAIL "${ADMIN:-feedback@example.com}"
-  [ -n "$MAIL_HOST" ] || set_env .env MAIL_FROM_ADDRESS "${ADMIN:-hello@example.com}"
   set_env .env WATCH_ALERT_EMAIL "${ADMIN:-}"
   set_env .env DB_MIGRATIONS_TABLE migrations_hub
+  # The check against bots needs keys from Cloudflare. Without them it is switched off on purpose, or nobody could sign in.
+  if [ -n "${TURNSTILE_SITE_KEY:-}" ] && [ -n "${TURNSTILE_SECRET_KEY:-}" ]; then
+    set_env .env TURNSTILE_ENABLED true; set_env .env TURNSTILE_SITE_KEY "$TURNSTILE_SITE_KEY"; set_env .env TURNSTILE_SECRET_KEY "$TURNSTILE_SECRET_KEY"
+  else
+    set_env .env TURNSTILE_ENABLED false
+    case "$URL" in https://*) warn "No check against bots on sign-up (Cloudflare Turnstile): rate limits only. To add it, set TURNSTILE_SITE_KEY, TURNSTILE_SECRET_KEY and TURNSTILE_ENABLED=true in .env." ;; esac
+  fi
   set_env .env DB_QUEUE hub   # its own queue: LinkHop and BioHop use the same jobs table
-
+  OLD_URL=''; OLD_PUBLIC=''
+  ok "Wrote .env (private to you; never committed)"
+fi
+if [ "$DRY" = 0 ]; then   # the answers above, in a new .env and in one that is kept
+  put APP_NAME "$NAME"
+  if [ "$URL" != "$OLD_URL" ]; then
+    set_env .env APP_URL "$URL"
+    # The apps force https in the "production" environment, so a plain http address (a trial on this computer) runs as "local".
+    # Debug logs request details and mail bodies: only for a trial on this computer without a mail server.
+    case "$URL" in
+      https://*) put APP_ENV production; put SESSION_SECURE_COOKIE true; put LOG_LEVEL warning ;;
+      *) put APP_ENV local; put SESSION_SECURE_COOKIE false; if [ -n "$MAIL_HOST" ]; then put LOG_LEVEL warning; else put LOG_LEVEL debug; fi ;;
+    esac
+    HUBHOST="$(printf '%s' "$URL" | sed -E 's#^[a-z]+://##; s#[:/].*$##')"
+    put HUB_HOST "$HUBHOST"
+    case "$HUBHOST" in localhost|127.0.0.1|*.localhost) put SESSION_DOMAIN null ;; *) put SESSION_DOMAIN "$HUBHOST" ;; esac
+    [ -z "$OLD_URL" ] || warn "The address changed from $OLD_URL to $URL. In the .env of every app that signs in here, set HOP_HUB_URL to the new one."
+  fi
+  if [ "$PUBLIC_URL" != "$OLD_PUBLIC" ]; then put HUB_PUBLIC_URL "$PUBLIC_URL"; put HUB_PUBLIC_HOST "$(printf '%s' "$PUBLIC_URL" | sed -E 's#^[a-z]+://##; s#[:/].*$##')"; fi
+  if [ -n "$ADMIN" ]; then put SUPERADMIN_EMAIL "$ADMIN"; [ -n "$(get_env .env ADMIN_EMAIL)" ] && [ "$KEEP_ENV" = 1 ] || put ADMIN_EMAIL "$ADMIN"; fi
+  if [ -n "$MAIL_HOST" ]; then
+    put MAIL_MAILER smtp; put MAIL_HOST "$MAIL_HOST"; put MAIL_PORT "$MAIL_PORT"
+    put MAIL_USERNAME "$MAIL_USER"; put MAIL_PASSWORD "$MAIL_PASS"; put MAIL_FROM_ADDRESS "$MAIL_FROM"
+  fi
   if [ "$DB" = sqlite ]; then
     [ -n "$DB_PATH" ] || DB_PATH="$DIR/database/database.sqlite"
-    mkdir -p "$(dirname "$DB_PATH")"; [ -f "$DB_PATH" ] || : >"$DB_PATH"
-    set_env .env DB_CONNECTION sqlite
-    set_env .env DB_DATABASE "$DB_PATH"
+    mkdir -p "$(dirname "$DB_PATH")"; [ -f "$DB_PATH" ] || ( umask 077; : >"$DB_PATH" )
+    chmod o-rwx "$DB_PATH" 2>/dev/null || true   # it holds everybody's e-mail address
+    put DB_CONNECTION sqlite
+    put DB_DATABASE "$DB_PATH"
   else
-    set_env .env DB_CONNECTION mysql
-    set_env .env DB_HOST "$DB_HOST"; set_env .env DB_PORT "$DB_PORT"; set_env .env DB_DATABASE "$DB_NAME"
-    set_env .env DB_USERNAME "$DB_USER"; set_env .env DB_PASSWORD "$DB_PASS"
+    [ "$(get_env .env DB_CONNECTION)" = mariadb ] || put DB_CONNECTION mysql
+    put DB_HOST "$DB_HOST"; put DB_PORT "$DB_PORT"; put DB_DATABASE "$DB_NAME"
+    put DB_USERNAME "$DB_USER"; put DB_PASSWORD "$DB_PASS"
   fi
-  chmod 600 .env
-  ok "Wrote .env (private to you; never committed)"
+  [ -n "$(get_env .env DB_QUEUE)" ] || set_env .env DB_QUEUE hub   # its own queue: LinkHop and BioHop use the same jobs table
 fi
 
 grep -qE '^APP_KEY=.+' .env 2>/dev/null || step "Creating the app key" "$PHP_BIN" artisan key:generate --force

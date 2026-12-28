@@ -9,7 +9,7 @@
                 <li>{{ __('Two-factor codes (TOTP) and a login history with country and device.') }}</li>
                 <li>{{ __('A change of your email address has to be confirmed from the new address, and the old one can undo it for 7 days.') }}</li>
                 <li>{!! __('Sign-in to each app with short-lived, single-use tickets (see <a class="underline" href=":url">how it works</a>).', ['url' => route('how-it-works')]) !!}</li>
-                <li>{{ __('Rate limits on sign-in, sign-up and password reset, and Cloudflare Turnstile against bots.') }}</li>
+                <li>{{ \App\Services\TurnstileService::siteKey() ? __('Rate limits on sign-in, sign-up and password reset, and Cloudflare Turnstile against bots.') : __('Rate limits on sign-in, sign-up and password reset.') }}</li>
             </ul>
             <h2 class="pt-4 text-xl font-semibold text-slate-900 dark:text-white">{{ __('Pages and links') }}</h2>
             <ul class="list-disc space-y-1 ps-5">

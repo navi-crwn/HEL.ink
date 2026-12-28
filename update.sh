@@ -88,7 +88,7 @@ rand_hex() { if have openssl; then openssl rand -hex "$1"; else LC_ALL=C tr -dc 
 # a full disk or an interrupted run cannot leave a cut-off .env behind.
 set_env() {
   local f="$1" k="$2" v="$3" tmp
-  case "$v" in *[[:space:]\#\"\$\\]*|'') v="\"$(printf '%s' "$v" | sed 's/[\\"$]/\\&/g')\"" ;; esac
+  case "$v" in *[[:space:]\#\"\'\$\\]*|'') v="\"$(printf '%s' "$v" | sed 's/[\\"$]/\\&/g')\"" ;; esac
   tmp="$(umask 077; mktemp "$f.XXXXXX")" || return 1
   trap 'rm -f "$tmp"; trap - RETURN' RETURN
   [ ! -e "$f" ] || cp -p "$f" "$tmp" || return 1
@@ -316,6 +316,9 @@ AFTER="$(git describe --tags --always 2>/dev/null || git rev-parse --short HEAD)
 hdr "Done"
 ok "HEL.ink updated: $BEFORE → $AFTER"
 [ "$DRY" = 1 ] || "$PHP_BIN" artisan hop:apps 2>/dev/null || true
+if [ "$(get_env .env APP_ENV)" = production ] && [ "$(get_env .env TURNSTILE_ENABLED)" != false ] && [ -z "$(get_env .env TURNSTILE_SECRET_KEY)" ]; then
+  warn "Nobody can sign in or sign up: the check against bots (Cloudflare Turnstile) has no keys. Set TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY in .env, or TURNSTILE_ENABLED=false to go without it. Then run: $PHP_BIN artisan optimize"
+fi
 say "  If it runs as a service (systemd, supervisor), restart it. With ./start.sh, stop it (Ctrl+C) and start it again."
 if [ "$NEW_QUEUE" = 1 ]; then say "  The hub's jobs are now in the queue \"hub\". If your service runs queue:work with --queue=default, change that to --queue=hub."; fi
 

@@ -311,5 +311,5 @@ test('the dashboard strings are translated in every shipped language', function 
         }
     }
     app()->setLocale('id');
-    expect(trans_choice('{1} :count app running, all normal|[2,*] :count apps running, all normal', 4, ['count' => 4]))->toBe('4 app berjalan, semuanya normal');
+    expect(trans_choice('{1} :count app running, all normal|[0,*] :count apps running, all normal', 4, ['count' => 4]))->toBe('4 app berjalan, semuanya normal');
 });

@@ -24,13 +24,8 @@
         // old() also holds what the profile form sent, which has a `name` too.
         $keyForm = session('active_tab') === 'api' ? (array) old() : [];
         $chosenScopes = (array) ($keyForm['scopes'] ?? $linkedScopes);
-        // Sign-in times are shown in the person's timezone (the app's when none or an unknown one is saved), and say so.
-        $tz = $u->timezone ?: config('app.timezone');
-        try {
-            new \DateTimeZone($tz);
-        } catch (\Throwable) {
-            $tz = config('app.timezone');
-        }
+        // Sign-in and activity times are shown in the person's timezone (the app's when none or an unknown one is saved), and say so.
+        $tz = \App\Support\LocalDate::zone($u);
         // Apps on this hub that keep something of the member but have no export yet.
         $notExported = collect($apps)->whereIn('slug', (array) config('hop.export_missing'))->pluck('name')->implode(', ');
         $activityFrom = \App\Support\Input::text(request('activity_from'));
@@ -144,7 +139,7 @@
                                     <p class="text-xs text-muted">{{ __('JPG, PNG or WebP, up to :max. Shown as a 400×400 square.', ['max' => \App\Support\Avatar::maxLabel()]) }}</p>
                                 </div>
                             </div>
-                            @error('avatar')<p class="text-sm text-rose-600">{{ $message }}</p>@enderror
+                            @error('avatar')<p class="text-sm text-rose-700 dark:text-rose-400">{{ $message }}</p>@enderror
                             <form method="POST" action="{{ route('profile.update') }}" class="space-y-4"
                                   x-data="{
                                       current: @js((string) $u->username), value: @js((string) $u->username), ok: null,
@@ -286,20 +281,22 @@
                             password: '',
                             countdown: 10,
                             canDelete: false,
+                            timer: null,
                             startCountdown() {
                                 this.countdown = 10;
                                 this.canDelete = false;
-                                const interval = setInterval(() => {
+                                clearInterval(this.timer);
+                                this.timer = setInterval(() => {
                                     this.countdown--;
                                     if (this.countdown <= 0) {
                                         this.canDelete = true;
-                                        clearInterval(interval);
+                                        clearInterval(this.timer);
                                     }
                                 }, 1000);
                             }
                         }">
                             <div>
-                                <h3 class="section-title text-rose-600 dark:text-rose-400">{{ __('Delete account') }}</h3>
+                                <h3 class="section-title text-rose-700 dark:text-rose-400">{{ __('Delete account') }}</h3>
                                 <p class="mt-1 text-xs text-muted">{{ __('Removes your HOP ID and everything you made in the HOP family for good: LinkHop (links, analytics), BioHop (bio pages), PixelHop (images), NoteHop (notes, folders, tags), FileHop and PayHop (your account there).') }}</p>
                                 @if ($notExported !== '')
                                     <p class="mt-2 text-xs font-medium text-ink">{{ __('There is no export yet for :apps. What you keep there is gone after this, so copy it yourself first.', ['apps' => $notExported]) }}</p>
@@ -311,8 +308,8 @@
                             {{-- In <body>: the glass card around this section would otherwise be the frame of "fixed", and on a phone the dialog opened above the screen. --}}
                             <template x-teleport="body">
                             <div x-show="showModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-xs" @click.self="showModal = false; password = ''" @keydown.escape.window="showModal = false; password = ''">
-                                <div class="glass-strong w-full max-w-sm rounded-2xl p-5" role="dialog" aria-modal="true" aria-labelledby="delete-account-title">
-                                    <h3 id="delete-account-title" class="text-base font-semibold text-rose-600 dark:text-rose-400">{{ __('Delete account') }}</h3>
+                                <div class="glass-strong w-full max-w-sm rounded-2xl p-5" x-modal="showModal" data-modal-close="showModal = false; password = ''" role="dialog" aria-modal="true" aria-labelledby="delete-account-title">
+                                    <h3 id="delete-account-title" class="text-base font-semibold text-rose-700 dark:text-rose-400">{{ __('Delete account') }}</h3>
                                     <p class="mt-1 text-sm text-muted"><strong class="text-ink">{{ __('This is permanent.') }}</strong> {{ __('What you have in LinkHop, BioHop, PixelHop, NoteHop, FileHop and PayHop is deleted together with your HOP ID.') }}</p>
                                     @if ($notExported !== '')
                                         <p class="mt-2 text-sm text-muted">{{ __('There is no export yet for :apps. What you keep there is gone after this, so copy it yourself first.', ['apps' => $notExported]) }}</p>
@@ -393,7 +390,7 @@
                                         <label for="fsettin-8" class="label">{{ __('Enter the 6-digit code from your app') }}</label>
                                         <input id="fsettin-8" type="text" name="code" maxlength="6" pattern="[0-9]{6}" inputmode="numeric" autocomplete="one-time-code" class="input tabular-nums" required @error('code') aria-invalid="true" aria-describedby="fsettin-8-error" @enderror>
                                         {{-- The error sits under the field it is about, not at the top of the page. --}}
-                                        @error('code')<p id="fsettin-8-error" class="mt-1.5 text-sm text-rose-600 dark:text-rose-400">{{ $message }}</p>@enderror
+                                        @error('code')<p id="fsettin-8-error" class="mt-1.5 text-sm text-rose-700 dark:text-rose-400">{{ $message }}</p>@enderror
                                     </div>
                                     <div class="flex flex-wrap items-center gap-2">
                                         <button type="submit" class="btn-primary">
@@ -410,7 +407,7 @@
                         @else
                             <div class="rounded-lg border border-green-200 bg-green-50 p-4 dark:border-green-900/30 dark:bg-green-900/20">
                                 <div class="flex items-center gap-2">
-                                    <svg class="w-5 h-5 text-green-600 dark:text-green-400" fill="currentColor" viewBox="0 0 20 20">
+                                    <svg class="w-5 h-5 text-green-700 dark:text-green-400" fill="currentColor" viewBox="0 0 20 20">
                                         <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
                                     </svg>
                                     <h4 class="font-medium text-green-900 dark:text-green-100">{{ __('Two-factor is on') }}</h4>
@@ -506,7 +503,7 @@
                     <div class="flex items-center justify-between">
                         <div>
                             <h3 class="text-base font-semibold text-ink">{{ __('Activity log') }}</h3>
-                            <p class="text-sm text-muted">{{ __('25 actions a page, newest first. Pick a type or dates to narrow the list.') }}</p>
+                            <p class="text-sm text-muted">{{ __('25 actions a page, newest first. Pick a type or dates to narrow the list.') }} {{ __('Times in :zone', ['zone' => $tz]) }}.</p>
                         </div>
                     </div>
                     <form method="GET" action="{{ route('settings') }}#activity" class="glass-inset rounded-xl p-4">
@@ -538,7 +535,7 @@
                             </div>
                         </div>
                         @if ($activityFrom && $activityTo && $activityFrom > $activityTo)
-                            <p class="mt-3 text-sm text-rose-600 dark:text-rose-400" role="alert">{{ __('The start date is after the end date, so nothing matches.') }}</p>
+                            <p class="mt-3 text-sm text-rose-700 dark:text-rose-400" role="alert">{{ __('The start date is after the end date, so nothing matches.') }}</p>
                         @endif
                     </form>
                     <div class="space-y-2">
@@ -546,8 +543,8 @@
                             <div class="glass-inset rounded-xl p-3">
                                 <div class="flex items-start justify-between gap-3">
                                     <div class="min-w-0">
-                                        <p class="break-words text-sm font-medium text-ink">{{ $log->description }}</p>
-                                        <p class="text-xs tabular-nums text-muted">{{ \Carbon\Carbon::parse($log->created_at)->format('M d, Y H:i:s') }}</p>
+                                        <p class="break-words text-sm font-medium text-ink">{{ \App\Support\ActivityText::of($log->description) }}</p>
+                                        <p class="text-xs tabular-nums text-muted">{{ \Hop\Ui\Format::date(\Carbon\Carbon::parse($log->created_at)->timezone($tz), true) }}</p>
                                     </div>
                                     <span class="chip-gray shrink-0">
                                         {{ $actionLabels[$log->action] ?? ucfirst($log->action) }}
@@ -588,7 +585,7 @@
                                     </span>
                                     <div>
                                         <p class="text-sm font-medium tabular-nums text-ink">
-                                            {{ \Carbon\Carbon::parse($history->logged_in_at)->timezone($tz)->format('M d, Y - H:i:s') }}
+                                            {{ \Hop\Ui\Format::date(\Carbon\Carbon::parse($history->logged_in_at)->timezone($tz), true) }}
                                         </p>
                                         <p class="text-xs text-muted">{{ \Carbon\Carbon::parse($history->logged_in_at)->diffForHumans() }}</p>
                                     </div>
@@ -600,7 +597,7 @@
                                         </span>
                                     @endif
                                     @if($index === 0)
-                                        <span class="rounded-full bg-green-100 px-2 py-1 text-xs font-medium text-green-700 dark:bg-green-900/30 dark:text-green-400">
+                                        <span class="rounded-full bg-green-100 px-2 py-1 text-xs font-medium text-green-800 dark:bg-green-900/30 dark:text-green-400">
                                             {{ __('Current') }}
                                         </span>
                                     @endif
@@ -659,7 +656,7 @@
                                     @foreach ($appSignIns as $handoff)
                                         <li class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 py-2 text-sm">
                                             <span class="min-w-0 truncate font-medium text-ink">{{ $handoff->provider ?? __('Unknown') }}</span>
-                                            <time class="shrink-0 text-xs tabular-nums text-muted" datetime="{{ $handoff->logged_in_at->toIso8601String() }}">{{ $handoff->logged_in_at->timezone($tz)->format('M d, Y - H:i') }}</time>
+                                            <time class="shrink-0 text-xs tabular-nums text-muted" datetime="{{ $handoff->logged_in_at->toIso8601String() }}">{{ \Hop\Ui\Format::date($handoff->logged_in_at->timezone($tz), true) }}</time>
                                             <span class="w-full truncate text-xs text-muted">{{ collect([$handoff->device, $handoff->browser, $handoff->ip_address])->filter()->implode(' · ') ?: __('Unknown device') }}</span>
                                         </li>
                                     @endforeach

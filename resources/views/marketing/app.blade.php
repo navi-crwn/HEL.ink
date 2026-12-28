@@ -8,7 +8,7 @@
         <div class="flex flex-col items-center text-center space-y-4">
             <img src="{{ $app['mark'] }}" alt="" width="64" height="64" class="h-16 w-16 rounded-2xl shadow-lg ring-1 ring-black/5 dark:ring-white/10">
             <div>
-                <span class="text-xs font-bold uppercase tracking-[0.2em]" style="color: {{ $app['color'] }}">{{ $app['kicker'] }}</span>
+                <span class="text-xs font-bold uppercase tracking-[0.2em] text-app" style="--app: {{ $app['color'] }}">{{ $app['kicker'] }}</span>
                 <h1 class="mt-2 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl dark:text-white">{{ $app['name'] }}</h1>
             </div>
             <p class="max-w-2xl text-lg leading-relaxed {{ $muted }}">{{ $app['story'] }}</p>
@@ -30,16 +30,16 @@
                 @endif
             </div>
 
-            <div class="flex items-center gap-3 text-xs font-mono text-slate-500 pt-1" dir="ltr">
+            <div class="flex items-center gap-3 text-xs font-mono text-slate-600 dark:text-slate-400 pt-1" dir="ltr">
                 <span class="underline">{{ $app['host'] }}</span>
                 <span>&bull;</span>
                 @if (($status['ok'] ?? null) === true)
-                    <span class="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-bold">
+                    <span class="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-bold">
                         <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
                         {{ __('Status: UP') }}
                     </span>
                 @elseif (($status['ok'] ?? null) === false)
-                    <span class="inline-flex items-center gap-1 text-rose-600 dark:text-rose-400 font-bold">
+                    <span class="inline-flex items-center gap-1 text-rose-700 dark:text-rose-400 font-bold">
                         <span class="h-1.5 w-1.5 rounded-full bg-rose-500"></span>
                         {{ __('Status: DOWN') }}
                     </span>
@@ -58,7 +58,7 @@
                         <div class="h-2.5 w-2.5 rounded-full bg-amber-400/80"></div>
                         <div class="h-2.5 w-2.5 rounded-full bg-emerald-400/80"></div>
                     </div>
-                    <div class="mx-auto rounded-md bg-white/70 px-6 py-0.5 font-mono text-[11px] text-slate-500 shadow-sm dark:bg-white/5 dark:text-slate-400" dir="ltr">
+                    <div class="mx-auto rounded-md bg-white/70 px-6 py-0.5 font-mono text-[11px] text-slate-600 shadow-sm dark:bg-white/5 dark:text-slate-400" dir="ltr">
                         https://{{ $app['host'] }}
                     </div>
                 </div>
@@ -70,7 +70,7 @@
     {{-- Bento Grid Features --}}
     <section class="mx-auto max-w-5xl px-4 py-12 sm:px-6">
         <div class="space-y-2">
-            <span class="text-xs font-bold uppercase tracking-wider" style="color: {{ $app['color'] }}">{{ __('Core Capabilities') }}</span>
+            <span class="text-xs font-bold uppercase tracking-wider text-app" style="--app: {{ $app['color'] }}">{{ __('Core Capabilities') }}</span>
             <h2 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white">{{ __('Bento Feature Highlights') }}</h2>
         </div>
 
@@ -95,7 +95,7 @@
     @if (!empty($app['steps']))
         <section class="mx-auto max-w-5xl px-4 py-12 sm:px-6">
             <div class="space-y-2">
-                <span class="text-xs font-bold uppercase tracking-wider" style="color: {{ $app['color'] }}">{{ __('Workflow') }}</span>
+                <span class="text-xs font-bold uppercase tracking-wider text-app" style="--app: {{ $app['color'] }}">{{ __('Workflow') }}</span>
                 <h2 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white">{{ __('How It Works in 3 Steps') }}</h2>
             </div>
             <div class="hop-bento mt-8">
@@ -116,7 +116,7 @@
     @if (!empty($app['faqs']))
         <section class="mx-auto max-w-4xl px-4 py-12 sm:px-6">
             <div class="space-y-2">
-                <span class="text-xs font-bold uppercase tracking-wider" style="color: {{ $app['color'] }}">{{ __('Questions & Answers') }}</span>
+                <span class="text-xs font-bold uppercase tracking-wider text-app" style="--app: {{ $app['color'] }}">{{ __('Questions & Answers') }}</span>
                 <h2 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white">{{ __('Frequently Asked Questions') }}</h2>
             </div>
             <div class="mt-6 space-y-3">

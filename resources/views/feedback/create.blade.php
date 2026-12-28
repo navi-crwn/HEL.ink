@@ -85,7 +85,7 @@
                         <img alt="" class="h-16 w-24 rounded-lg border border-slate-200 object-cover dark:border-white/15" data-fb-thumb>
                         <button type="button" class="btn-secondary btn-sm" data-fb-remove>{{ __('Remove image') }}</button>
                     </div>
-                    <p class="mt-2 hidden text-sm text-red-600 dark:text-red-400" role="alert" data-fb-image-error></p>
+                    <p class="mt-2 hidden text-sm text-red-700 dark:text-red-400" role="alert" data-fb-image-error></p>
                 </div>
             </div>
 

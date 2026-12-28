@@ -8,7 +8,7 @@
     @if(session('error'))
         <div class="mb-6 rounded-lg border border-red-200 bg-red-50 p-4 dark:border-red-800 dark:bg-red-900/20">
             <div class="flex items-start gap-3">
-                <svg class="h-5 w-5 text-red-600 dark:text-red-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="h-5 w-5 text-red-700 dark:text-red-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
                 <div class="flex-1">
@@ -47,7 +47,7 @@
                 <div class="w-full border-t border-gray-300 dark:border-gray-600"></div>
             </div>
             <div class="relative flex justify-center text-sm">
-                <span class="bg-white dark:bg-gray-900 px-4 text-gray-500 dark:text-gray-400">{{ __('Or continue with email') }}</span>
+                <span class="bg-white dark:bg-gray-900 px-4 text-gray-600 dark:text-gray-400">{{ __('Or continue with email') }}</span>
             </div>
         </div>
     </div>

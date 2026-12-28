@@ -35,6 +35,8 @@
 
 @utility text-ink { color: rgb(var(--ink)); }
 @utility text-muted { color: rgb(var(--muted)); }
+/* A label in an app's own colour (--app), mixed with the ink of the page until it can be read. */
+@utility text-app { color: color-mix(in oklab, var(--app) 45%, rgb(var(--ink))); }
 
 /*
 |--------------------------------------------------------------------------
@@ -53,7 +55,7 @@
         --glass-border: 255 255 255;
         --glass-border-alpha: 0.7;
         --ink: 15 23 42;              /* slate-900 */
-        --muted: 100 116 139;         /* slate-500 */
+        --muted: 78 93 115;           /* between slate-500 and slate-600: 4.5:1 also on a tinted card */
         --accent: 99 102 241;         /* indigo-500 */
         --accent-2: 139 92 246;       /* violet-500 */
         --shadow: 15 23 42;
@@ -212,7 +214,7 @@
         font-size: var(--hop-ctl-font); line-height: 1.25; box-shadow: none; outline: none;
         transition: border-color 150ms ease, box-shadow 150ms ease;
     }
-    .input::placeholder { color: rgb(var(--muted) / 0.8); }
+    .input::placeholder { color: rgb(var(--muted)); }
     textarea.input { height: auto; min-height: 88px; padding: 8px var(--hop-ctl-px); line-height: 1.5; }
     /* Keep room for the select chevron that @tailwindcss/forms draws. */
     select.input { padding-right: 2.25rem; }
@@ -264,7 +266,7 @@
     .chip-gray { @apply bg-slate-500/15 text-slate-600 dark:text-slate-300; }
     .chip-red { @apply bg-rose-500/15 text-rose-700 dark:text-rose-300; }
     .chip-blue { @apply bg-indigo-500/15 text-indigo-700 dark:text-indigo-300; }
-    .chip-amber { @apply bg-amber-500/15 text-amber-700 dark:text-amber-300; }
+    .chip-amber { @apply bg-amber-500/15 text-amber-800 dark:text-amber-300; }
 
     /* Navigation */
     .nav-item {

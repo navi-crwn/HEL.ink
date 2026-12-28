@@ -11,7 +11,7 @@
                             <img src="{{ $app['mark'] }}" alt="" width="40" height="40" class="h-10 w-10 rounded-xl">
                             <div>
                                 <h2 class="text-xl font-semibold text-slate-900 dark:text-white">{{ $app['name'] }}</h2>
-                                <p class="text-xs font-semibold uppercase tracking-wider" style="color: {{ $app['color'] }}">{{ $app['kicker'] }}</p>
+                                <p class="text-xs font-semibold uppercase tracking-wider text-app" style="--app: {{ $app['color'] }}">{{ $app['kicker'] }}</p>
                             </div>
                         </div>
                         <p class="mt-3 text-sm text-slate-600 dark:text-white/70">{{ $app['story'] }}</p>

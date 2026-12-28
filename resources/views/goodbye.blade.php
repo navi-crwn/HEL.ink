@@ -46,7 +46,7 @@
                     </div>
                 </div>
             </div>
-            <div class="space-y-3 pt-4 text-sm text-slate-500 dark:text-slate-400">
+            <div class="space-y-3 pt-4 text-sm text-slate-600 dark:text-slate-400">
                 <p>{{ __('If you deleted your account by mistake or changed your mind, you can create a new account anytime.') }}</p>
                 <p>{{ __('However, your previous data cannot be recovered.') }}</p>
             </div>
@@ -58,7 +58,7 @@
                     {{ __('Create your HOP ID') }}
                 </a>
             </div>
-            <div class="pt-8 text-xs text-slate-400">
+            <div class="pt-8 text-xs text-slate-600 dark:text-slate-400">
                 <p>{{ __('Thank you for using HOP. We hope to see you again someday.') }}</p>
             </div>
         </div>

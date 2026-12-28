@@ -66,6 +66,7 @@ function account() {
     if (!sec) return;
     const stage = $('.hx-stage', sec), hub = $('.hx-hub', sec), code = $('[data-hx-code]', sec);
     const nodes = $$('[data-hx-node]', sec), sts = $$('[data-hx-st]', sec), ticket = $('[data-hx-ticket]', sec), note = $('[data-hx-note]', sec), steps = $$('[data-hx-steps] li', sec);
+    if (!nodes.length) return;
     const inTxt = sts[0].textContent, outTxt = stage.dataset.signedOut || 'Signed out', noteIn = note.textContent, noteOut = stage.dataset.noteOut || noteIn;
 
     // the ticket's code: eight characters, a different code for every app. While a ticket is being made its

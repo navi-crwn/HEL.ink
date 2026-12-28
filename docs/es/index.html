@@ -80,13 +80,13 @@
     <section id="features" aria-labelledby="features-h">
       <span class="section-number" aria-hidden="true">01</span><h2 id="features-h">Características</h2>
       <ul class="features">
-        <li><strong>Inicio de sesión único (HOP ID)</strong><p>Un solo inicio de sesión para todas las apps HOP. Tickets firmados y cierre de sesión encadenado.</p></li>
+        <li><strong>Inicio de sesión único (HOP ID)</strong><p>Una cuenta sirve para todas las apps HOP, con correo o con Google. Cada app recibe un ticket firmado que sirve una sola vez y durante dos minutos. Al cerrar sesión en el hub terminan también tus sesiones en las apps.</p></li>
         <li><strong>Lanzador de aplicaciones</strong><p>El lanzador, la barra lateral y el pie de página muestran solo las aplicaciones que ejecuta este hub, cada una en su propia dirección. Cambiar de una a otra lleva un clic.</p></li>
-        <li><strong>Arquitectura de base de datos compartida</strong><p>Una base de datos MySQL o SQLite almacena identidades con tablas de migración dedicadas por app.</p></li>
-        <li><strong>Seguridad de cuenta robusta</strong><p>Hashing Argon2id, autenticación 2FA TOTP, protección Turnstile y verificación de correo.</p></li>
+        <li><strong>Base de datos compartida</strong><p>El hub, LinkHop y BioHop comparten una base de datos MySQL, MariaDB o SQLite, cada uno con su propia tabla de migraciones. Cada una de las demás apps tiene su propio archivo SQLite.</p></li>
+        <li><strong>Seguridad de la cuenta</strong><p>Las contraseñas se guardan como hashes lentos (bcrypt). Hay códigos de dos factores con códigos de recuperación, Cloudflare Turnstile cuando pones sus claves y confirmación del correo. La dirección anterior puede deshacer un cambio de correo durante 7 días.</p></li>
         <li><strong>Comprobación de las aplicaciones</strong><p>El hub comprueba el estado y el tiempo de respuesta de cada aplicación conectada sin exponer sus secretos. El propietario ve los resultados en Admin → Apps.</p></li>
         <li><strong>Recursos compartidos de la familia</strong><p>Las marcas, las fuentes Inter, Instrument Serif y JetBrains Mono y los mosaicos 3D llevan hashes SRI. Un hub autoalojado los sirve desde su propio /hop-assets/ en lugar de hel.ink.</p></li>
-        <li><strong>Claves de API</strong><p>Crea en el hub claves para LinkHop y PixelHop, elige qué puede hacer cada una y cuánto dura, y revócalas en la misma lista.</p></li>
+        <li><strong>Claves de API</strong><p>Las claves de LinkHop y PixelHop se crean en el hub; una misma clave puede servir para las dos. Cada clave solo puede hacer lo que permites, puede tener fecha de fin y se revoca en la misma lista.</p></li>
         <li><strong>Autoalojable</strong><p>Libre y de código abierto. install-family.sh muestra una lista de aplicaciones para instalar con el hub, y php artisan hop:app-add, hop:app-remove y hop:apps añaden, quitan y listan aplicaciones más adelante. Toda la familia cabe en un VPS.</p></li>
       </ul>
     </section>
@@ -113,7 +113,7 @@
       </details>
       <details>
         <summary>¿Cómo funciona el cierre de sesión único?</summary>
-        <p>Cerrar sesión en el hub destruye tu sesión local y envía señales de cierre encadenadas a las apps conectadas.</p>
+        <p>Al cerrar sesión en el hub termina tu sesión ahí, y el hub avisa a cada app conectada para que termine también la suya.</p>
       </details>
       <details>
         <summary>¿Es HEL.ink de código abierto?</summary>

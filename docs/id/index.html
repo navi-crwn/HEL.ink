@@ -80,13 +80,13 @@
     <section id="features" aria-labelledby="features-h">
       <span class="section-number" aria-hidden="true">01</span><h2 id="features-h">Fitur Utama</h2>
       <ul class="features">
-        <li><strong>Single Sign-On (HOP ID)</strong><p>Satu login mencakup seluruh aplikasi HOP. Tiket bertanda tangan dan logout berantai menjaga konsistensi sesi.</p></li>
+        <li><strong>Single Sign-On (HOP ID)</strong><p>Satu akun untuk semua aplikasi HOP, dengan email atau Google. Setiap aplikasi menerima tiket bertanda tangan yang berlaku sekali pakai selama dua menit. Keluar di hub juga mengakhiri sesi Anda di aplikasi.</p></li>
         <li><strong>Peluncur aplikasi</strong><p>Peluncur, sidebar, dan footer hanya menampilkan aplikasi yang berjalan di hub ini, masing-masing dengan alamatnya sendiri. Pindah antaraplikasi cukup satu klik.</p></li>
-        <li><strong>Arsitektur Basis Data Bersama</strong><p>Satu basis data MySQL atau SQLite menyimpan kredensial dengan tabel migrasi terpisah per aplikasi.</p></li>
-        <li><strong>Keamanan Akun Tangguh</strong><p>Hashing Argon2id, autentikasi dua faktor TOTP, proteksi bot Cloudflare Turnstile, dan verifikasi email.</p></li>
+        <li><strong>Basis data bersama</strong><p>Hub, LinkHop, dan BioHop memakai satu basis data MySQL, MariaDB, atau SQLite, masing-masing dengan tabel migrasi sendiri. Setiap aplikasi lain punya file SQLite sendiri.</p></li>
+        <li><strong>Keamanan akun</strong><p>Kata sandi disimpan sebagai hash lambat (bcrypt). Ada kode dua langkah dengan kode pemulihan, Cloudflare Turnstile setelah kuncinya Anda isi, dan konfirmasi alamat email. Alamat lama dapat membatalkan perubahan email selama 7 hari.</p></li>
         <li><strong>Pemeriksaan kesehatan aplikasi</strong><p>Hub memeriksa kesehatan dan waktu respons setiap aplikasi yang terhubung tanpa membuka rahasianya. Pemilik bisa melihat hasilnya di Admin → Aplikasi.</p></li>
         <li><strong>Aset keluarga bersama</strong><p>Logo, font Inter, Instrument Serif, dan JetBrains Mono, serta ubin 3D disertai hash SRI. Hub yang dipasang sendiri menyajikannya dari /hop-assets/ miliknya, bukan dari hel.ink.</p></li>
-        <li><strong>Kunci API</strong><p>Buat kunci untuk LinkHop dan PixelHop di hub, pilih apa yang boleh dilakukan tiap kunci dan berapa lama berlakunya, lalu cabut di daftar yang sama.</p></li>
+        <li><strong>Kunci API</strong><p>Kunci untuk LinkHop dan PixelHop dibuat di hub; satu kunci bisa berlaku untuk keduanya. Tiap kunci hanya bisa melakukan yang Anda izinkan, bisa punya tanggal berakhir, dan dicabut di daftar yang sama.</p></li>
         <li><strong>Bisa dipasang sendiri</strong><p>Gratis dan open source. install-family.sh menampilkan daftar aplikasi yang bisa dipasang bersama hub, dan php artisan hop:app-add, hop:app-remove, serta hop:apps dipakai untuk menambah, menghapus, dan melihat daftar aplikasi nanti. Seluruh keluarga HOP muat di satu VPS.</p></li>
       </ul>
     </section>
@@ -113,7 +113,7 @@
       </details>
       <details>
         <summary>Bagaimana cara kerja logout tunggal?</summary>
-        <p>Keluar dari hub akan mengakhiri sesi lokal dan mengirimkan sinyal logout berantai ke aplikasi yang terhubung.</p>
+        <p>Saat Anda keluar dari hub, sesi Anda di sana berakhir, dan hub memberi tahu setiap aplikasi yang terhubung untuk mengakhiri sesinya juga.</p>
       </details>
       <details>
         <summary>Apakah HEL.ink bersifat open source?</summary>

@@ -1,6 +1,6 @@
 # Self-hosting the HOP family
 
-Every piece of HOP is in a public repository under [github.com/navi-crwn](https://github.com/navi-crwn). You need no private repository, no access token and no account on hel.ink. Run one app on its own, or the whole family on your own domain.
+Every piece of HOP is in a public repository under [github.com/navi-crwn](https://github.com/navi-crwn). You need no private repository, no access token and no account on hel.ink. Run one app with its hub, or the whole family on your own domain.
 
 The short version for one computer or a small server:
 
@@ -26,16 +26,18 @@ It installs the hub and the apps you pick, each in its own folder, already conne
 
 ## What each app needs
 
-| App | HOP ID hub | Database | Imperium | Runs alone? |
+| App | HOP ID hub | Database | Imperium | Accounts |
 | --- | --- | --- | --- | --- |
-| Hub (HEL.ink) | is the hub | SQLite, MySQL or MariaDB | optional | yes: accounts and the launcher |
-| LinkHop | **required**: accounts live in the hub | **the hub's database** | optional, but its admin pages live there | no |
-| BioHop | **required**: accounts live in the hub | **the hub's database** | optional, but its admin pages live there | no |
-| PixelHop | optional: "Sign in with HOP ID" | its own SQLite | optional, but its admin pages live there; needs the hub | yes, with its own accounts |
-| NoteHop | optional: "Sign in with HOP ID" | its own SQLite | optional; needs the hub | yes, with its own accounts |
-| FileHop | optional: "Sign in with HOP ID" | its own SQLite | optional; needs the hub | yes, with no accounts at all |
-| PayHop | optional: "Sign in with HOP ID" (saved payment methods and history need it) | its own SQLite | optional; needs the hub | yes, with no accounts at all |
-| Imperium | **required**: sign-in and the list of apps come from the hub | its own SQLite | is the admin panel | no |
+| Hub (HEL.ink) | is the hub | SQLite, MySQL or MariaDB | optional | everybody's; the hub alone gives accounts and the launcher |
+| LinkHop | **required** | **the hub's database** | optional, but its admin pages live there | the hub's |
+| BioHop | **required** | **the hub's database** | optional, but its admin pages live there | the hub's |
+| PixelHop | installed with one | its own SQLite | optional, but its admin pages live there | "Sign in with HOP ID" |
+| NoteHop | installed with one | its own SQLite | optional | "Sign in with HOP ID" |
+| FileHop | installed with one | its own SQLite | optional | "Sign in with HOP ID"; converting needs no account |
+| PayHop | installed with one | its own SQLite | optional | "Sign in with HOP ID"; only saved payment methods and history need it |
+| Imperium | **required**: sign-in and the list of apps come from the hub | its own SQLite | is the admin panel | the hub's admins |
+
+A PixelHop, NoteHop, FileHop or PayHop that was installed without a hub earlier keeps running, and `./update.sh` updates it and offers to join one.
 
 LinkHop and BioHop share the hub's database: the hub owns the account tables (`users`, `api_tokens`, …), and each app runs only its own migrations, each with its own migrations table (`DB_MIGRATIONS_TABLE`).
 
@@ -45,7 +47,7 @@ API keys are made at the hub. LinkHop reads them in the shared database and Pixe
 
 - **hop/auth, hop/ui, hop/safety.** LinkHop and BioHop list these public GitHub repositories in `composer.json`, so `composer install` fetches them with no token. The hub carries its own copies under `packages/`.
 - **Family assets (fonts, the floating app tiles, app marks).** The hub serves them under `/hop-assets/`. A hub that does not run on hel.ink also uses that copy for its own pages, so they make no request to hel.ink (set `HOP_ASSETS_BASE` in the hub's `.env` to change the address, or to an empty value to load them from hel.ink). The apps link to the copies on `https://hel.ink/hop-assets/` with integrity hashes and also bundle the manifest, so nothing has to be installed for them. If a visitor's browser cannot reach hel.ink, pages still work, with system fonts and without the floating tiles.
-- **Imperium.** The admin panel for the whole family: users, content, abuse reports, settings, health, backups and error reports. LinkHop, BioHop and PixelHop moved their admin pages there. Without Imperium their `/admin` shows a page that says so. You can still manage accounts in the hub's own admin pages (`/admin` on the hub) and use each app's command line (`php artisan …`, `pixelhop user add …`, `notehop takedown …`) and signed API. Imperium is only useful together with a hub.
+- **Imperium.** The admin panel for the whole family: users, content, abuse reports, settings, health and error reports. It can lock, suspend, sign out or delete an account in PixelHop, sign out, reset or delete one in NoteHop, and list every NoteHop account, also those without a HOP ID. It can mark pictures, albums and notes as adult or sensitive, and block a file in PixelHop so it cannot be uploaded again. Its repository also has the backup scripts of the hel.ink server. LinkHop, BioHop and PixelHop moved their admin pages there. Without Imperium their `/admin` shows a page that says so. You can still manage accounts in the hub's own admin pages (`/admin` on the hub) and use each app's command line (`php artisan …`, `pixelhop user add …`, `notehop takedown …`) and signed API. Imperium is only useful together with a hub.
 
 ## Install order
 
@@ -143,6 +145,8 @@ At the hub, set `HOP_CONTROL_URL` and `HOP_SSO_SECRET_IMPERIUM`, then run the se
 
 The Feedback form at `/feedback` is on by default and only works once Imperium is registered as above, because Imperium is where the reports are read. Set `HOP_FEEDBACK_ENABLED=false` to switch it off: the page then answers not found and the hub shows no link to it. Screenshots are kept on the private disk in `storage/app/private/feedback` (never on a public address); `HOP_FEEDBACK_MAX_MB` (1024 by default) limits that folder, and over it a report is kept without its picture. Back up that folder together with the database if you want to keep screenshots: `scripts/backup.sh` copies only the database. The daily `hop:prune-logs` empties the IP address after 30 days and deletes finished reports after 180 days and any report after 365 days. It also forgets an old e-mail address 7 days after a change and a released username after 90 days.
 
+The name of a deleted short link or bio page is held for 90 days, so nobody else can take over an address that people already know. Its owner can use it again at once. After an account is deleted, its names are closed to everybody for that time. `RETIRED_SLUG_DAYS` changes the period for short links: set the same value in LinkHop and in the hub. For bio pages it is always 90 days.
+
 When an app does not accept a deletion, a suspension or a revoked key, or is switched off at that moment, the hub keeps it and `hop:events-retry` sends it again every day at 04:30. Every ten minutes `hop:events-retry --untried` looks for one that was saved but never reached the queue, for example because the server stopped at that moment. This works the same with every queue driver. Admin → Accounts shows what is waiting, and `hop:watch` prints it. Deleting the app from the hub drops what waits for it. If you removed the data in the app by hand, run `php artisan hop:events-retry --forget=<app>`. The daily `hop:prune-logs` also deletes failed background jobs after 30 days, never an undelivered deletion.
 
 Imperium is a control panel: keep it off the open internet (a VPN such as Tailscale or WireGuard, or an access proxy) and serve it over HTTPS. `deploy/imperium.service` is a hardened systemd unit you can reuse. The other files in `deploy/` and `scripts/` (nginx for `imperium.hel.ink`, the Cloudflare tunnel, `tahap*.sh`, `deploy-*.sh`, `hop-backup.sh`) are the hel.ink production setup: read them as examples, not as an installer.
@@ -192,6 +196,6 @@ X-HOP-App: {app}  (plus X-HOP-Timestamp, X-HOP-Nonce, X-HOP-Signature)
 
 ## Running one app, or the family
 
-- **One app.** NoteHop, PixelHop, FileHop and PayHop run alone with `./install.sh` (the default is no hub). LinkHop and BioHop need a hub; `./install.sh --hub new` installs one next to them.
+- **One app.** Every app needs a hub. `./install.sh` in the app's repository installs one next to it (`--hub new`, the default) or joins a hub you already run (`--hub existing`). Installing an app without a hub is no longer possible.
 - **The family.** `install-family.sh` installs the hub and the apps you choose under one folder and writes `start-all.sh`. On a server, put each app behind your web server on its own host name, and use the same `HOP_SSO_SECRET` in the hub, LinkHop and BioHop.
 - **Updates.** Each app has `./update.sh`; the hub and the Laravel apps run their migrations on update.

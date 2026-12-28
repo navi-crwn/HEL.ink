@@ -38,16 +38,19 @@ Portail central de comptes, authentification unique HOP ID et répertoire de la 
 
 ## Fonctionnalités
 
-- **Authentification unique (HOP ID)**: Une seule connexion pour toutes les applications HOP avec tickets signés et déconnexion en chaîne.
-- **Lanceur d'applications unifié**: Passez de LinkHop à BioHop, PixelHop, NoteHop, FileHop et PayHop en un clic depuis n'importe où.
-- **Base de données partagée**: Une base MySQL ou SQLite stocke les identités avec des tables de migration dédiées par application.
-- **Sécurité robuste des comptes**: Hachage Argon2id, 2FA TOTP, protection Cloudflare Turnstile et vérification des e-mails.
+- **Une seule connexion (HOP ID)** : un compte ouvre LinkHop, BioHop, PixelHop, NoteHop, FileHop et PayHop, avec une adresse e-mail ou Google. Chaque app reçoit un ticket signé, valable une fois et pendant deux minutes. Se déconnecter du hub ferme aussi vos sessions dans les apps.
+- **Lanceur d'applications** : le tableau de bord, la barre latérale et le pied de page affichent les apps de ce hub.
+- **Sécurité du compte** : les mots de passe sont stockés sous forme de hachages lents (bcrypt, le réglage par défaut de Laravel). S'y ajoutent les codes à deux facteurs avec codes de récupération, la liste des cinq dernières connexions et Cloudflare Turnstile dès que vous indiquez ses clés. Une nouvelle adresse e-mail doit être confirmée, et l'ancienne peut annuler le changement pendant 7 jours.
 - **Passerelle SSO, CSP et UI partagée**: chaque page est servie avec une Content-Security-Policy (avec nonce sur les pages de l'app), le transfert SSO est signé et vérifié par les apps, et les boîtes de dialogue ainsi que les menus de langue et de compte viennent du paquet partagé HopUI.
 - **Un standard de contrôles**: champs, sélecteurs et boutons partagent un rayon et une hauteur (jetons `--hop-ctl-*`), texte de 16 px et cibles tactiles de 44 px sur mobile, et une mise en page statique avec mouvement réduit.
-- **Surveillance des services en direct**: Vérifications de santé automatisées et suivi de la latence sans exposition de secrets.
-- **Ressources centrales de la famille**: Logos officiels, polices et cartes 3D flottantes servis depuis hel.ink avec hachages SRI.
-- **Jetons d'API avec permissions ciblées**: Générez des jetons pour la communication inter-applications et l'automatisation des développeurs.
-- **Entièrement auto-hébergeable**: 100 % gratuit et open source. Lancez le hub seul ou hébergez tout l'écosystème sur un unique VPS.
+- **Base de données** : le hub, LinkHop et BioHop partagent une base MySQL, MariaDB ou SQLite, chacun avec sa propre table de migrations (`migrations_hub` pour le hub). Chaque autre app a son propre fichier SQLite.
+- **Contrôles de santé** : le hub vérifie chaque app une fois par minute et affiche le résultat sur `/status`. Après trois échecs de suite, il envoie un e-mail ou un message Telegram, si vous l'avez configuré.
+- **Ressources de la famille** : les logos, les polices Inter, Instrument Serif et JetBrains Mono et les tuiles 3D, avec des hachages SRI. Votre propre hub les sert depuis `/hop-assets/` ; sur hel.ink, elles sont à l'adresse `hel.ink/hop-assets/`.
+- **Clés d'API** : elles se créent au hub, et une même clé peut servir pour LinkHop et PixelHop. Vous choisissez ce que chaque clé peut faire et sa durée, et vous la révoquez dans la même liste ([docs/api-keys.md](docs/api-keys.md), en anglais).
+- **Annonces et commentaires** : une annonce écrite au hub s'affiche aussi dans les apps (flux : `/announcements.json`). Le formulaire `/feedback` accepte une capture d'écran facultative ; les messages se lisent dans Imperium.
+- **Export et suppression** : chacun télécharge les données de son compte en JSON et trouve sur la même page les exports des apps. Supprimer un compte efface ses données dans chaque app ; le hub répète le message jusqu'à ce que chacune l'ait accepté. Les noms des liens courts et des pages bio supprimés restent bloqués pendant 90 jours.
+- **Pages d'administration** : comptes, annonces et apps, sur `/admin`.
+- **Libre et open source** : licence MIT, neuf langues.
 
 <a id="run"></a>
 
@@ -73,10 +76,10 @@ php artisan serve
 HOP ID est le service central d'authentification de la famille HOP. Un seul compte ouvre l'accès à toutes les applications.
 
 **Puis-je utiliser le hub sans les autres applications ?**
-Oui. Le hub peut fonctionner de manière autonome comme fournisseur d'identité et annuaire.
+Oui. Le hub seul fournit les comptes, la connexion et le lanceur. L'inverse ne marche pas : chaque app a besoin d'un hub, et son installateur en crée un ou rejoint le vôtre.
 
 **Comment fonctionne la déconnexion unique ?**
-Vous déconnecter du hub détruit votre session locale et transmet un signal de déconnexion aux apps connectées.
+Vous déconnecter du hub y ferme votre session, et le hub demande à chaque app connectée de fermer aussi la sienne.
 
 **HEL.ink est-il open source ?**
 Oui, HEL.ink et toutes les applications publiques de HOP sont publiées sous licence MIT.
@@ -93,12 +96,12 @@ Tout ce dont HEL.ink a besoin se trouve dans des dépôts publics : aucun dépô
 | [HEL.ink](https://github.com/navi-crwn/HEL.ink) (hub, HOP ID) | Ce dépôt | Comptes et connexion pour toutes les apps |
 | [hop/auth](https://github.com/navi-crwn/hop-auth), [hop/ui](https://github.com/navi-crwn/hop-ui), [hop/safety](https://github.com/navi-crwn/hop-safety) | Fournis dans `packages/` | Code PHP partagé : connexion, interface, sécurité des liens |
 | [Imperium](https://github.com/navi-crwn/Imperium) | Facultatif | Panneau d'administration de toute la famille ; nécessite le hub |
-| Polices et tuiles de la famille | Rien à installer : chargés depuis `hel.ink/hop-assets` | Sans hel.ink : polices système, pas de tuiles flottantes |
+| Polices et tuiles de la famille | Incluses : votre hub les sert depuis son propre `/hop-assets/` | L'apparence commune à toutes les apps |
 
 - **Ordre d'installation** : d'abord ce hub, puis les apps, puis Imperium si vous le voulez. Enregistrez les apps avec `php artisan db:seed --class='Database\Seeders\HopAppsSeeder' --force`. [`install-family.sh`](install-family.sh) fait tout d'un coup.
 - **Réglages minimaux** : `APP_URL`, `HUB_HOST`, `HOP_SSO_SECRET`, `DB_*`, `LINKHOP_URL` … `PAYHOP_URL` (une par app); avec Imperium: `HOP_CONTROL_URL`, `HOP_SSO_SECRET_IMPERIUM`.
 - **Seul ou en famille** : le hub seul fournit les comptes, la connexion et le lanceur ; le README de chaque app indique ce dont elle a besoin en plus.
-- **Sans Imperium** : le hub garde ses propres pages d'administration des comptes (`/admin`) ; Imperium ajoute le contenu, les signalements et l'état des apps.
+- **Sans Imperium** : le hub garde ses propres pages d'administration pour les comptes, les annonces et les apps (`/admin`). Imperium ajoute le contenu, les signalements, les réglages et l'état des apps, les actions sur les comptes dans PixelHop et NoteHop, la liste des comptes NoteHop, les avertissements de contenu et le blocage d'un fichier dans PixelHop.
 <!-- self-hosting:end -->
 
 ## La famille HOP
@@ -123,7 +126,7 @@ Les modifications sont listées dans [CHANGELOG.md](CHANGELOG.md).
 
 ## Aide et support
 
-Vous avez trouvé un bogue ou avez besoin d'aide ? Ouvrez un ticket sur <a href="https://github.com/navi-crwn/HEL.ink/issues">GitHub Issues</a>ou soumettez une pull request.
+Vous avez trouvé un bogue ou avez besoin d'aide ? Ouvrez un ticket sur <a href="https://github.com/navi-crwn/HEL.ink/issues">GitHub Issues</a> ou soumettez une pull request.
 
 ---
 

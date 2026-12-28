@@ -38,16 +38,19 @@ curl -fsSL https://raw.githubusercontent.com/navi-crwn/HEL.ink/main/install.sh |
 
 ## 功能特性
 
-- **单点登录 (HOP ID)**: 一次登录覆盖所有 HOP 应用。签名凭证与链式登出确保会话一致。
-- **统一应用启动器**: 随时随地一键在 LinkHop、BioHop、PixelHop、NoteHop、FileHop 和 PayHop 间切换。
-- **共享数据库架构**: 共享单个 MySQL 或 SQLite 数据库存储身份，各应用独立的迁移账本避免冲突。
-- **严格的安全防护**: Argon2id 哈希、TOTP 双重认证、Cloudflare Turnstile 防护与邮箱验证。
+- **一次登录 (HOP ID)**: 一个账户即可使用 LinkHop、BioHop、PixelHop、NoteHop、FileHop 和 PayHop，可用邮箱或 Google 登录。每个应用会收到一张签名票据，只能使用一次，有效期两分钟。在中心退出登录也会结束你在各应用中的会话。
+- **应用启动器**: 控制台、侧边栏和页脚会列出本中心运行的应用。
+- **账户安全**: 密码以慢速哈希保存（bcrypt，Laravel 的默认设置）。支持带恢复码的双重验证、最近五次登录记录，填写密钥后还可启用 Cloudflare Turnstile。新邮箱需要确认，原邮箱可在 7 天内撤销更改。
 - **SSO 网关、CSP 与共享界面**: 每个页面都带有 Content-Security-Policy（应用页面使用 nonce），SSO 交接经过签名并由各应用验证，对话框以及语言和账号菜单来自共享的 HopUI 包。
 - **统一的控件标准**: 输入框、下拉框和按钮共用同一圆角和高度（`--hop-ctl-*` 令牌），手机上为 16 px 文字和 44 px 触控区域，减少动态效果时为静态布局。
-- **实时看门狗监测**: 自动健康监测与延迟监控，零密钥泄露。
-- **集中式家族资产**: 官方图标、家族字体（Syne、Plus Jakarta Sans）和 3D 浮动卡片由 hel.ink 提供 SRI 支持。
-- **细粒度 API 令牌**: 生成带权限范围的令牌，用于应用间通信与开发者自动化。
-- **完全开源与自建**: 100% 自由开源。可独立运行 hub，也可在单个 VPS 上部署整个 HOP 生态。
+- **数据库**: 中心、LinkHop 和 BioHop 共用一个 MySQL、MariaDB 或 SQLite 数据库，各有自己的迁移表（中心为 `migrations_hub`）。其他每个应用各有自己的 SQLite 文件。
+- **健康检查**: 中心每分钟检查一次每个应用，并在 `/status` 显示结果。连续三次失败后，如果已配置，会发送邮件或 Telegram 消息。
+- **家族资产**: 图标、Inter、Instrument Serif 和 JetBrains Mono 字体以及 3D 图块，均带 SRI 哈希。自建中心从自己的 `/hop-assets/` 提供；在 hel.ink 上位于 `hel.ink/hop-assets/`。
+- **API 密钥**: 在中心创建，一个密钥可同时用于 LinkHop 和 PixelHop。你可以设定每个密钥的权限和有效期，并在同一列表中撤销（[docs/api-keys.md](docs/api-keys.md)，英文）。
+- **公告与反馈**: 在中心发布的公告也会显示在各应用中（订阅源：`/announcements.json`）。`/feedback` 的反馈表单可附上截图，内容在 Imperium 中查看。
+- **导出与删除**: 用户可将账户数据下载为 JSON，同一页面还有各应用导出的链接。删除账户会删除它在每个应用中的数据；中心会重复发送通知，直到每个应用都已接受。已删除的短链接和个人主页的名称会保留 90 天。
+- **管理页面**: 账户、公告和应用，位于 `/admin`。
+- **免费开源**: MIT 许可证，九种语言。
 
 <a id="run"></a>
 
@@ -73,10 +76,10 @@ php artisan serve
 HOP ID 是 HOP 家族的集中认证系统。拥有一个账户即可使用所有 HOP 应用。
 
 **我能单独运行 Hub 吗？**
-可以。Hub 可以作为独立的账号与目录服务运行，但配合 HOP 应用体验最佳。
+可以。单独的 Hub 就能提供账户、登录和启动器。反过来则不行：每个应用都需要一个 Hub，应用的安装程序会新建一个，或接入你已有的 Hub。
 
 **单点登出如何工作？**
-从 Hub 登出将销毁本地会话，并向所有已连接的应用发送链式登出信号。
+从 Hub 登出会结束你在那里的会话，Hub 还会通知每个已连接的应用也结束会话。
 
 **HEL.ink 是开源的吗？**
 是的，HEL.ink 和所有公开的 HOP 应用均采用宽松的 MIT 许可证。
@@ -93,12 +96,12 @@ HEL.ink 所需的一切都在公开仓库中：不需要私有仓库、令牌或
 | [HEL.ink](https://github.com/navi-crwn/HEL.ink) (中心，HOP ID) | 就是本仓库 | 所有应用的账户与登录 |
 | [hop/auth](https://github.com/navi-crwn/hop-auth), [hop/ui](https://github.com/navi-crwn/hop-ui), [hop/safety](https://github.com/navi-crwn/hop-safety) | 已附带在 `packages/` 中 | 共享 PHP 代码：登录、界面、链接安全 |
 | [Imperium](https://github.com/navi-crwn/Imperium) | 可选 | 整个家族的管理面板；需要中心 |
-| 家族字体与浮动图块 | 无需安装：从 `hel.ink/hop-assets` 加载 | 无法访问 hel.ink 时：使用系统字体，没有浮动图块 |
+| 家族字体与浮动图块 | 已包含：由你的中心从自己的 `/hop-assets/` 提供 | 所有应用共用的外观 |
 
 - **安装顺序**：先装本中心，再装各应用，需要时最后装 Imperium。用 `php artisan db:seed --class='Database\Seeders\HopAppsSeeder' --force` 登记各应用。[`install-family.sh`](install-family.sh) 可一次完成全部步骤。
 - **最少设置**：`APP_URL`, `HUB_HOST`, `HOP_SSO_SECRET`, `DB_*`, `LINKHOP_URL` … `PAYHOP_URL` (每个应用一个); 使用 Imperium 时: `HOP_CONTROL_URL`, `HOP_SSO_SECRET_IMPERIUM`。
 - **单独运行或加入家族**：单独的中心即可提供账户、登录与启动器；各应用的 README 会说明还需要什么。
-- **没有 Imperium 时**：中心保留自己的账户管理页面（`/admin`）；Imperium 另外提供各应用的内容、举报和健康状态。
+- **没有 Imperium 时**：中心保留自己的账户、公告和应用管理页面（`/admin`）。Imperium 另外提供各应用的内容、举报、设置和健康状态，PixelHop 和 NoteHop 中的账户操作，NoteHop 账户列表，内容警告，以及在 PixelHop 中封禁文件。
 <!-- self-hosting:end -->
 
 ## HOP 家族
@@ -123,7 +126,7 @@ HEL.ink 是注重隐私的开源应用家族中心。
 
 ## 帮助与支持
 
-发现问题或需要协助？请在以下地址提交议题： <a href="https://github.com/navi-crwn/HEL.ink/issues">GitHub Issues</a>或提交拉取请求。
+发现问题或需要协助？请在以下地址提交议题： <a href="https://github.com/navi-crwn/HEL.ink/issues">GitHub Issues</a> 或提交拉取请求。
 
 ---
 

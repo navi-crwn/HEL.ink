@@ -1,6 +1,6 @@
 # Legal acceptance gate
 
-This gate records the exact local terms artifact accepted when a **new account** is created. It does not claim legal compliance and does not publish or approve legal wording. No binding legal text is shipped; the registry is empty and the only artifacts under `tests/Fixtures` are synthetic.
+This gate records the exact local terms artifact accepted when a **new account** is created. It does not claim legal compliance and does not approve legal wording. Two texts of hel.ink are registered in `config/legal.php` (`terms-2026-10-31.md` and `terms-2026-11-11.md` in `resources/legal`). None of them is binding until `LEGAL_TERMS_REQUIRED_VERSION` names one; it is empty by default. The artifacts under `tests/Fixtures` are synthetic.
 
 ## Deployment remains inactive by default
 

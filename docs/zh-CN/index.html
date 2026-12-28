@@ -80,13 +80,13 @@
     <section id="features" aria-labelledby="features-h">
       <span class="section-number" aria-hidden="true">01</span><h2 id="features-h">功能特性</h2>
       <ul class="features">
-        <li><strong>单点登录 (HOP ID)</strong><p>一次登录覆盖所有 HOP 应用。签名凭证与链式登出确保会话一致。</p></li>
+        <li><strong>单点登录 (HOP ID)</strong><p>一个账户即可使用所有 HOP 应用，可用邮箱或 Google 登录。每个应用收到一张签名票据，只能使用一次，有效期两分钟。在中心退出登录也会结束你在各应用中的会话。</p></li>
         <li><strong>应用启动器</strong><p>启动器、侧边栏和页脚只列出本 hub 实际运行的应用，并使用各自的地址。一键即可切换。</p></li>
-        <li><strong>共享数据库架构</strong><p>共享单个 MySQL 或 SQLite 数据库存储身份，各应用独立的迁移账本避免冲突。</p></li>
-        <li><strong>严格的安全防护</strong><p>Argon2id 哈希、TOTP 双重认证、Cloudflare Turnstile 防护与邮箱验证。</p></li>
+        <li><strong>共享数据库</strong><p>中心、LinkHop 和 BioHop 共用一个 MySQL、MariaDB 或 SQLite 数据库，各有自己的迁移表。其他每个应用各有自己的 SQLite 文件。</p></li>
+        <li><strong>账户安全</strong><p>密码以慢速哈希（bcrypt）保存。支持带恢复码的双重验证、填写密钥后启用的 Cloudflare Turnstile，以及邮箱确认。原邮箱可在 7 天内撤销邮箱更改。</p></li>
         <li><strong>应用健康检查</strong><p>hub 会检查每个已连接应用的健康状态和响应时间，不会泄露其密钥。所有者可在“管理 → 应用”中查看结果。</p></li>
         <li><strong>共享的家族资源</strong><p>品牌标识、Inter、Instrument Serif 和 JetBrains Mono 字体以及 3D 图块均附带 SRI 校验。自建的 hub 从自己的 /hop-assets/ 提供这些资源，而不是从 hel.ink。</p></li>
-        <li><strong>API 密钥</strong><p>在中心为 LinkHop 和 PixelHop 创建密钥，选择每个密钥的权限和有效期，并在同一列表中撤销。</p></li>
+        <li><strong>API 密钥</strong><p>在中心为 LinkHop 和 PixelHop 创建密钥，一个密钥可同时用于两者。每个密钥只能做你允许的事，可设截止日期，并在同一列表中撤销。</p></li>
         <li><strong>可自建部署</strong><p>免费开源。install-family.sh 会列出可与 hub 一起安装的应用清单；之后可用 php artisan hop:app-add、hop:app-remove 和 hop:apps 添加、移除和列出应用。整个家族可以部署在一台 VPS 上。</p></li>
       </ul>
     </section>
@@ -113,7 +113,7 @@
       </details>
       <details>
         <summary>单点登出如何工作？</summary>
-        <p>从 Hub 登出将销毁本地会话，并向所有已连接的应用发送链式登出信号。</p>
+        <p>在 Hub 退出登录时，你在那里的会话会结束，Hub 还会通知每个已连接的应用也结束会话。</p>
       </details>
       <details>
         <summary>HEL.ink 是开源的吗？</summary>

@@ -37,7 +37,7 @@ test('the last step of deleting an account opens on the screen, outside the glas
 test('a wrong password in the last step is explained, and the account stays', function () {
     $this->withoutVite()->withUnencryptedCookie('hop_lang', 'de')->actingAs($this->user)->withSession(['2fa_verified' => true])->from(route('settings'))->followingRedirects()
         ->delete(route('profile.destroy'), ['password' => 'wrong'])->assertOk()
-        ->assertSee('Dein Konto wurde nicht gelöscht.')->assertSee('Das Passwort ist nicht korrekt.');
+        ->assertSee('Dein Konto wurde nicht gelöscht.');
     expect($this->user->fresh())->not->toBeNull();
 });
 

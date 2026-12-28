@@ -2,7 +2,10 @@
 
 namespace App\Console\Commands;
 
+use App\Models\EmailChange;
 use App\Models\FeedbackReport;
+use App\Models\UsernameHistory;
+use App\Support\Username;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -13,7 +16,7 @@ class PruneLogs extends Command
 {
     protected $signature = 'hop:prune-logs {--days=90 : Delete records older than this many days}';
 
-    protected $description = 'Delete account activity and sign-in records older than the retention period (90 days by default), and apply the Feedback report schedule (IP 30 days, finished 180 days, all 365 days)';
+    protected $description = 'Delete account activity and sign-in records older than the retention period (90 days by default), forget old e-mail changes and released usernames, and apply the Feedback report schedule (IP 30 days, finished 180 days, all 365 days)';
 
     public function handle(): int
     {
@@ -28,6 +31,10 @@ class PruneLogs extends Command
             }
             $this->line(sprintf('%-16s %d deleted', $table, $deleted));
         }
+        // Old addresses and usernames have done their work once nothing can be undone and nobody is held off by them.
+        $this->line(sprintf('%-16s %d deleted', 'email_changes', EmailChange::forgetOld()));
+        $holdDays = max((int) config('hop.username_hold_days', 90), Username::CHANGE_DAYS);
+        $this->line(sprintf('%-16s %d deleted', 'username_history', UsernameHistory::where('released_at', '<', now()->subDays($holdDays))->delete()));
         $this->pruneFeedback();
 
         return self::SUCCESS;

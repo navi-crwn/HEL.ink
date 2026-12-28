@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Jobs\PurgeAppAccount;
 use App\Models\FeedbackReport;
 use App\Models\User;
+use App\Models\UsernameHistory;
 use App\Support\Avatar;
 use App\Support\HopApps;
 use Illuminate\Support\Facades\DB;
@@ -16,7 +17,7 @@ use Illuminate\Support\Facades\Storage;
  * Removes a HOP ID: the hub's own rows (sessions, sign-ins, activity, API
  * tokens, roles), user files (avatars, link QR codes, bio uploads) and the
  * user row. Calls each configured sibling app's `/internal/accounts/{id}` purge
- * endpoint before cascading rows and broadcasts `account.deleted` with the
+ * endpoint before cascading rows, holds the username, and broadcasts `account.deleted` with the
  * collected file paths so apps with separate storage clean up their copies too.
  */
 class UserDeletion
@@ -54,6 +55,7 @@ class UserDeletion
                 }
                 DB::table('bio_pages')->where('user_id', $user->id)->delete();
             }
+            $this->holdUsernames($user);
             $user->delete();
         });
 
@@ -61,6 +63,21 @@ class UserDeletion
             Storage::disk('public')->delete($path);
         }
         $this->deleteUnusedBioFiles($bioFiles);
+    }
+
+    /**
+     * Nobody can take the freed name (or one the account left shortly before) and pass for this person: it stays held
+     * for hop.username_hold_days. Only the name and the date are kept, no trace of whose it was.
+     */
+    private function holdUsernames(User $user): void
+    {
+        $names = UsernameHistory::query()->where('user_id', $user->id);
+        $earned = $user->username !== null && UsernameHistory::earnsHold($user);
+        (clone $names)->where('held', false)->delete();
+        $names->update(['user_id' => null]);
+        if ($earned) {
+            UsernameHistory::create(['user_id' => null, 'username' => $user->username, 'released_at' => now(), 'held' => true]);
+        }
     }
 
     /** The reports this account sent go with it, each with its screenshot (the model removes the file). */

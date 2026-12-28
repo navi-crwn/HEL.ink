@@ -89,7 +89,8 @@ test('sign-in and sign-up count a /64 as one visitor', function () {
     foreach ([1, 2, 3] as $i) {
         $res = vlFrom('2001:db8:5:5::'.$i)->post('/register', ['name' => 'u', 'email' => "u{$i}@example.com", 'password' => 'password', 'password_confirmation' => 'password', 'tos_accepted' => '1']);
     }
-    $res->assertStatus(429);
+    $res->assertSessionHasErrors('email');
+    expect(User::where('email', 'u3@example.com')->exists())->toBeFalse();
 });
 
 test('a plain throttled page counts a /64 as one visitor, and a member by account', function () {

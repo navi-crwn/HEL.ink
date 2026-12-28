@@ -1273,5 +1273,14 @@
     "Open your dashboard": "Dashboard öffnen",
     "Questions? The <a href=\":url\">Help Center</a> has a short guide for every app.": "Fragen? Im <a href=\":url\">Hilfezentrum</a> gibt es eine kurze Anleitung für jede App.",
     "Converting": "Umwandlung",
-    "On your device": "Auf deinem Gerät"
+    "On your device": "Auf deinem Gerät",
+    "Someone asked to reset the password of your HOP ID (:email). It is the one account for :apps.": "Jemand möchte das Passwort deiner HOP ID (:email) zurücksetzen. Dieses eine Konto gilt für :apps.",
+    "Someone asked to reset the password of your HOP ID (:email).": "Jemand möchte das Passwort deiner HOP ID (:email) zurücksetzen.",
+    "Choose a new password": "Neues Passwort wählen",
+    "The link works for :time and only for this address.": "Der Link gilt :time lang und nur für diese Adresse.",
+    "The link works for :time.": "Der Link gilt :time lang.",
+    "If you did not ask for this, you can ignore this email: your password stays as it is.": "Wenn du das nicht warst, kannst du diese E-Mail ignorieren: Dein Passwort bleibt, wie es ist.",
+    "If the button does not work, open this address in your browser:": "Wenn der Button nicht funktioniert, öffne diese Adresse im Browser:",
+    "One HOP ID for :apps.": "Eine HOP ID für :apps.",
+    "Several accounts were just made from your connection. Try again in :time.": "Von deiner Verbindung aus wurden gerade mehrere Konten erstellt. Versuch es in :time noch einmal."
 }

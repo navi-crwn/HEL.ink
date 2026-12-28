@@ -1273,5 +1273,14 @@
     "Open your dashboard": "Открыть панель",
     "Questions? The <a href=\":url\">Help Center</a> has a short guide for every app.": "Есть вопросы? В <a href=\":url\">справочном центре</a> есть короткое руководство по каждому приложению.",
     "Converting": "Конвертация",
-    "On your device": "На вашем устройстве"
+    "On your device": "На вашем устройстве",
+    "Someone asked to reset the password of your HOP ID (:email). It is the one account for :apps.": "Кто-то запросил сброс пароля вашего HOP ID (:email). Это один аккаунт для :apps.",
+    "Someone asked to reset the password of your HOP ID (:email).": "Кто-то запросил сброс пароля вашего HOP ID (:email).",
+    "Choose a new password": "Выбрать новый пароль",
+    "The link works for :time and only for this address.": "Ссылка действует :time и только для этого адреса.",
+    "The link works for :time.": "Ссылка действует :time.",
+    "If you did not ask for this, you can ignore this email: your password stays as it is.": "Если вы этого не запрашивали, не обращайте внимания на это письмо: пароль останется прежним.",
+    "If the button does not work, open this address in your browser:": "Если кнопка не работает, откройте этот адрес в браузере:",
+    "One HOP ID for :apps.": "Один HOP ID для :apps.",
+    "Several accounts were just made from your connection. Try again in :time.": "С вашего подключения только что создано несколько аккаунтов. Подождите: :time."
 }

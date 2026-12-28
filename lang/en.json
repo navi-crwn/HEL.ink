@@ -1273,5 +1273,14 @@
     "Open your dashboard": "Open your dashboard",
     "Questions? The <a href=\":url\">Help Center</a> has a short guide for every app.": "Questions? The <a href=\":url\">Help Center</a> has a short guide for every app.",
     "Converting": "Converting",
-    "On your device": "On your device"
+    "On your device": "On your device",
+    "Someone asked to reset the password of your HOP ID (:email). It is the one account for :apps.": "Someone asked to reset the password of your HOP ID (:email). It is the one account for :apps.",
+    "Someone asked to reset the password of your HOP ID (:email).": "Someone asked to reset the password of your HOP ID (:email).",
+    "Choose a new password": "Choose a new password",
+    "The link works for :time and only for this address.": "The link works for :time and only for this address.",
+    "The link works for :time.": "The link works for :time.",
+    "If you did not ask for this, you can ignore this email: your password stays as it is.": "If you did not ask for this, you can ignore this email: your password stays as it is.",
+    "If the button does not work, open this address in your browser:": "If the button does not work, open this address in your browser:",
+    "One HOP ID for :apps.": "One HOP ID for :apps.",
+    "Several accounts were just made from your connection. Try again in :time.": "Several accounts were just made from your connection. Try again in :time."
 }

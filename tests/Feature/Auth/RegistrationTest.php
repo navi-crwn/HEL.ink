@@ -50,8 +50,22 @@ test('registration is rate limited per ip', function () {
         $this->post('/register', ['name' => 'u', 'email' => "u{$i}@example.com", 'password' => 'password', 'password_confirmation' => 'password', 'tos_accepted' => '1']);
         auth()->logout();
     }
-    $this->post('/register', ['name' => 'u', 'email' => 'u3@example.com', 'password' => 'password', 'password_confirmation' => 'password', 'tos_accepted' => '1'])
-        ->assertStatus(429);
+    // The form comes back with what was typed and says why, instead of a bare error page.
+    $this->from('/register')->post('/register', ['name' => 'u', 'email' => 'u3@example.com', 'password' => 'password', 'password_confirmation' => 'password', 'tos_accepted' => '1'])
+        ->assertRedirect('/register')->assertSessionHasErrors(['email' => 'Several accounts were just made from your connection. Try again in 60 minutes.'])->assertSessionHasInput('email', 'u3@example.com');
+    expect(User::where('email', 'u3@example.com')->exists())->toBeFalse();
+});
+test('mistakes in the sign-up form do not use up the accounts one address may make', function () {
+    config(['abuse.register_per_ip_per_hour' => 1, 'abuse.register_attempts_per_ip_per_hour' => 7]);
+    $form = fn (string $email, array $more = []) => $this->post('/register', $more + ['name' => 'u', 'email' => $email, 'password' => 'password', 'password_confirmation' => 'password', 'tos_accepted' => '1']);
+    foreach (range(1, 5) as $i) {
+        $form('u@example.com', ['password_confirmation' => 'something else'])->assertSessionHasErrors('password');
+    }
+    $form('u@example.com')->assertSessionHasNoErrors()->assertRedirect(route('verification.notice'));
+    auth()->logout();
+    $form('v@example.com')->assertSessionHasErrors('email');
+    // Sending the form over and over still ends on the limit for every press.
+    $form('v@example.com')->assertStatus(429);
 });
 test('sign-up emails are sent after the response, not before it', function () {
     Mail::fake();

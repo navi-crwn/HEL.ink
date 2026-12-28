@@ -1273,5 +1273,14 @@
     "Open your dashboard": "打开控制台",
     "Questions? The <a href=\":url\">Help Center</a> has a short guide for every app.": "有疑问？<a href=\":url\">帮助中心</a>为每个应用提供了简短指南。",
     "Converting": "转换",
-    "On your device": "在你的设备上"
+    "On your device": "在你的设备上",
+    "Someone asked to reset the password of your HOP ID (:email). It is the one account for :apps.": "有人请求重置你的 HOP ID（:email）的密码。这个账户通用于 :apps。",
+    "Someone asked to reset the password of your HOP ID (:email).": "有人请求重置你的 HOP ID（:email）的密码。",
+    "Choose a new password": "设置新密码",
+    "The link works for :time and only for this address.": "链接在:time内有效，且仅适用于此地址。",
+    "The link works for :time.": "链接在:time内有效。",
+    "If you did not ask for this, you can ignore this email: your password stays as it is.": "如果不是你本人操作，请忽略这封邮件，你的密码不会改变。",
+    "If the button does not work, open this address in your browser:": "如果按钮无法使用，请在浏览器中打开此地址：",
+    "One HOP ID for :apps.": "一个 HOP ID 通用于 :apps。",
+    "Several accounts were just made from your connection. Try again in :time.": "你的网络连接刚刚创建了多个账户。请在:time后重试。"
 }

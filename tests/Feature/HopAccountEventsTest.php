@@ -106,6 +106,14 @@ class HopAccountEventsTest extends TestCase
             });
         }
 
+        if (! Schema::hasTable('bio_revisions')) {
+            Schema::create('bio_revisions', function (Blueprint $t) {
+                $t->id();
+                $t->unsignedBigInteger('bio_page_id');
+                $t->longText('snapshot');
+            });
+        }
+
         HopApp::factory()->notehop(self::SECRET)->create(['capabilities' => ['events']]);
         $u = User::factory()->create(['avatar_path' => 'avatars/hub-user.png']);
         Storage::disk('public')->put('avatars/hub-user.png', 'png');
@@ -133,7 +141,11 @@ class HopAccountEventsTest extends TestCase
             'settings' => json_encode(['images' => [['url' => '/storage/bio-images/slide.webp'], ['url' => 'https://example.com/x.png']]]),
         ]);
         DB::table('bio_links')->insert(['bio_page_id' => $pageId, 'content' => 'bio-audio/song.mp3']);
-        $bioFiles = ['bio-images/bg1.jpg', 'bio-images/cover.webp', 'bio-images/og.webp', 'bio-icons/fav.png', 'bio-thumbnails/thumb1.png', 'bio-files/menu.pdf', 'bio-images/slide.webp', 'bio-audio/song.mp3'];
+        DB::table('bio_revisions')->insert(['bio_page_id' => $pageId, 'snapshot' => json_encode([
+            'page' => ['avatar_url' => '/storage/avatars/older.webp', 'qr_settings' => ['image' => 'qr-logos/old.png']],
+            'blocks' => [['content' => 'bio-files/old.pdf', 'settings' => ['images' => [['url' => 'bio-images/old-slide.webp']]]]],
+        ])]);
+        $bioFiles = ['avatars/older.webp', 'qr-logos/old.png', 'bio-files/old.pdf', 'bio-images/old-slide.webp', 'bio-images/bg1.jpg', 'bio-images/cover.webp', 'bio-images/og.webp', 'bio-icons/fav.png', 'bio-thumbnails/thumb1.png', 'bio-files/menu.pdf', 'bio-images/slide.webp', 'bio-audio/song.mp3'];
 
         app(UserDeletion::class)->delete($u);
 

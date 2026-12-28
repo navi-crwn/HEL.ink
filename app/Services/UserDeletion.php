@@ -15,11 +15,12 @@ use Illuminate\Support\Facades\Storage;
 
 /**
  * Removes a HOP ID: the hub's own rows (sessions, sign-ins, activity, API
- * tokens, roles), user files (avatars, link QR codes) and the user row.
- * The files of bio pages are BioHop's, on its own disk: the hub only lists them,
- * all of them, because the rows that name them are gone when a repeat arrives. Calls each configured sibling app's `/internal/accounts/{id}` purge
- * endpoint before cascading rows and broadcasts `account.deleted` with the
- * collected file paths so apps with separate storage clean up their copies too.
+ * tokens, roles), user files (avatars, link QR codes) and the user row. The
+ * files of bio pages are BioHop's, on its own disk: the hub only lists them,
+ * all of them, for a repeat that arrives after the rows are gone. Calls each
+ * configured sibling app's `/internal/accounts/{id}` purge endpoint before
+ * cascading rows and broadcasts `account.deleted` with the collected file paths
+ * so apps with separate storage clean up their copies too.
  */
 class UserDeletion
 {
@@ -90,40 +91,51 @@ class UserDeletion
         return array_values(array_unique($out));
     }
 
-    /** Every file the account's bio pages and blocks refer to (the same columns as BioHop's BioUploads). @return list<string> */
+    /**
+     * Every file the account's bio pages, their blocks and their saved versions refer to: the same places as BioHop's
+     * BioUploads::ofPage. BioHop cannot look them up itself after the deletion, because bio_pages goes with the users
+     * row (a cascading foreign key).
+     *
+     * @return list<string>
+     */
     private function collectBioFiles(int $userId): array
     {
         if (! Schema::hasTable('bio_pages')) {
             return [];
         }
-        $rawPaths = [];
-        $pages = DB::table('bio_pages')->where('user_id', $userId)->get();
+        $decode = fn (mixed $json): array => is_array($json) ? $json : (array) json_decode((string) $json, true);
+        $ofPage = function (array $page) use ($decode): array {
+            $qr = $decode($page['qr_settings'] ?? null);
+
+            return [...array_map(fn (string $c) => $page[$c] ?? null, ['avatar_url', 'background_image', 'background_value', 'cover_image', 'og_image', 'favicon']), $qr['image'] ?? null, $qr['logo_url'] ?? null];
+        };
+        $ofBlock = fn (array $block): array => [
+            $block['thumbnail_url'] ?? null, $block['custom_icon'] ?? null, $block['content'] ?? null,
+            ...array_map(fn ($image) => is_array($image) ? ($image['url'] ?? null) : null, array_values((array) ($decode($block['settings'] ?? null)['images'] ?? []))),
+        ];
+
+        $found = [];
         $pageIds = [];
-        foreach ($pages as $page) {
+        foreach (DB::table('bio_pages')->where('user_id', $userId)->get() as $page) {
             $pageIds[] = $page->id;
-            $rawPaths[] = $page->avatar_url ?? null;
-            foreach (['background_image', 'background_value', 'cover_image', 'og_image', 'favicon'] as $column) {
-                $rawPaths[] = $page->{$column} ?? null;
-            }
-            if (! empty($page->qr_settings)) {
-                $qr = is_string($page->qr_settings) ? (json_decode($page->qr_settings, true) ?: []) : (array) $page->qr_settings;
-                $rawPaths[] = $qr['image'] ?? null;
-                $rawPaths[] = $qr['logo_url'] ?? null;
-            }
+            array_push($found, ...$ofPage((array) $page));
         }
         if ($pageIds !== [] && Schema::hasTable('bio_links')) {
-            foreach (DB::table('bio_links')->whereIn('bio_page_id', $pageIds)->get() as $link) {
-                $rawPaths[] = $link->thumbnail_url ?? null;
-                $rawPaths[] = $link->custom_icon ?? null;
-                $rawPaths[] = $link->content ?? null;
-                $settings = json_decode((string) ($link->settings ?? ''), true);
-                foreach ((array) ($settings['images'] ?? []) as $image) {
-                    $rawPaths[] = is_array($image) ? ($image['url'] ?? null) : null;
+            foreach (DB::table('bio_links')->whereIn('bio_page_id', $pageIds)->get() as $block) {
+                array_push($found, ...$ofBlock((array) $block));
+            }
+        }
+        if ($pageIds !== [] && Schema::hasTable('bio_revisions')) {
+            foreach (DB::table('bio_revisions')->whereIn('bio_page_id', $pageIds)->select(['id', 'snapshot'])->lazyById(10) as $version) {
+                $snapshot = $decode($version->snapshot);
+                array_push($found, ...$ofPage((array) ($snapshot['page'] ?? [])));
+                foreach ((array) ($snapshot['blocks'] ?? []) as $block) {
+                    array_push($found, ...$ofBlock((array) $block));
                 }
             }
         }
         $out = [];
-        foreach ($rawPaths as $raw) {
+        foreach ($found as $raw) {
             $path = preg_replace('#^/?storage/#', '', trim(is_scalar($raw) ? (string) $raw : ''));
             if (preg_match('#^(avatars|bio-images|bio-thumbnails|bio-icons|qr-logos|bio-audio|bio-files)/[A-Za-z0-9._-]+$#', (string) $path)) {
                 $out[] = $path;

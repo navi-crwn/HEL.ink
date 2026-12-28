@@ -122,12 +122,16 @@ final class FamilyStory
             if (! ($app['public'] ?? false) || ! isset($text[$slug]) || ! Apps::installed($slug)) {
                 continue;
             }
+            // The texts name addresses of hel.ink; on a hub of your own they name yours.
+            array_walk_recursive($text[$slug], function (string &$words) {
+                $words = hop_own_hosts($words);
+            });
             $url = Apps::isProduction() ? $app['url'] : rtrim((string) config('hop.apps.'.$slug.'.url', $app['url']), '/');
             $out[$slug] = $text[$slug] + [
                 'slug' => $slug,
                 'name' => $app['name'],
                 'url' => $url,
-                'public_prefix' => Apps::isProduction() ? ($app['public_prefix'] ?? $app['url']) : $url,
+                'public_prefix' => Apps::isProduction() ? ($app['public_prefix'] ?? $app['url']) : $url.(parse_url($app['public_prefix'] ?? '', PHP_URL_PATH) ?: '/'),
                 'host' => parse_url($url, PHP_URL_HOST),
                 'mark' => $app['icons']['mark']['url'],
                 'color' => $app['color'] ?? '#6366f1',

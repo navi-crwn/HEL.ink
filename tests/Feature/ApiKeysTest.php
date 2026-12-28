@@ -68,7 +68,7 @@ test('an account can have ten keys; expired keys and keys an app made do not cou
     expect(ApiToken::activeKeys($user->id)->count())->toBe(10);
 
     // Room again after a revoke, and another account is not affected.
-    $this->deleteJson('/api-tokens/'.$user->apiTokens()->first()->id)->assertOk()->assertJsonPath('active', 9);
+    $this->deleteJson('/api-tokens/'.ApiToken::activeKeys($user->id)->value('id'))->assertOk()->assertJsonPath('active', 9);
     makeKey($this, $user)->assertOk();
     makeKey($this, User::factory()->create())->assertOk();
 });

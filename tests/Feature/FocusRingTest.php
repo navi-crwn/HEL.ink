@@ -17,13 +17,25 @@ test('the keyboard ring is solid and strong enough in every theme and colour set
     expect($css)->toContain(':focus-visible { outline: 2px solid var(--hop-focus); outline-offset: 2px; }');
     // the lightest and the darkest place of each theme (page, card, tinted card)
     $grounds = [':root' => ['#ffffff', '#dee2f0'], '.dark' => ['#080b18', '#242b45'], 'mist' => ['#ffffff', '#dde2f1'], 'sand' => ['#ffffff', '#ece2d6'], 'dark mist' => ['#0d1120', '#262e4a'], 'dark sand' => ['#17110d', '#3a2e25']];
-    $rules = [':root' => '/^:root \{ --hop-focus: (#\w{6}); \}/m', '.dark' => '/\.dark \{ --hop-focus: (#\w{6}); \}/', 'mist' => '/^:root\[data-palette="mist"\] \{ --hop-focus: (#\w{6}); \}/m', 'sand' => '/^:root\[data-palette="sand"\] \{ --hop-focus: (#\w{6}); \}/m',
+    $rules = [':root' => '/^:root \{ --hop-focus: (#\w{6}); \}/m', '.dark' => '/^:root\.dark \{ --hop-focus: (#\w{6}); \}/m', 'mist' => '/^:root\[data-palette="mist"\] \{ --hop-focus: (#\w{6}); \}/m', 'sand' => '/^:root\[data-palette="sand"\] \{ --hop-focus: (#\w{6}); \}/m',
         'dark mist' => '/^:root\.dark\[data-palette="mist"\] \{ --hop-focus: (#\w{6}); \}/m', 'dark sand' => '/^:root\.dark\[data-palette="sand"\] \{ --hop-focus: (#\w{6}); \}/m'];
     foreach ($grounds as $theme => $colours) {
         expect(preg_match($rules[$theme], $css, $m))->toBe(1);
         foreach ($colours as $ground) {
             [$a, $b] = [ringLuminance($m[1]) + 0.05, ringLuminance($ground) + 0.05];
             expect(max($a, $b) / min($a, $b))->toBeGreaterThan(3.0, "{$theme} on {$ground}");
+        }
+    }
+});
+
+test('the colour of the ring belongs to the page, not to an element that is called "dark"', function () {
+    // The filled buttons of the home page are "h-pill dark", also on the light page: there the ring for the dark theme is too pale.
+    expect($this->withoutVite()->get('/')->assertOk()->getContent())->toContain('class="h-pill dark"');
+    preg_match_all('/^([^{}\/|*]+)\{[^}]*--hop-focus:/m', file_get_contents(resource_path('css/focus.css')), $m);
+    expect($m[1])->toHaveCount(6);
+    foreach ($m[1] as $selectors) {
+        foreach (explode(',', $selectors) as $selector) {
+            expect(trim($selector))->toStartWith(':root');
         }
     }
 });

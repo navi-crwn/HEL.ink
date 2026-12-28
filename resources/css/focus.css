@@ -2,9 +2,10 @@
 | The frame around the element that has the keyboard: one solid line of 2 px, the same on every page. Its colour stands
 | out at 3:1 or more from every background of the theme; it is an outline, so it also shows in forced-colours mode.
 | Fields show the line on their own border. Only :focus-visible, so nothing changes for the mouse.
+| The dark theme is :root.dark: "dark" alone is also the filled button of the home page (.h-pill.dark), on a light page.
 */
 :root { --hop-focus: #5457e5; }
-:root.dark, .dark { --hop-focus: #a5b4fc; }
+:root.dark { --hop-focus: #a5b4fc; }
 :root[data-palette="mist"] { --hop-focus: #4f5bd5; }
 :root[data-palette="sand"] { --hop-focus: #b4532a; }
 :root.dark[data-palette="mist"] { --hop-focus: #9aaeff; }

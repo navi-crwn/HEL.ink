@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\User;
 use App\Services\AccountSessions;
+use App\Services\ApiKeys;
 use App\Support\Input;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\RedirectResponse;
@@ -63,7 +64,8 @@ class NewPasswordController extends Controller
                 // Reading the reset mail proves the address. If the sign-up had never been verified, whoever made it
                 // may have set up more than a password: that goes too, so the reader of the mail is alone in the account.
                 $wasUnverified = ! $user->hasVerifiedEmail();
-                DB::transaction(function () use ($user, $request, $wasUnverified) {
+                $keys = DB::transaction(function () use ($user, $request, $wasUnverified) {
+                    $deleted = 0;
                     $user->forceFill([
                         'password' => Hash::make($request->password),
                         'remember_token' => Str::random(60),
@@ -72,12 +74,15 @@ class NewPasswordController extends Controller
                         // Google never proved this address either, so a Google link on an unverified account goes too.
                         $user->forceFill(['two_factor_secret' => null, 'two_factor_recovery_codes' => null, 'two_factor_confirmed_at' => null,
                             'google_id' => null, 'email_verified_at' => now()]);
-                        $user->apiTokens()->delete();
+                        $deleted = $user->apiTokens()->delete();
                     }
                     $user->save();
                     AccountSessions::revoke($user);
+
+                    return $deleted;
                 });
                 AccountSessions::announce($user);
+                ApiKeys::announceAll($user->id, $keys);
                 // The person is not signed in here, so the row is written directly (ActivityLog::log needs a session).
                 ActivityLog::create([
                     'user_id' => $user->id,

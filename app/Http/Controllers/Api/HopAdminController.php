@@ -10,6 +10,7 @@ use App\Models\HopUserNote;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\AccountSessions;
+use App\Services\ApiKeys;
 use App\Services\UserDeletion;
 use App\Support\Input;
 use Carbon\CarbonImmutable;
@@ -198,9 +199,9 @@ class HopAdminController extends Controller
             'activity' => $user->activityLogs()->orderByDesc('id')->limit(20)->get()->map(fn ($a) => [
                 'at' => $a->created_at?->toIso8601String(), 'action' => $a->action, 'model' => $a->model, 'description' => $a->description,
             ])->all(),
-            // Name and last use only: never the token value or its hash.
-            'tokens' => $user->apiTokens()->orderBy('id')->get(['id', 'name', 'last_used_at', 'created_at'])->map(fn ($t) => [
-                'id' => (string) $t->id, 'name' => $t->name,
+            // Never the token value or its hash. `service`: the app that made the key for itself (null: a person did).
+            'tokens' => $user->apiTokens()->orderBy('id')->get()->map(fn ($t) => [
+                'id' => (string) $t->id, 'name' => $t->name, 'scopes' => $t->scopes, 'service' => $t->serviceName(), 'expires_at' => $t->expires_at?->toIso8601String(),
                 'last_used_at' => $t->last_used_at?->toIso8601String(), 'created_at' => $t->created_at?->toIso8601String(),
             ])->all(),
             'roles' => $user->roleNames(),
@@ -261,6 +262,7 @@ class HopAdminController extends Controller
                     return ['tokens_deleted' => $deleted, 'sessions_deleted' => $sessions];
                 });
                 AccountSessions::announce($user);
+                ApiKeys::announceAll($user->id, $params['tokens_deleted']);
                 break;
             case 'activate':
                 $user->update(['status' => User::STATUS_ACTIVE]);
@@ -270,7 +272,7 @@ class HopAdminController extends Controller
                 $params = ['deleted' => AccountSessions::end($user)];
                 break;
             case 'revoke_tokens':
-                $params = ['deleted' => $user->apiTokens()->delete()];
+                $params = ['deleted' => ApiKeys::revokeAll($user)];
                 break;
             case 'set_roles':
                 $roles = $params['roles'] ?? null;

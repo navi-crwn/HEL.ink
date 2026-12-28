@@ -8,6 +8,7 @@ use App\Models\ActivityLog;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\AccountSessions;
+use App\Services\ApiKeys;
 use App\Services\UserDeletion;
 use App\Support\EventRegistry;
 use App\Support\Input;
@@ -44,6 +45,7 @@ class AdminUserController extends Controller
             'logins' => $user->loginHistories()->latest('logged_in_at')->limit(10)->get(),
             'activity' => $user->activityLogs()->latest()->limit(20)->get(),
             'tokens' => $user->apiTokens()->get(),
+            'activeKeys' => ApiKeys::active($user),
         ]);
     }
 
@@ -52,15 +54,18 @@ class AdminUserController extends Controller
         if ($user->isOwner() || $user->is($request->user()) || $this->outranks($user, $request->user())) {
             return back()->withErrors(['user' => 'This account cannot be suspended.']);
         }
-        DB::transaction(function () use ($user) {
-            $user->apiTokens()->delete();
+        $keys = DB::transaction(function () use ($user) {
+            $deleted = $user->apiTokens()->delete();
             AccountSessions::revoke($user);
             $user->forceFill(['status' => User::STATUS_SUSPENDED])->save();
+
+            return $deleted;
         });
         AccountSessions::announce($user);
+        ApiKeys::announceAll($user->id, $keys);
         ActivityLog::log('suspended', 'User', $user->id, 'Suspended by '.$request->user()->email);
 
-        return back()->with('status', $user->email.' suspended. Its sessions and API tokens are ended; the apps are told to drop theirs.');
+        return back()->with('status', $user->email.' suspended. Its sessions and API keys are ended; the apps are told to drop theirs.');
     }
 
     public function activate(Request $request, User $user): RedirectResponse

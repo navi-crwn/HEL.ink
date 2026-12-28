@@ -7,14 +7,23 @@
             'backup' => [__('Export data'), 'M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4'],
             'activity' => [__('Activity log'), 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01'],
             'login' => [__('Login history'), 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z'],
-            'api' => [__('API tokens'), 'M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4'],
+            'api' => [__('API keys'), 'M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4'],
         ];
         $u = auth()->user();
         $actionLabels = ['created' => __('Created'), 'updated' => __('Updated'), 'deleted' => __('Deleted'), 'suspended' => __('Suspended'), 'activated' => __('Activated'), 'login' => __('Login')];
-        // Apps whose API accepts hub tokens (config hop.api_docs), and apps that issue their own keys, for the API tab's wording.
+        // The API tab: the apps that accept hub keys, the keys (newest first; those an app made for itself apart) and the limits.
         $apiApps = collect(\App\Http\Controllers\ApiTokenController::hubTokenApps($apps));
         $ownKeyApps = \App\Http\Controllers\ApiTokenController::ownKeyApps($apps);
-        $apiScopes = \App\Http\Controllers\ApiTokenController::availableScopes($apiApps->pluck('slug')->all());
+        $apiKeys = $u->apiTokens()->latest()->latest('id')->get();
+        $serviceKeys = $apiKeys->filter(fn ($key) => $key->serviceName() !== null);
+        $activeKeys = \App\Services\ApiKeys::active($u);
+        $maxKeys = \Hop\Auth\ApiLimits::get('max_keys');
+        $apiLimits = \App\Http\Controllers\ApiTokenController::limitWords();
+        // An app can link here with the choice made: /settings?scopes=pixel:upload#api.
+        $linkedScopes = array_values(array_intersect(explode(',', \App\Support\Input::text(request('scopes'))), array_keys(\App\Http\Controllers\ApiTokenController::availableScopes($apiApps->pluck('slug')->all()))));
+        // old() also holds what the profile form sent, which has a `name` too.
+        $keyForm = session('active_tab') === 'api' ? (array) old() : [];
+        $chosenScopes = (array) ($keyForm['scopes'] ?? $linkedScopes);
         // Sign-in times are shown in the person's timezone (the app's when none or an unknown one is saved), and say so.
         $tz = $u->timezone ?: config('app.timezone');
         try {
@@ -29,10 +38,10 @@
     <x-page-header :title="__('Settings')" :subtitle="__('Your account, security and data.')" />
 
     <div class="grid gap-4 lg:grid-cols-[13rem_minmax(0,1fr)]" x-data="{
-        tab: '{{ session('active_tab', 'account') }}',
+        tab: '{{ session('active_tab', $linkedScopes ? 'api' : 'account') }}',
         fromHash() {
             // Older links from the apps (LinkHop: #security, #data) and obvious guesses still land on the right tab.
-            const aliases = { security: '2fa', 'two-factor': '2fa', data: 'backup', export: 'backup', tokens: 'api', logins: 'login', profile: 'account', password: 'account', delete: 'account', 'delete-account': 'account' };
+            const aliases = { security: '2fa', 'two-factor': '2fa', data: 'backup', export: 'backup', tokens: 'api', keys: 'api', logins: 'login', profile: 'account', password: 'account', delete: 'account', 'delete-account': 'account' };
             const hash = window.location.hash.substring(1);
             const hashTab = aliases[hash] || hash;
             if (@js(array_keys($settingsTabs)).includes(hashTab)) {
@@ -428,7 +437,7 @@
                         <div class="flex flex-wrap items-center justify-between gap-3">
                             <div>
                                 <h4 class="font-medium text-ink">{{ __('Account data (JSON)') }}</h4>
-                                <p class="mt-1 text-sm text-muted">{{ __('Profile, roles, recent sign-ins, activity log, API token names and the feedback you sent.') }}</p>
+                                <p class="mt-1 text-sm text-muted">{{ __('Profile, roles, recent sign-ins, activity log, API key names and the feedback you sent.') }}</p>
                             </div>
                             <form method="POST" action="{{ route('settings.export.account') }}">
                                 @csrf
@@ -618,100 +627,107 @@
                         </details>
                     @endif
                 </div>
-                <!-- API tokens -->
+                <!-- API keys -->
                 <div x-show="tab === 'api'" x-cloak x-data="apiSettings()" class="space-y-4 p-5">
                     @if ($u->isSuperAdmin())
                         <p role="status">{{ __('Superadmin accounts are permanent and read-only, including for the account itself.') }}</p>
                     @else
-                    <div>
-                        <h3 class="text-base font-semibold text-ink">{{ __('API tokens') }}</h3>
-                        <p class="text-sm text-muted">{{ __('Hub tokens (hlk_…) work at :apps and are limited to the scopes you pick.', ['apps' => $apiApps->pluck('name')->join(', ')]) }}</p>
+                    <div class="space-y-1">
+                        <h3 class="text-base font-semibold text-ink">{{ __('API keys') }}</h3>
+                        <p class="text-sm text-muted">{{ __('A key lets a program or script use :apps for you. You choose what each key may do.', ['apps' => $apiApps->pluck('name')->join(', ')]) }}</p>
+                        <p class="text-sm text-muted">{{ __('In each app, all your keys together can make :minute requests a minute and :hour an hour. Of those, :wminute a minute and :whour an hour can create, change or delete something.', $apiLimits) }}</p>
                         @foreach ($ownKeyApps as $app)
                             @php($own = config('hop.api_docs.'.$app->slug.'.own_keys'))
-                            <p class="text-sm text-muted">{!! __(':app keys (:prefix…) are made in :app itself, at :link, not here.', ['app' => e($app->name), 'prefix' => e($own['prefix']), 'link' => '<a href="'.e($app->url.$own['path']).'" class="underline">'.e(parse_url($app->url, PHP_URL_HOST).$own['path']).'</a>']) !!}</p>
+                            <p class="text-sm text-muted">{!! __('Keys you made in :app earlier (:prefix…) keep working. You find and revoke them at :link.', ['app' => e($app->name), 'prefix' => e($own['prefix']), 'link' => '<a href="'.e($app->url.$own['path']).'" class="underline">'.e(parse_url($app->url, PHP_URL_HOST).$own['path']).'</a>']) !!}</p>
                         @endforeach
                     </div>
                     <div class="glass-inset rounded-xl p-4">
-                        <h4 class="text-sm font-semibold text-ink mb-3">{{ __('Create a token') }}</h4>
-                        <form method="POST" action="{{ route('api-tokens.store') }}" @submit.prevent="createToken" class="space-y-3">
+                        <h4 class="mb-3 text-sm font-semibold text-ink">{{ __('Create a key') }}</h4>
+                        <form method="POST" action="{{ route('api-tokens.store') }}" @submit.prevent="createKey" class="space-y-4">
                             @csrf
                             <div class="field-narrow">
-                                <label for="fsettin-17" class="label">{{ __('Token name') }}</label>
-                                <input id="fsettin-17"
-                                    type="text"
-                                    name="name"
-                                    x-model="newTokenName"
-                                    placeholder="{{ __('ShareX, my script, …') }}"
-                                    required
-                                    class="input"
-                                >
-                                <p class="help">{{ __('A name that tells you where the token is used.') }}</p>
+                                <label for="api-key-name" class="label">{{ __('Key name') }}</label>
+                                <input id="api-key-name" type="text" name="name" value="{{ \App\Support\Input::text($keyForm['name'] ?? '') }}" placeholder="{{ __('ShareX, my script, …') }}" required maxlength="255" class="input">
+                                <p class="help">{{ __('A name that tells you where the key is used.') }}</p>
                             </div>
                             <fieldset>
-                                <legend class="label">{{ __('Scopes (none checked: everything you can do)') }}</legend>
-                                <div class="mt-1 grid gap-1 sm:grid-cols-2">
-                                    @foreach ($apiScopes as $scope => $what)
-                                        <label class="flex items-center gap-2 text-sm text-ink"><input type="checkbox" name="scopes[]" value="{{ $scope }}"> <code class="text-xs">{{ $scope }}</code> <span class="text-xs text-muted">{{ __($what) }}</span></label>
+                                <legend class="label">{{ __('What the key may do') }}</legend>
+                                <div class="mt-1 grid gap-4 sm:grid-cols-2">
+                                    @foreach ($apiApps as $app)
+                                        <div role="group" aria-label="{{ $app->name }}">
+                                            <p class="text-sm font-medium text-ink">{{ $app->name }}</p>
+                                            @foreach (\App\Http\Controllers\ApiTokenController::availableScopes([$app->slug]) as $scope => $what)
+                                                <label class="flex min-h-11 items-center gap-2 text-sm text-ink sm:min-h-8"><input type="checkbox" name="scopes[]" value="{{ $scope }}" @checked(in_array($scope, $chosenScopes, true))> <span>{{ __($what) }} <code class="text-xs text-muted">{{ $scope }}</code></span></label>
+                                            @endforeach
+                                        </div>
                                     @endforeach
                                 </div>
                             </fieldset>
+                            <div class="field-narrow">
+                                <label for="api-key-expiry" class="label">{{ __('Works for') }}</label>
+                                <select id="api-key-expiry" name="expires_in" class="input">
+                                    @foreach (['never' => __('No end date'), '30' => __('30 days'), '90' => __('90 days'), '365' => __('1 year')] as $value => $label)
+                                        <option value="{{ $value }}" @selected(\App\Support\Input::text($keyForm['expires_in'] ?? 'never') === (string) $value)>{{ $label }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            @if ($keyForm && $errors->any())
+                                <p role="alert" class="text-sm text-rose-700 dark:text-rose-300" x-show="!error">{{ $errors->first() }}</p>
+                            @endif
+                            <p x-show="error" x-cloak x-text="error" role="alert" class="text-sm text-rose-700 dark:text-rose-300"></p>
                             <button type="submit" class="btn-primary" :disabled="isCreating">
-                                <span x-show="!isCreating">{{ __('Generate token') }}</span>
-                                <span x-show="isCreating" x-cloak>{{ __('Generating…') }}</span>
+                                <span x-show="!isCreating">{{ __('Create key') }}</span>
+                                <span x-show="isCreating" x-cloak>{{ __('Creating…') }}</span>
                             </button>
                         </form>
                     </div>
-                    <!-- The new token, shown once -->
-                    <div x-show="newlyCreatedToken" x-cloak class="rounded-xl border border-emerald-300 bg-emerald-50 p-4 dark:border-emerald-700 dark:bg-emerald-900/20" role="status">
-                        <h4 class="text-sm font-semibold text-emerald-900 dark:text-emerald-200 mb-2">{{ __('Token created') }}</h4>
-                        <p class="text-xs text-emerald-800 dark:text-emerald-300 mb-3">{{ __("Copy it now: it is shown only this once.") }}</p>
-                        <div class="flex items-center gap-2">
-                            <div class="min-w-0 max-w-[28rem] flex-1">
-                                <input type="text" :value="newlyCreatedToken" readonly aria-label="{{ __('New token') }}" class="input font-mono">
-                            </div>
-                            <button type="button" @click="copyToken(newlyCreatedToken)" class="btn-secondary">
-                                <span x-show="!copied">{{ __('Copy') }}</span>
-                                <span x-show="copied" x-cloak>{{ __('Copied!') }}</span>
-                            </button>
-                        </div>
-                    </div>
-                    <!-- Existing tokens -->
-                    <div>
-                        <h4 class="text-sm font-semibold text-ink mb-3">{{ __('Your API tokens') }}</h4>
-                        <div class="space-y-3">
-                            @forelse($u->apiTokens as $token)
-                                {{-- Wraps at narrow widths: the meta line breaks per item and Revoke drops under it instead of leaving the card (375 px). --}}
-                                <div class="glass-inset flex flex-wrap items-start justify-between gap-3 rounded-xl p-4">
-                                    <div class="min-w-0 flex-1 basis-56">
-                                        <h5 class="truncate font-semibold text-ink">{{ $token->name }}</h5>
-                                        <div class="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
-                                            <span class="tabular-nums">{{ __('Created :date', ['date' => $token->created_at->format('M d, Y')]) }}</span>
-                                            @if($token->last_used_at)
-                                                <span>{{ __('Last used :when', ['when' => $token->last_used_at->diffForHumans()]) }}</span>
-                                            @else
-                                                <span class="text-amber-600 dark:text-amber-400">{{ __('Never used') }}</span>
-                                            @endif
-                                            <span class="tabular-nums">{{ __(':count requests per hour', ['count' => $token->rate_limit]) }}</span>
-                                            <span class="min-w-0 break-words">{{ __('Scopes: :scopes', ['scopes' => $token->scopes ? implode(', ', $token->scopes) : __('all')]) }}</span>
-                                        </div>
-                                    </div>
-                                    <form method="POST" action="{{ route('api-tokens.destroy', $token) }}" class="shrink-0" data-confirm="{{ __('Revoke the token “:name”? Anything using it stops working at once.', ['name' => $token->name]) }}" data-danger data-subject="{{ $token->name }}" data-confirm-title="{{ __('Revoke') }}" data-confirm-ok="{{ __('Revoke') }}">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn-danger-outline btn-sm">
-                                            {{ __('Revoke') }}
-                                        </button>
-                                    </form>
+                    <!-- New keys, shown until the person closes the box -->
+                    <template x-for="made in newKeys" :key="made.token">
+                        <div class="rounded-xl border border-emerald-300 bg-emerald-50 p-4 dark:border-emerald-700 dark:bg-emerald-900/20" role="status" data-new-key>
+                            <h4 class="mb-1 break-words text-sm font-semibold text-emerald-900 dark:text-emerald-200" x-text="made.name ? @js(__('Key created: :name')).replace(':name', () => made.name) : @js(__('Key created'))"></h4>
+                            <p class="mb-3 text-xs text-emerald-800 dark:text-emerald-300">{{ __('Copy it now. It stays here until you close this box or leave the page, and is never shown again.') }}</p>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <div class="min-w-0 max-w-[28rem] flex-1 basis-56">
+                                    <input type="text" :value="made.token" readonly @focus="$el.select()" aria-label="{{ __('New key') }}" class="input font-mono">
                                 </div>
-                            @empty
-                                <p class="text-sm text-muted">{{ __('No API tokens yet.') }}</p>
-                            @endforelse
+                                <button type="button" @click="copyKey(made, $root)" class="btn-secondary">
+                                    <span x-show="!made.copied">{{ __('Copy') }}</span>
+                                    <span x-show="made.copied">{{ __('Copied!') }}</span>
+                                </button>
+                                <button type="button" @click="newKeys = newKeys.filter(k => k !== made)" class="btn-outline">{{ __('Close') }}</button>
+                            </div>
                         </div>
+                    </template>
+                    <!-- Keys the person made -->
+                    <div>
+                        <div class="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+                            <h4 class="text-sm font-semibold text-ink">{{ __('Your API keys') }}</h4>
+                            <p class="text-sm tabular-nums text-muted" x-text="countText" data-key-count>{{ __(':count of :max keys', ['count' => $activeKeys, 'max' => $maxKeys]) }}</p>
+                        </div>
+                        <p x-show="active >= max" @if ($activeKeys < $maxKeys) x-cloak @endif class="mb-3 text-sm text-ink">{{ __('To make another key, revoke one you no longer use.') }}</p>
+                        <ul class="space-y-3" x-ref="keys" @submit="revokeKey">
+                            @foreach ($apiKeys->filter(fn ($key) => $key->serviceName() === null) as $key)
+                                @include('settings.api-key', ['key' => $key, 'apps' => $apiApps])
+                            @endforeach
+                        </ul>
+                        <p class="text-sm text-muted" x-show="listed === 0" @if ($apiKeys->contains(fn ($key) => $key->serviceName() === null)) x-cloak @endif>{{ __('No API keys yet.') }}</p>
                     </div>
+                    <!-- Keys an app made for itself -->
+                    @if ($serviceKeys->isNotEmpty())
+                        <div>
+                            <h4 class="mb-1 text-sm font-semibold text-ink">{{ __('Made by your apps') }}</h4>
+                            <p class="mb-3 text-sm text-muted">{{ __('They do not count towards your :max keys and have a request limit of their own.', ['max' => $maxKeys]) }}</p>
+                            <ul class="space-y-3" @submit="revokeKey">
+                                @foreach ($serviceKeys as $key)
+                                    @include('settings.api-key', ['key' => $key, 'apps' => $apiApps])
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
                     <!-- API documentation -->
                     <div class="rounded-xl border border-indigo-500/30 bg-indigo-500/10 p-4">
                         <h4 class="section-title mb-1">{{ __('API documentation') }}</h4>
-                        <p class="mb-3 text-sm text-muted">{{ __("Where each app's API lives, what the scopes mean and the rate limit.") }}</p>
+                        <p class="mb-3 text-sm text-muted">{{ __('Where each API lives, how to send a key and what happens at the limit.') }}</p>
                         <a href="{{ route('api-docs') }}" class="btn-outline btn-sm">
                             {{ __('View API docs') }}
                         </a>
@@ -723,50 +739,80 @@
     </div>
     <script nonce="{{ Vite::cspNonce() }}">
     function apiSettings() {
+        const flashed = @js(session('api_token', ''));
         return {
-            newTokenName: '',
-            newlyCreatedToken: @js(session('api_token', '')),
+            newKeys: flashed ? [{ token: flashed, name: '', copied: false }] : [],
+            active: @js($activeKeys),
+            max: @js($maxKeys),
+            listed: @js($apiKeys->filter(fn ($key) => $key->serviceName() === null)->count()),
             isCreating: false,
-            copied: false,
-            async createToken(event) {
+            error: '',
+            get countText() {
+                return @js(__(':count of :max keys')).replace(':count', this.active).replace(':max', this.max);
+            },
+            async createKey(event) {
+                const form = event.target;
                 this.isCreating = true;
+                this.error = '';
                 try {
-                    const formData = new FormData(event.target);
-                    const response = await fetch('{{ route("api-tokens.store") }}', {
-                        method: 'POST',
-                        headers: {
-                            'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                            'Accept': 'application/json',
-                        },
-                        body: formData
-                    });
+                    const body = new FormData(form);
+                    body.append('in_page', '1');
+                    const response = await fetch(form.action, { method: 'POST', headers: { 'Accept': 'application/json' }, body });
                     const data = await response.json();
-                    if (response.ok && data.token) {
-                        this.newlyCreatedToken = data.token;
-                        this.newTokenName = '';
-                        // Reload after 10 seconds so the new token shows in the list
-                        setTimeout(() => {
-                            window.location.reload();
-                        }, 10000);
-                    } else {
-                        window.HopDialogs.alert({ message: @js(__('Could not create the token: :message')).replace(':message', data.message || @js(__('Unknown error'))) });
+                    if (typeof data.active === 'number') { this.active = data.active; this.max = data.max; }
+                    if (! response.ok || ! data.token) {
+                        this.error = response.status === 419 ? @js(__('This page has been open for too long. Reload it and try again.')) : data.message || @js(__('Something went wrong while creating the key.'));
+                        return;
                     }
+                    // The key stays in its box until it is closed; the list gets its row, with Revoke, at once.
+                    this.newKeys.unshift({ token: data.token, id: data.id, name: data.name, copied: false });
+                    this.$refs.keys.insertAdjacentHTML('afterbegin', data.row);
+                    this.listed++;
+                    form.reset();
+                    this.$nextTick(() => this.$root.querySelector('[data-new-key] input')?.focus());
                 } catch (error) {
-                    console.error('Error creating token:', error);
-                    window.HopDialogs.alert({ message: @js(__('Something went wrong while creating the token.')) });
+                    console.error('Error creating key:', error);
+                    this.error = @js(__('Something went wrong while creating the key.'));
                 } finally {
                     this.isCreating = false;
                 }
             },
-            copyToken(token) {
-                navigator.clipboard.writeText(token).then(() => {
-                    this.copied = true;
-                    setTimeout(() => {
-                        this.copied = false;
-                    }, 2000);
-                });
-            }
-        }
+            // The question is asked first (data-confirm); this runs on "yes". Without a reload, so a new key above stays readable.
+            async revokeKey(event) {
+                const form = event.target;
+                if (! form.matches('[data-revoke-key]')) return;
+                event.preventDefault();
+                const button = form.querySelector('button');
+                button.disabled = true;
+                try {
+                    const response = await fetch(form.action, { method: 'POST', headers: { 'Accept': 'application/json' }, body: new FormData(form) });
+                    // 404: it was revoked in another tab.
+                    if (! response.ok && response.status !== 404) throw new Error('HTTP ' + response.status);
+                    const data = response.ok ? await response.json() : {};
+                    const row = form.closest('[data-api-key]');
+                    this.newKeys = this.newKeys.filter(k => String(k.id) !== row.dataset.apiKey);
+                    if (this.$refs.keys.contains(row)) {
+                        this.listed--;
+                        this.active = data.active ?? Math.max(0, this.active - 1);
+                    }
+                    row.remove();
+                } catch (error) {
+                    console.error('Error revoking key:', error);
+                    button.disabled = false;
+                    window.HopDialogs.alert({ message: @js(__('The key could not be revoked. Reload the page and try again.')) });
+                }
+            },
+            async copyKey(made, root) {
+                try {
+                    await navigator.clipboard.writeText(made.token);
+                    made.copied = true;
+                    setTimeout(() => { made.copied = false; }, 2000);
+                } catch {
+                    // No clipboard here (an address without https): select it, so Ctrl+C works.
+                    [...root.querySelectorAll('[data-new-key] input')].find(i => i.value === made.token)?.focus();
+                }
+            },
+        };
     }
     </script>
 </x-app-layout>

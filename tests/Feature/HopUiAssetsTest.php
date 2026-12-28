@@ -65,7 +65,7 @@ test('a delete asks as a delete: red button, the name of what goes, and the text
     preg_match('#<form method="POST" action="[^"]*/api-tokens/\d+"[^>]*>#', $html, $form);
 
     expect($form[0] ?? '')
-        ->toContain('data-confirm="Revoke the token “ShareX desktop”?')
+        ->toContain('data-confirm="Revoke the key “ShareX desktop”?')
         ->toContain('data-danger')
         ->toContain('data-subject="ShareX desktop"')
         ->toContain('data-confirm-ok="Revoke"');

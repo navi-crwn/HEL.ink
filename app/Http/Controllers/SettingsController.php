@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ApiToken;
 use App\Models\FeedbackReport;
 use App\Models\LoginHistory;
 use App\Support\HopApps;
@@ -73,7 +74,7 @@ class SettingsController extends Controller
 
     /**
      * Everything the hub stores about the account (right of access): profile,
-     * roles, recent sign-ins, the activity log and the API token names. Each
+     * roles, recent sign-ins, the activity log and the API key names. Each
      * app exports its own content (links, bio pages, images) from its settings.
      */
     public function exportAccount(Request $request)
@@ -85,7 +86,7 @@ class SettingsController extends Controller
             'roles' => $user->roleNames(),
             'login_history' => $user->loginHistories()->latest('logged_in_at')->get(['kind', 'logged_in_at', 'ip_address', 'country', 'city', 'device', 'browser', 'provider']),
             'activity_log' => $user->activityLogs()->latest()->get(['created_at', 'action', 'model', 'description']),
-            'api_tokens' => $user->apiTokens()->get(['name', 'scopes', 'created_at', 'last_used_at', 'expires_at']),
+            'api_tokens' => $user->apiTokens()->orderBy('id')->get()->map(fn (ApiToken $key) => $key->only(['name', 'scopes', 'created_at', 'last_used_at', 'expires_at']) + ['made_by' => $key->serviceName()]),
             'hidden_reminders' => Reminders::export($user),
             'feedback' => $this->feedbackExport($user->id),
             'app_exports' => collect(HopApps::all())->filter->export->mapWithKeys(fn ($a) => [$a->slug => $a->exportUrl()]),

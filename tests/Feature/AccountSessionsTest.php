@@ -202,7 +202,7 @@ test('suspending through the old admin page ends the sessions and tokens and tel
 
     $res = $this->actingAs($admin)->withSession(['2fa_verified' => true])->post('/admin/users/'.$target->id.'/suspend');
 
-    $res->assertSessionHas('status', fn ($m) => str_contains($m, 'sessions and API tokens are ended'));
+    $res->assertSessionHas('status', fn ($m) => str_contains($m, 'sessions and API keys are ended'));
     expect($target->fresh()->status)->toBe(User::STATUS_SUSPENDED)->and(sessionCount($target))->toBe(0)->and($target->apiTokens()->count())->toBe(0);
     expect(revokedEvents())->toBe(2);
 });

@@ -16,7 +16,7 @@
                 <div class="flex justify-between gap-3 py-1"><dt class="text-muted">Google</dt><dd class="text-ink">{{ $user->google_id ? __('Linked') : '—' }}</dd></div>
                 <div class="flex justify-between gap-3 py-1"><dt class="text-muted">{{ __('Two-factor') }}</dt><dd class="text-ink">{{ $user->hasTwoFactor() ? __('On') : __('Off') }}</dd></div>
                 <div class="flex justify-between gap-3 py-1"><dt class="text-muted">{{ __('Joined') }}</dt><dd class="text-ink">{{ \Hop\Ui\Format::date($user->created_at) }}</dd></div>
-                <div class="flex justify-between gap-3 py-1"><dt class="text-muted">{{ __('API tokens') }}</dt><dd class="text-ink">{{ \Hop\Ui\Format::number($tokens->count()) }}</dd></div>
+                <div class="flex justify-between gap-3 py-1"><dt class="text-muted">{{ __('API keys') }}</dt><dd class="text-right text-ink">{{ __(':count of :max keys', ['count' => $activeKeys, 'max' => \Hop\Auth\ApiLimits::get('max_keys')]) }}@foreach ($tokens->map->serviceName()->filter()->unique() as $service)<br>{{ __('Made by :app', ['app' => \App\Support\HopApps::find($service)?->name ?? ucfirst($service)]) }}: {{ \Hop\Ui\Format::number($tokens->filter(fn ($t) => $t->serviceName() === $service)->count()) }}@endforeach</dd></div>
             </dl>
             <div class="flex flex-wrap gap-2 pt-2">
                 @if ($user->isSuperAdmin())

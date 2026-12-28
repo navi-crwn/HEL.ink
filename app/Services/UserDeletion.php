@@ -35,14 +35,15 @@ class UserDeletion
 
         Avatar::delete($user);
         $this->deleteFeedback($user->id);
-        DB::transaction(function () use ($user) {
+        $userId = $user->id;
+        $keys = DB::transaction(function () use ($user) {
             DB::table('sessions')->where('user_id', $user->id)->delete();
             DB::table('login_histories')->where('user_id', $user->id)->delete();
             DB::table('activity_logs')->where('user_id', $user->id)->delete();
             if (Schema::hasTable('hub_reminder_dismissals')) {
                 DB::table('hub_reminder_dismissals')->where('user_id', $user->id)->delete();
             }
-            DB::table('api_tokens')->where('user_id', $user->id)->delete();
+            $keys = DB::table('api_tokens')->where('user_id', $user->id)->delete();
             DB::table('roles')->where('user_id', $user->id)->delete();
             if (Schema::hasTable('links')) {
                 DB::table('links')->where('user_id', $user->id)->delete();
@@ -55,7 +56,10 @@ class UserDeletion
                 DB::table('bio_pages')->where('user_id', $user->id)->delete();
             }
             $user->delete();
+
+            return $keys;
         });
+        ApiKeys::announceAll($userId, $keys);
 
         foreach ($qrFiles as $path) {
             Storage::disk('public')->delete($path);

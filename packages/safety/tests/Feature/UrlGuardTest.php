@@ -97,9 +97,24 @@ test('a host that changes its answer after resolve cannot change the pinned addr
     expect($guard->isSafe('https://rebind.example/'))->toBeFalse();
 });
 
-test('resolve refuses carrier-grade NAT and other non-global ranges', function () {
-    foreach (['100.64.0.1', '100.100.100.100', '198.18.0.1', '192.0.0.8'] as $ip) {
-        $guard = fakeGuard(['tailnet.example' => [$ip]]);
-        expect($guard->resolve('https://tailnet.example/'))->toBeNull();
-    }
-});
+test('resolve refuses carrier-grade NAT and the other ranges that are not global', function (string $ip) {
+    expect(fakeGuard(['tailnet.example' => [$ip]])->resolve('https://tailnet.example/'))->toBeNull();
+})->with(['100.64.0.1', '100.100.100.100', '198.18.0.1', '192.0.0.8', '0.0.0.0', '240.0.0.1', '255.255.255.255']);
+
+test('an ipv6 address that carries a private ipv4 one is refused', function (string $ip) {
+    expect(fakeGuard(['inside.example' => [$ip]])->resolve('https://inside.example/'))->toBeNull();
+})->with([
+    'mapped' => '::ffff:10.0.0.1',
+    'NAT64 to this machine' => '64:ff9b::7f00:1',
+    'NAT64 to the metadata address' => '64:ff9b::a9fe:a9fe',
+    'local NAT64' => '64:ff9b:1::a00:1',
+    '6to4' => '2002:a00:1::1',
+    '6to4 to a tailnet' => '2002:6440:1::1',
+    'link-local' => 'fe80::1',
+    'unique local' => 'fd7a:115c:a1e0::1',
+    'unspecified' => '::',
+]);
+
+test('public addresses still pass', function (string $ip) {
+    expect(fakeGuard(['public.example' => [$ip]])->resolve('https://public.example/'))->not->toBeNull();
+})->with(['8.8.8.8', '100.63.255.255', '100.128.0.1', '172.217.0.1', '2606:4700:4700::1111', '2a00:1450:4001:80b::200e', 'NAT64 to a public address' => '64:ff9b::808:808']);

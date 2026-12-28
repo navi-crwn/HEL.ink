@@ -171,7 +171,7 @@ HOP_TRUSTED_HOSTS=example.org,hub.example.org,link.example.org,bio.example.org
 
 ## Account events from the hub
 
-The hub tells every app that declares the `events` capability when something happens to an account, with `POST {app}/hop/events` and a body `{id, type, at, data}`. It signs the request with the app's secret (HOP App Protocol v1: headers `X-HOP-App: helink`, `X-HOP-Timestamp`, `X-HOP-Nonce`, `X-HOP-Signature`), and retries with backoff for about sixteen hours when the answer is not a 2xx. The types:
+The hub tells every app that declares the `events` capability when something happens to an account, with `POST {app}/hop/events` and a body `{id, type, at, data}`. It signs the request with the app's secret (HOP App Protocol v1: headers `X-HOP-App: helink`, `X-HOP-Timestamp`, `X-HOP-Nonce`, `X-HOP-Signature`), and retries with backoff for about eight hours when the answer is not a 2xx. The types:
 
 | Type | Sent when | Built in here |
 | --- | --- | --- |

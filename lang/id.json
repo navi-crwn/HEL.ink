@@ -1282,5 +1282,9 @@
     "If you did not ask for this, you can ignore this email: your password stays as it is.": "Jika kamu tidak memintanya, abaikan email ini: kata sandimu tidak berubah.",
     "If the button does not work, open this address in your browser:": "Jika tombolnya tidak berfungsi, buka alamat ini di browser:",
     "One HOP ID for :apps.": "Satu HOP ID untuk :apps.",
-    "Several accounts were just made from your connection. Try again in :time.": "Beberapa akun baru saja dibuat dari koneksimu. Coba lagi dalam :time."
+    "Several accounts were just made from your connection. Try again in :time.": "Beberapa akun baru saja dibuat dari koneksimu. Coba lagi dalam :time.",
+    "(and :count more error)": "(dan :count kesalahan lain)",
+    "(and :count more errors)": "(dan :count kesalahan lain)",
+    ":email is suspended. Its sessions and API keys are ended, and the apps are told to end theirs.": ":email ditangguhkan. Sesi dan kunci API-nya sudah diakhiri, dan setiap aplikasi diberi tahu untuk mengakhiri miliknya.",
+    ":email is active again.": ":email aktif kembali."
 }

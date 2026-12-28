@@ -1282,5 +1282,9 @@
     "If you did not ask for this, you can ignore this email: your password stays as it is.": "Если вы этого не запрашивали, не обращайте внимания на это письмо: пароль останется прежним.",
     "If the button does not work, open this address in your browser:": "Если кнопка не работает, откройте этот адрес в браузере:",
     "One HOP ID for :apps.": "Один HOP ID для :apps.",
-    "Several accounts were just made from your connection. Try again in :time.": "С вашего подключения только что создано несколько аккаунтов. Подождите: :time."
+    "Several accounts were just made from your connection. Try again in :time.": "С вашего подключения только что создано несколько аккаунтов. Подождите: :time.",
+    "(and :count more error)": "(и ещё :count ошибка)",
+    "(and :count more errors)": "(и ещё :count ошибка)|(и ещё :count ошибки)|(и ещё :count ошибок)",
+    ":email is suspended. Its sessions and API keys are ended, and the apps are told to end theirs.": "Аккаунт :email заблокирован. Его сеансы и API-ключи отозваны, приложениям отправлено указание завершить свои сеансы.",
+    ":email is active again.": "Аккаунт :email снова активен."
 }

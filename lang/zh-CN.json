@@ -1282,5 +1282,9 @@
     "If you did not ask for this, you can ignore this email: your password stays as it is.": "如果不是你本人操作，请忽略这封邮件，你的密码不会改变。",
     "If the button does not work, open this address in your browser:": "如果按钮无法使用，请在浏览器中打开此地址：",
     "One HOP ID for :apps.": "一个 HOP ID 通用于 :apps。",
-    "Several accounts were just made from your connection. Try again in :time.": "你的网络连接刚刚创建了多个账户。请在:time后重试。"
+    "Several accounts were just made from your connection. Try again in :time.": "你的网络连接刚刚创建了多个账户。请在:time后重试。",
+    "(and :count more error)": "（还有 :count 个错误）",
+    "(and :count more errors)": "（还有 :count 个错误）",
+    ":email is suspended. Its sessions and API keys are ended, and the apps are told to end theirs.": ":email 已被停用。其会话和 API 密钥已失效，并已通知各应用结束各自的会话。",
+    ":email is active again.": ":email 已恢复。"
 }

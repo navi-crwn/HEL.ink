@@ -15,8 +15,9 @@ test('every sentence in the website catalog is used somewhere', function () {
         }
     }
 
-    // Built from a value: the level of an announcement and the kind of change in the changelog, both through ucfirst().
-    $built = ['Info', 'Warning', 'Critical', 'Added', 'Changed', 'Fixed', 'Removed', 'Deprecated', 'Security'];
+    // Built from a value: the level of an announcement and the kind of change in the changelog, both through ucfirst(), and
+    // the end of the framework's message for more than one mistake.
+    $built = ['Info', 'Warning', 'Critical', 'Added', 'Changed', 'Fixed', 'Removed', 'Deprecated', 'Security', '(and :count more error)', '(and :count more errors)'];
     $unused = array_values(array_filter(
         array_diff(array_keys(json_decode(file_get_contents(base_path('lang/en.json')), true)), $built),
         fn (string $key) => ! str_contains($code, "'".str_replace(['\\', "'"], ['\\\\', "\\'"], $key)."'") && ! str_contains($code, '"'.str_replace('"', '\\"', $key).'"'),

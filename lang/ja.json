@@ -1282,5 +1282,9 @@
     "If you did not ask for this, you can ignore this email: your password stays as it is.": "心当たりがない場合は、このメールを無視してください。パスワードは変わりません。",
     "If the button does not work, open this address in your browser:": "ボタンが使えない場合は、次のアドレスをブラウザで開いてください：",
     "One HOP ID for :apps.": "1 つの HOP ID で :apps。",
-    "Several accounts were just made from your connection. Try again in :time.": "お使いの接続から複数のアカウントが作成されたばかりです。:time後にもう一度お試しください。"
+    "Several accounts were just made from your connection. Try again in :time.": "お使いの接続から複数のアカウントが作成されたばかりです。:time後にもう一度お試しください。",
+    "(and :count more error)": "（ほか :count 件のエラー）",
+    "(and :count more errors)": "（ほか :count 件のエラー）",
+    ":email is suspended. Its sessions and API keys are ended, and the apps are told to end theirs.": ":email を停止しました。セッションと API キーは無効になり、各アプリにも終了するよう通知しました。",
+    ":email is active again.": ":email は再び有効になりました。"
 }

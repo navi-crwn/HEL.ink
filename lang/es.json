@@ -1282,5 +1282,9 @@
     "If you did not ask for this, you can ignore this email: your password stays as it is.": "Si no lo pediste tú, puedes ignorar este correo: tu contraseña sigue igual.",
     "If the button does not work, open this address in your browser:": "Si el botón no funciona, abre esta dirección en el navegador:",
     "One HOP ID for :apps.": "Un solo HOP ID para :apps.",
-    "Several accounts were just made from your connection. Try again in :time.": "Se acaban de crear varias cuentas desde tu conexión. Inténtalo de nuevo en :time."
+    "Several accounts were just made from your connection. Try again in :time.": "Se acaban de crear varias cuentas desde tu conexión. Inténtalo de nuevo en :time.",
+    "(and :count more error)": "(y :count error más)",
+    "(and :count more errors)": "(y :count errores más)",
+    ":email is suspended. Its sessions and API keys are ended, and the apps are told to end theirs.": ":email está suspendida. Sus sesiones y claves API han terminado, y se ha avisado a las apps para que terminen las suyas.",
+    ":email is active again.": ":email vuelve a estar activa."
 }

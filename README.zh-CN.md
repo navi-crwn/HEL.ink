@@ -54,7 +54,7 @@ curl -fsSL https://raw.githubusercontent.com/navi-crwn/HEL.ink/main/install.sh |
 
 <a id="run"></a>
 
-## 自建您的 Hub
+## 自建你的 Hub
 
 Hub 运行在标准现代 PHP 基础设施上。
 

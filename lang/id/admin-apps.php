@@ -3,7 +3,7 @@
 // Admin → Apps (resources/views/admin/apps.blade.php). Same keys in all nine languages.
 return [
     'title' => 'Aplikasi',
-    'subtitle' => 'Aplikasi yang masuk lewat hub ini (HOP ID). Tiap aplikasi dipasang dengan installer-nya sendiri; di sini Anda mendaftarkannya, melihat apakah aplikasi itu menyala, dan mengambil secret-nya.',
+    'subtitle' => 'Aplikasi yang masuk lewat hub ini (HOP ID). Tiap aplikasi dipasang dengan installer-nya sendiri; di sini kamu mendaftarkannya, melihat apakah aplikasi itu menyala, dan mengambil secret-nya.',
     'warnings_title' => 'Ada aplikasi yang perlu diperiksa',
     'col_app' => 'Aplikasi',
     'col_status' => 'Status',

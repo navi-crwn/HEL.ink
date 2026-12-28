@@ -43,6 +43,7 @@ Your email address, username and password are better protected, and one API key 
 - **Settings, API keys.** What was called a token is now called a key everywhere. A key says in words what it may do, and keys an app made for itself (BioHop makes one to work with LinkHop) are listed apart, with what happens if you revoke them.
 - **Settings, API keys: choose what a key may do.** A new key needs at least one permission. Leaving every box empty used to give the key all of them, which was easy to do by accident. Older keys without permissions still work in LinkHop.
 - **API limits.** The limit now belongs to your account instead of each key: 60 requests a minute and 600 an hour in each app, of which 30 a minute and 300 an hour may create, change or delete something. It was 100 an hour per key. The API page lists the limits and the headers that tell you what is left.
+- **Indonesian, German and Chinese.** All pages, messages and mails now address you the same informal way: "kamu", "du" and "你". Some of them were formal. The Indonesian privacy policy and terms stay formal throughout.
 
 ### Fixed
 

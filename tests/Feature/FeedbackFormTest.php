@@ -190,7 +190,7 @@ test('too short, too long and no kind are refused with their own message and kee
     // The refusals show on the form, in the language of the page, with the text still in the box.
     $page = $this->withSession(['errors' => (new ViewErrorBag)->put('default', new MessageBag(['message' => ['Write at least 10 characters.']]))])
         ->withoutVite()->get('/feedback?lang=id');
-    $page->assertOk()->assertSee('Laporan Anda belum terkirim');
+    $page->assertOk()->assertSee('Laporanmu belum terkirim');
 });
 
 test('the form and its refusals follow the language in all nine languages', function () {

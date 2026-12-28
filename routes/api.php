@@ -50,8 +50,9 @@ Route::middleware(['hop.signed', 'throttle:600,1,hop'])->prefix('hop')->group(fu
     Route::get('/profiles', [HopController::class, 'profiles']);
     Route::get('/apps', [HopController::class, 'apps']);
     Route::get('/health', [HopAdminController::class, 'health']);
-    // An app's abuse scan stops an account everywhere; only the apps in hop.suspend_apps.
+    // An app's abuse scan stops an account everywhere, and its Restore lifts that; only the apps in hop.suspend_apps.
     Route::post('/accounts/suspend', [HopAccountController::class, 'suspend']);
+    Route::post('/accounts/activate', [HopAccountController::class, 'activate']);
     // The admin API: only for an app registered with the admin_client capability (Imperium).
     Route::middleware('hop.admin_client')->group(function () {
         Route::get('/manifest', [HopAdminController::class, 'manifest']);

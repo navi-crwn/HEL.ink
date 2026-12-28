@@ -174,6 +174,23 @@ X-HOP-App: linkhop  (plus X-HOP-Timestamp, X-HOP-Nonce, X-HOP-Signature)
 | 409 | `protected_account` | The account holds a role or is the owner's. An app never suspends those. |
 | 422 | `bad_params` | `sub` or `reason` is missing or wrong. |
 
+When an admin restores the finding in the app, the app asks the hub to lift the suspension. The request is the same, with the admin in a header:
+
+```http
+POST /api/hop/accounts/activate
+Content-Type: application/json
+X-HOP-App: linkhop  (plus X-HOP-Timestamp, X-HOP-Nonce, X-HOP-Signature)
+X-HOP-Actor: 7:rani
+
+{"sub": "123", "reason": "false alarm", "source": "linkhop:finding-restored"}
+```
+
+The answer is `{"ok": true, "data": {"sub": "123", "status": "active", "changed": true}}`, and every app is told, also when the call is repeated. API keys that the suspension deleted do not come back. The errors 403, 404 and 422 are the same as above; 409 means something else here:
+
+| Status | `error` | Meaning |
+| --- | --- | --- |
+| 409 | `suspended_by_admin` | An admin suspended the account, or the hub does not know who did. An app only lifts what a scan did; an admin uses Admin → Accounts or Imperium. |
+
 ## An app with its own accounts joins the hub
 
 An app that ran on its own (PixelHop, NoteHop) already has accounts. After it joins, people sign in with their HOP ID, and an account is linked when the e-mail addresses match. Before switching, the installer can show who will be linked:

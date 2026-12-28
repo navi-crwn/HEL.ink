@@ -119,3 +119,75 @@ test('so does Imperium', function () {
     }
     expect(seStatusEvents($user, 'suspended'))->toBe(2)->and(seStatusEvents($user, 'active'))->toBe(2);
 });
+
+// ---- lifting it again (POST /api/hop/accounts/activate) ---------------------------------------------------
+
+function seActivate(array $payload, string $app = 'linkhop', string $secret = SE_SECRET, string $actor = '7:rani')
+{
+    return seCall('/api/hop/accounts/activate', $payload + ['reason' => 'false alarm', 'source' => 'linkhop:finding-restored'], $app, $secret, $actor);
+}
+
+test('restoring a finding lifts what the scan did, tells every app and names the admin', function () {
+    $user = User::factory()->create();
+    seSuspend(['sub' => (string) $user->id])->assertOk();
+
+    seActivate(['sub' => (string) $user->id])->assertOk()->assertExactJson(['ok' => true, 'data' => ['sub' => (string) $user->id, 'status' => 'active', 'changed' => true]]);
+    expect($user->fresh()->isSuspended())->toBeFalse()->and(seStatusEvents($user, 'active'))->toBe(1);
+    $audit = HopAudit::latest('id')->first();
+    expect([$audit->actor, $audit->app_slug, $audit->action, $audit->target_id, $audit->reason, $audit->params])
+        ->toBe(['7:rani', 'linkhop', 'activate', (string) $user->id, 'false alarm', ['source' => 'linkhop:finding-restored']]);
+
+    // Sent again: the apps hear it again, nothing else.
+    seActivate(['sub' => $user->id])->assertOk()->assertJsonPath('data.changed', false);
+    expect(seStatusEvents($user, 'active'))->toBe(2)->and(HopAudit::count())->toBe(2);
+    // The scan may find something again, and that one can be lifted too.
+    seSuspend(['sub' => (string) $user->id])->assertJsonPath('data.changed', true);
+    seActivate(['sub' => (string) $user->id])->assertJsonPath('data.changed', true);
+});
+
+test('suspended by a scan and then again by an admin: the app may not lift it', function (string $where) {
+    $admin = User::factory()->create();
+    $admin->roles()->create(['role' => Role::ADMIN, 'app_slug' => null]);
+    $user = User::factory()->create();
+    seSuspend(['sub' => (string) $user->id])->assertOk();
+    if ($where === 'hub') {
+        $this->actingAs($admin)->withSession(['2fa_verified' => true])->post(route('admin.users.suspend', $user))->assertSessionHas('status');
+    } else {
+        seApp('imperium', 'imperium-secret-that-is-long-enough-4567', ['admin_client']);
+        seCall('/api/hop/users/'.$user->id.'/actions', ['action' => 'suspend', 'reason' => 'my decision'], 'imperium', 'imperium-secret-that-is-long-enough-4567', $admin->id.':admin')->assertOk();
+    }
+    // The scan comes by again; the admin's decision still counts.
+    seSuspend(['sub' => (string) $user->id])->assertOk();
+
+    seActivate(['sub' => (string) $user->id])->assertStatus(409)->assertJson(['ok' => false, 'error' => 'suspended_by_admin']);
+    expect($user->fresh()->isSuspended())->toBeTrue()->and(seStatusEvents($user, 'active'))->toBe(0);
+    // An app on the hub's database that changed the status by itself does not get past the log.
+    DB::table('users')->where('id', $user->id)->update(['status' => User::STATUS_ACTIVE]);
+    seActivate(['sub' => (string) $user->id])->assertStatus(409);
+
+    // Once an admin reinstated it, a later finding is the app's again.
+    $this->actingAs($admin)->withSession(['2fa_verified' => true])->post(route('admin.users.activate', $user));
+    seActivate(['sub' => (string) $user->id])->assertOk()->assertJsonPath('data.changed', false);
+    seSuspend(['sub' => (string) $user->id])->assertJsonPath('data.changed', true);
+    seActivate(['sub' => (string) $user->id])->assertOk()->assertJsonPath('data.changed', true);
+})->with(['hub', 'imperium']);
+
+test('a suspension nobody wrote down is not lifted by an app', function () {
+    $user = User::factory()->create(['status' => User::STATUS_SUSPENDED]);
+    seActivate(['sub' => (string) $user->id])->assertStatus(409)->assertJsonPath('error', 'suspended_by_admin');
+    expect($user->fresh()->isSuspended())->toBeTrue();
+});
+
+test('lifting needs a signature, an app that may do it, an account and a reason', function () {
+    $user = User::factory()->create();
+    seSuspend(['sub' => (string) $user->id])->assertOk();
+    $this->postJson('/api/hop/accounts/activate', ['sub' => (string) $user->id, 'reason' => 'x'])->assertStatus(404);
+    seActivate(['sub' => (string) $user->id], 'linkhop', 'a-wrong-secret-that-is-long-enough-1234')->assertStatus(401);
+    seApp('notehop', 'notehop-secret-that-is-long-enough-98765');
+    seActivate(['sub' => (string) $user->id], 'notehop', 'notehop-secret-that-is-long-enough-98765')->assertForbidden()->assertJsonPath('error', 'forbidden');
+    seActivate(['sub' => '999999'])->assertNotFound()->assertJsonPath('error', 'unknown_account');
+    foreach ([['sub' => ['1']], ['sub' => '1 OR 1'], ['sub' => (string) $user->id, 'reason' => ' ']] as $bad) {
+        seActivate($bad)->assertStatus(422)->assertJsonPath('error', 'bad_params');
+    }
+    expect($user->fresh()->isSuspended())->toBeTrue();
+});

@@ -4,6 +4,11 @@ All notable changes to HEL.ink (the HOP hub and HOP ID) are listed here, written
 
 ## [Unreleased]
 
+### Added
+
+- **Forms, every language.** The message under a field you still have to fix is now in your language and calls the field what the page calls it, in sign-up, sign-in, password reset, settings, feedback and the admin pages. These messages were in English in all nine languages. The page numbers under long lists are translated too. Answers of the API stay in English.
+- **A file that is too large.** A form with a file larger than the server takes now opens a page in your language that says nothing was sent and what to do. Before, it was a bare English error page.
+
 ## [1.7.0] - 2026-12-27 - A hub that lists only its own apps
 
 A new hub now walks its owner through the first steps, and a self-hosted hub no longer sends anyone to hel.ink.

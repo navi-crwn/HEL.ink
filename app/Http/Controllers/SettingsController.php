@@ -90,6 +90,7 @@ class SettingsController extends Controller
             'hidden_reminders' => Reminders::export($user),
             'feedback' => $this->feedbackExport($user->id),
             'app_exports' => collect(HopApps::all())->filter->export->mapWithKeys(fn ($a) => [$a->slug => $a->exportUrl()]),
+            'not_included' => collect(HopApps::all())->whereIn('slug', (array) config('hop.export_missing'))->mapWithKeys(fn ($a) => [$a->slug => __((string) config('hop.export_notes.'.$a->slug))]),
         ];
 
         return response()->streamDownload(

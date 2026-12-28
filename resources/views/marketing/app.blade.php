@@ -44,7 +44,7 @@
                         {{ __('Status: DOWN') }}
                     </span>
                 @else
-                    <span>{{ __('Status: Online') }}</span>
+                    <span>{{ __('Not checked') }}</span>
                 @endif
             </div>
         </div>

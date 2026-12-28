@@ -19,7 +19,7 @@ class PasswordController extends Controller
     {
         $user = $request->user();
         if (! $user->google_id || ! empty($user->password)) {
-            return back()->withErrors(['password' => 'Password creation is only for Google OAuth users without password.']);
+            return back()->withErrors(['password' => __('A password can only be set here for an account that signed up with Google and has none yet.')]);
         }
         $validated = $request->validateWithBag('updatePassword', [
             'password' => ['required', Password::defaults(), 'confirmed'],
@@ -44,7 +44,7 @@ class PasswordController extends Controller
         // Check if new password is same as current password
         if (Hash::check($validated['password'], $request->user()->password)) {
             return back()->withErrors([
-                'password' => 'Your new password must be different from your current password. Please choose a new password.',
+                'password' => __('Choose a password that is different from your current one.'),
             ], 'updatePassword');
         }
         $request->user()->update([

@@ -61,7 +61,7 @@
 
                 <details class="{{ $card }}">
                     <summary class="cursor-pointer font-semibold text-slate-900 dark:text-white">{{ __('How do I export my data or delete my account?') }}</summary>
-                    <p class="mt-3 text-sm leading-relaxed {{ $muted }}">{{ __('Visit Settings in :host. Under "Backup & Export", you can download a full JSON dump of your account data. Under "Delete Account", you can permanently erase your profile and all associated data across LinkHop, BioHop, PixelHop, NoteHop, FileHop, and PayHop with zero recovery delay.', ['host' => $hubHost]) }}</p>
+                    <p class="mt-3 text-sm leading-relaxed {{ $muted }}">{{ __('Open Settings in :host. Under "Export data" you can download your account data as JSON and open the exports of LinkHop, BioHop and PixelHop. NoteHop and PayHop have no export yet. Under "Delete account" you can permanently erase your profile and your data in LinkHop, BioHop, PixelHop, NoteHop, FileHop and PayHop.', ['host' => $hubHost]) }}</p>
                 </details>
 
                 <details class="{{ $card }}">

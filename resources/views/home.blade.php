@@ -17,9 +17,7 @@
         </div><x-home-art preset="hub" name="HOP ID" :eager="true" />
     </section>
     @php
-        $gh = app(\App\Support\GithubStats::class)->all();
-        $uptime = app(\App\Support\UptimeStats::class)->all();
-        $commits = collect($gh['repos'])->sum('commits');
+        $commits = app(\App\Support\GithubStats::class)->totalCommits();
         $repoCount = count((array) config('hop.github.repos', []));
     @endphp
     <div class="hx-marq" data-hx-marq aria-label="{{ __('What you get') }}"><div>@foreach (['One free account', 'A family of apps', 'Short links', 'Link in bio', 'Image hosting', 'Private notes', 'File conversion', 'No ads', 'No trackers', 'Open source', 'Self-host if you like'] as $t)<span>{{ __($t) }}</span>@endforeach</div></div>
@@ -27,7 +25,7 @@
         <div data-spot><b data-count="{{ count($stories) }}">{{ count($stories) }}</b><span>{{ __('apps') }}</span></div>
         <div data-spot><b data-count="{{ count(\Hop\Ui\Locales::codes()) }}">{{ count(\Hop\Ui\Locales::codes()) }}</b><span>{{ __('languages') }}</span></div>
         <div data-spot><b data-count="0">0</b><span>{{ __('ads and trackers') }}</span></div>
-        @if ($commits > 0)
+        @if ($commits !== null)
             <div data-spot><b data-count="{{ $commits }}">{{ number_format($commits) }}</b><span>{{ __('commits in the open') }}</span></div>
         @else
             <div data-spot><b data-count="{{ $repoCount }}">{{ $repoCount }}</b><span>{{ __('open source repositories') }}</span></div>

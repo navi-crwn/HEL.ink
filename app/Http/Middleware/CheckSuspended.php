@@ -25,7 +25,7 @@ class CheckSuspended
             }
 
             return redirect()->route('suspended')
-                ->with('error', 'Your account has been suspended. Please contact administrator.');
+                ->with('error', __('Your HOP ID is suspended, so you cannot sign in to HEL.ink or any HOP app right now.'));
         }
 
         return $next($request);

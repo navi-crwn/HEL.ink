@@ -33,7 +33,7 @@
         @endif
 
         <form method="POST" action="{{ route('feedback.store', $query) }}" enctype="multipart/form-data" class="mt-8 space-y-6"
-              data-feedback-form data-max-kb="5120"
+              data-feedback-form data-max-kb="{{ \App\Support\FeedbackImage::MAX_KB }}"
               data-msg-type="{{ __('Use a PNG, JPEG or WebP image.') }}" data-msg-size="{{ __('That image is too large. Use one up to 5 MB.') }}"
               @if ($turnstile) x-data="turnstileForm(@js($turnstile))" x-on:submit="handleSubmit($event)" @endif>
             @csrf

@@ -3,6 +3,8 @@
 namespace App\Jobs;
 
 use App\Models\HopApp;
+use App\Models\UndeliveredEvent;
+use App\Models\User;
 use App\Support\HopSignature;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -17,12 +19,18 @@ use Illuminate\Support\Str;
 /**
  * Tells one app that something happened to an account (HOP App Protocol §6):
  * POST {app}/hop/events with {id, type, at, data}, signed with the app's
- * secret. Retried with backoff for about a day; the app must be idempotent on
- * `id`. Only apps that declare the `events` capability get these.
+ * secret. Retried with backoff for about eight hours; the app must be idempotent on
+ * `id`. After that a deletion, a suspension or a key revocation is kept and sent
+ * again every day (UndeliveredEvent). Only apps that declare the `events` capability get these;
+ * a deletion for any other app is kept as well, so that it is seen.
+ * A status or a profile is read from the account at each try, so a late retry never brings back an older state.
  */
 class SendHopEvent implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+
+    /** Events that say how the account is now: built from the account at each try, with `at` as that moment. */
+    private const STATE = ['account.status', 'profile.updated'];
 
     public int $tries = 8;
 
@@ -48,7 +56,7 @@ class SendHopEvent implements ShouldQueue
     public static function broadcast(string $type, array $data): array
     {
         try {
-            $apps = HopApp::registered()->get(); // hidden apps (Imperium) may listen too
+            $apps = HopApp::orderBy('sort_order')->orderBy('name')->get(); // hidden apps (Imperium) may listen too
         } catch (\Throwable) {
             return []; // table missing on a fresh install
         }
@@ -56,22 +64,60 @@ class SendHopEvent implements ShouldQueue
         $id = (string) Str::uuid();
         $at = now()->toIso8601String();
         foreach ($apps as $app) {
-            if ($app->isConfigured() && $app->can('events')) {
-                self::dispatch($app->id, $type, $data, $id, $at);
+            if ($app->status !== HopApp::STATUS_OFF && $app->isConfigured() && $app->can('events')) {
+                $job = self::dispatch($app->id, $type, $data, $id, $at);
+                if (in_array($type, self::STATE, true)) {
+                    $job->afterCommit(); // the job reads the account, so the change has to be saved first
+                }
                 $queued[] = (string) $app->slug;
+            } elseif (self::mustKeep($app, $type)) {
+                (new self($app->id, $type, $data, $id, $at))->keep();
             }
         }
 
         return $queued;
     }
 
+    /**
+     * Is an event for an app that cannot take it now (off, no secret, no `events`) kept until it can? Deletions always:
+     * the app may still hold data of the account. LinkHop's and BioHop's wait as a PurgeAppAccount, and a hidden app
+     * without `events` (Imperium) keeps nothing of a member.
+     */
+    private static function mustKeep(HopApp $app, string $type): bool
+    {
+        if ($type === 'account.deleted') {
+            return ! in_array($app->slug, PurgeAppAccount::APPS, true) && ($app->can('events') || ! $app->hidden);
+        }
+
+        return in_array($type, UndeliveredEvent::KEPT, true) && $app->can('events');
+    }
+
     public function handle(): void
     {
         $app = HopApp::find($this->appId);
-        if (! $app || ! $app->isConfigured() || ! $app->can('events')) {
+        if (! $app) {
             return;
         }
-        $body = json_encode(['id' => $this->eventId, 'type' => $this->type, 'at' => $this->at, 'data' => $this->data], JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+        if (! $app->isConfigured() || ! $app->can('events')) {
+            if (self::mustKeep($app, $this->type)) {
+                $this->keep();
+            }
+
+            return;
+        }
+        [$data, $at] = [$this->data, $this->at];
+        if (in_array($this->type, self::STATE, true)) {
+            $user = User::find((int) ($this->data['sub'] ?? 0));
+            if (! $user) {
+                return; // deleted since: account.deleted tells the app
+            }
+            // `mfa` is about the sign-in that made the change, which a queue worker cannot see: it stays as queued.
+            $data = $this->type === 'account.status'
+                ? array_merge($data, ['status' => $user->status])
+                : array_merge($user->hopProfile(), ['mfa' => $user->hasTwoFactor() && ! empty($this->data['mfa'])]);
+            $at = now()->toIso8601String();
+        }
+        $body = json_encode(['id' => $this->eventId, 'type' => $this->type, 'at' => $at, 'data' => $data], JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
         $path = '/hop/events';
         $res = Http::timeout(10)->withHeaders(HopSignature::headers($app, 'POST', $path, $body) + ['Content-Type' => 'application/json'])
             ->withBody($body, 'application/json')->post($app->baseUrl().$path);
@@ -89,14 +135,22 @@ class SendHopEvent implements ShouldQueue
         return 'hop:event-failures:'.$slug;
     }
 
+    /** Keeps this event for the daily retry; true when it is safe (or its app is gone), false when it could not be saved. */
+    public function keep(): bool
+    {
+        $slug = HopApp::whereKey($this->appId)->value('slug');
+
+        return $slug === null || UndeliveredEvent::keep((string) $slug, $this->type, $this->eventId ?: (string) Str::uuid(), $this->at, $this->data);
+    }
+
     /**
-     * After the last retry: remember, per app, that events did not arrive (how many, the last time and type), so the
-     * hub's event warnings can say so. Nothing about the person is kept: no id, no address.
+     * After the last retry: keep what must arrive (UndeliveredEvent, counted there). For the other events remember, per
+     * app, that they did not arrive (how many, the last time and type), so the hub's event warnings can say so. Nothing about the person is kept: no id, no address.
      */
     public function failed(\Throwable $e): void
     {
         $app = HopApp::find($this->appId);
-        if (! $app) {
+        if (! $app || (in_array($this->type, UndeliveredEvent::KEPT, true) && $this->keep())) {
             return;
         }
         $key = self::failureKey((string) $app->slug);

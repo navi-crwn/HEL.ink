@@ -52,7 +52,7 @@ class AdminUserController extends Controller
     public function suspend(Request $request, User $user): RedirectResponse
     {
         if ($user->isOwner() || $user->is($request->user()) || $this->outranks($user, $request->user())) {
-            return back()->withErrors(['user' => 'This account cannot be suspended.']);
+            return back()->withErrors(['user' => __('This account cannot be suspended.')]);
         }
         $keys = DB::transaction(function () use ($user) {
             $deleted = $user->apiTokens()->delete();
@@ -71,7 +71,7 @@ class AdminUserController extends Controller
     public function activate(Request $request, User $user): RedirectResponse
     {
         if ($this->outranks($user, $request->user())) {
-            return back()->withErrors(['user' => 'Only the owner can reinstate an account that holds a role.']);
+            return back()->withErrors(['user' => __('Only the owner can reinstate an account that holds a role.')]);
         }
         $user->forceFill(['status' => User::STATUS_ACTIVE])->save();
         ActivityLog::log('activated', 'User', $user->id, 'Reinstated by '.$request->user()->email);
@@ -84,7 +84,7 @@ class AdminUserController extends Controller
         abort_unless($request->user()->isOwner(), 403);
         $data = $request->validate(['role' => ['required', 'in:'.implode(',', Role::GLOBAL)], 'grant' => ['required', 'boolean']]);
         if ($data['role'] === Role::OWNER) {
-            return back()->withErrors(['user' => 'Ownership is set with SUPERADMIN_EMAIL or hop:owner, not here.']);
+            return back()->withErrors(['user' => __('Ownership is set with SUPERADMIN_EMAIL or hop:owner, not here.')]);
         }
         if ($request->boolean('grant')) {
             $user->roles()->firstOrCreate(['role' => $data['role'], 'app_slug' => null], ['granted_by' => $request->user()->id]);
@@ -100,7 +100,7 @@ class AdminUserController extends Controller
     public function destroy(Request $request, User $user, UserDeletion $deletion): RedirectResponse
     {
         if ($user->isOwner() || $user->is($request->user()) || $this->outranks($user, $request->user())) {
-            return back()->withErrors(['user' => 'This account cannot be deleted.']);
+            return back()->withErrors(['user' => __('This account cannot be deleted.')]);
         }
         $deletion->delete($user);
 

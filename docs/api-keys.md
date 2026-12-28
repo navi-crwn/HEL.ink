@@ -56,6 +56,8 @@ The hub sends the account event `api_tokens.revoked` to every app with the `even
 
 An empty `token_hashes` means every key of the account. It is sent when a person revokes a key, when an admin revokes the keys of an account or suspends it, when the account is deleted, and when an unverified account is taken over by the owner of its address. An app that remembers keys forgets them on this event. An app that does not know the event answers that it ignored it.
 
+The hub repeats the event for about eight hours when an app does not answer, and after that every day until the app accepts it.
+
 A key that reaches its end date causes no event: `expires_at` is in the answer above.
 
 ## Links from an app

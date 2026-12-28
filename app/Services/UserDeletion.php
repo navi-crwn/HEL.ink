@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Jobs\PurgeAppAccount;
 use App\Models\FeedbackReport;
+use App\Models\HopApp;
 use App\Models\User;
 use App\Support\Avatar;
 use App\Support\HopApps;
@@ -14,10 +15,12 @@ use Illuminate\Support\Facades\Storage;
 
 /**
  * Removes a HOP ID: the hub's own rows (sessions, sign-ins, activity, API
- * tokens, roles), user files (avatars, link QR codes, bio uploads) and the
- * user row. Calls each configured sibling app's `/internal/accounts/{id}` purge
- * endpoint before cascading rows and broadcasts `account.deleted` with the
- * collected file paths so apps with separate storage clean up their copies too.
+ * tokens, roles), user files (avatars, link QR codes) and the user row. The
+ * files of bio pages are BioHop's, on its own disk: the hub only lists them,
+ * all of them, for a repeat that arrives after the rows are gone. Calls each
+ * configured sibling app's `/internal/accounts/{id}` purge endpoint before
+ * cascading rows and broadcasts `account.deleted` with the collected file paths
+ * so apps with separate storage clean up their copies too.
  */
 class UserDeletion
 {
@@ -64,7 +67,6 @@ class UserDeletion
         foreach ($qrFiles as $path) {
             Storage::disk('public')->delete($path);
         }
-        $this->deleteUnusedBioFiles($bioFiles);
     }
 
     /** The reports this account sent go with it, each with its screenshot (the model removes the file). */
@@ -93,36 +95,53 @@ class UserDeletion
         return array_values(array_unique($out));
     }
 
-    /** @return list<string> */
+    /**
+     * Every file the account's bio pages, their blocks and their saved versions refer to: the same places as BioHop's
+     * BioUploads::ofPage. BioHop cannot look them up itself after the deletion, because bio_pages goes with the users
+     * row (a cascading foreign key).
+     *
+     * @return list<string>
+     */
     private function collectBioFiles(int $userId): array
     {
         if (! Schema::hasTable('bio_pages')) {
             return [];
         }
-        $rawPaths = [];
-        $pages = DB::table('bio_pages')->where('user_id', $userId)->get();
+        $decode = fn (mixed $json): array => is_array($json) ? $json : (array) json_decode((string) $json, true);
+        $ofPage = function (array $page) use ($decode): array {
+            $qr = $decode($page['qr_settings'] ?? null);
+
+            return [...array_map(fn (string $c) => $page[$c] ?? null, ['avatar_url', 'background_image', 'background_value', 'cover_image', 'og_image', 'favicon']), $qr['image'] ?? null, $qr['logo_url'] ?? null];
+        };
+        $ofBlock = fn (array $block): array => [
+            $block['thumbnail_url'] ?? null, $block['custom_icon'] ?? null, $block['content'] ?? null,
+            ...array_map(fn ($image) => is_array($image) ? ($image['url'] ?? null) : null, array_values((array) ($decode($block['settings'] ?? null)['images'] ?? []))),
+        ];
+
+        $found = [];
         $pageIds = [];
-        foreach ($pages as $page) {
+        foreach (DB::table('bio_pages')->where('user_id', $userId)->get() as $page) {
             $pageIds[] = $page->id;
-            $rawPaths[] = $page->avatar_url ?? null;
-            $rawPaths[] = $page->background_image ?? null;
-            if (! empty($page->qr_settings)) {
-                $qr = is_string($page->qr_settings) ? (json_decode($page->qr_settings, true) ?: []) : (array) $page->qr_settings;
-                $rawPaths[] = $qr['image'] ?? null;
-                $rawPaths[] = $qr['logo_url'] ?? null;
-            }
+            array_push($found, ...$ofPage((array) $page));
         }
         if ($pageIds !== [] && Schema::hasTable('bio_links')) {
-            foreach (DB::table('bio_links')->whereIn('bio_page_id', $pageIds)->get() as $link) {
-                $rawPaths[] = $link->thumbnail_url ?? null;
-                $rawPaths[] = $link->custom_icon ?? null;
-                $rawPaths[] = $link->content ?? null;
+            foreach (DB::table('bio_links')->whereIn('bio_page_id', $pageIds)->get() as $block) {
+                array_push($found, ...$ofBlock((array) $block));
+            }
+        }
+        if ($pageIds !== [] && Schema::hasTable('bio_revisions')) {
+            foreach (DB::table('bio_revisions')->whereIn('bio_page_id', $pageIds)->select(['id', 'snapshot'])->lazyById(10) as $version) {
+                $snapshot = $decode($version->snapshot);
+                array_push($found, ...$ofPage((array) ($snapshot['page'] ?? [])));
+                foreach ((array) ($snapshot['blocks'] ?? []) as $block) {
+                    array_push($found, ...$ofBlock((array) $block));
+                }
             }
         }
         $out = [];
-        foreach ($rawPaths as $raw) {
-            $path = preg_replace('#^/?storage/#', '', trim((string) $raw));
-            if (preg_match('#^(avatars|bio-images|bio-thumbnails|bio-icons|qr-logos)/[A-Za-z0-9._-]+$#', (string) $path)) {
+        foreach ($found as $raw) {
+            $path = preg_replace('#^/?storage/#', '', trim(is_scalar($raw) ? (string) $raw : ''));
+            if (preg_match('#^(avatars|bio-images|bio-thumbnails|bio-icons|qr-logos|bio-audio|bio-files)/[A-Za-z0-9._-]+$#', (string) $path)) {
                 $out[] = $path;
             }
         }
@@ -130,45 +149,24 @@ class UserDeletion
         return array_values(array_unique($out));
     }
 
-    /** @param list<string> $paths */
-    private function deleteUnusedBioFiles(array $paths): void
-    {
-        foreach ($paths as $path) {
-            $like = '%'.$path.'%';
-            $inUse = false;
-            if (Schema::hasTable('bio_pages')) {
-                $inUse = DB::table('bio_pages')->where(function ($q) use ($like) {
-                    $q->where('avatar_url', 'like', $like)
-                        ->orWhere('qr_settings', 'like', $like)
-                        ->orWhere('background_value', 'like', $like)
-                        ->orWhere('background_image', 'like', $like);
-                })->exists();
-            }
-            if (! $inUse && Schema::hasTable('bio_links')) {
-                $inUse = DB::table('bio_links')->where(function ($q) use ($like) {
-                    $q->where('thumbnail_url', 'like', $like)
-                        ->orWhere('custom_icon', 'like', $like)
-                        ->orWhere('content', 'like', $like);
-                })->exists();
-            }
-            if (! $inUse) {
-                Storage::disk('public')->delete($path);
-            }
-        }
-    }
-
     /**
      * Tell configured sibling apps (LinkHop, BioHop) to purge their local files
      * and rows before the user row is deleted. An app that is down or refuses
      * does not block the deletion, but its purge is queued again with backoff
-     * (the endpoint works by user id, so a repeat is safe).
+     * (the endpoint works by user id, so a repeat is safe). One that is switched
+     * off or has no secret gets it when it is back (UndeliveredEvent).
      *
      * @param  array<string, list<string>>  $files
      */
     private function purgeInApps(int $userId, array $files): void
     {
-        foreach (HopApps::configured() as $app) {
-            if (! in_array($app->slug, ['linkhop', 'biohop'], true)) {
+        foreach (PurgeAppAccount::APPS as $slug) {
+            $app = HopApps::find($slug);
+            if (! $app?->isConfigured()) {
+                if ($app || HopApp::where('slug', $slug)->exists()) {
+                    (new PurgeAppAccount($slug, $userId, $files))->keep();
+                }
+
                 continue;
             }
             if (PurgeAppAccount::send($app, $userId, $files)) {
@@ -178,6 +176,7 @@ class UserDeletion
                 PurgeAppAccount::dispatch($app->slug, $userId, $files)->delay(now()->addMinute());
             } catch (\Throwable) {
                 Log::error('App account purge could not be queued', ['app' => $app->slug]);
+                (new PurgeAppAccount($app->slug, $userId, $files))->keep();
             }
         }
     }

@@ -52,6 +52,21 @@ test('the used-code memory is per user', function () {
     $this->actingAs($second)->post('/two-factor-challenge', ['code' => $code])->assertSessionHas('2fa_verified', true);
 });
 
+test('an account without recovery codes gets the wrong code message, not a server error', function (?string $stored) {
+    $google2fa = new Google2FA;
+    $secret = $google2fa->generateSecretKey();
+    $user = twoFactorUser($secret);
+    $user->forceFill(['two_factor_recovery_codes' => $stored === null ? null : ($stored === 'broken' ? 'not-encrypted' : encrypt($stored))])->save();
+
+    $this->actingAs($user)->post('/two-factor-challenge', ['code' => 'AAAAAAAAAA'])
+        ->assertRedirect()->assertSessionHasErrors('code')->assertSessionMissing('2fa_verified');
+    $this->actingAs($user)->post('/two-factor-challenge', ['code' => $google2fa->getCurrentOtp($secret)])
+        ->assertSessionHasNoErrors()->assertSessionHas('2fa_verified', true);
+    // The settings page and the home page read the same column.
+    $this->withoutVite()->actingAs($user)->withSession(['2fa_verified' => true])->get('/settings')->assertOk()->assertSee('You have no recovery codes left');
+    $this->withoutVite()->actingAs($user)->withSession(['2fa_verified' => true])->get('/')->assertOk();
+})->with(['none' => null, 'empty list' => '[]', 'null as text' => 'null', 'unreadable' => 'broken']);
+
 test('recovery codes still work once', function () {
     $google2fa = new Google2FA;
     $user = twoFactorUser($google2fa->generateSecretKey());

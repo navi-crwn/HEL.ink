@@ -20,6 +20,9 @@ use Illuminate\Support\Facades\Mail;
  */
 class Watchdog
 {
+    /** The apps are checked every minute. A result older than this says nothing about now: the state is then "not checked". */
+    public const STALE_MINUTES = 5;
+
     /** Runs every probe once. @return array<string, array<string, bool>> slug => kind => ok */
     public function run(): array
     {
@@ -129,7 +132,8 @@ class Watchdog
     }
 
     /**
-     * The latest result per app, for the launcher, the home page and /status.
+     * The latest result per app, for the launcher, the home page and /status. `ok` is null when there is no result or the
+     * last one is too old (the checks stopped); `checked_at` still says when that was.
      *
      * @return array<string, array{app: HopApp, ok: ?bool, checked_at: ?Carbon, latency_ms: ?int, error: ?string, uptime: ?float}>
      */
@@ -150,17 +154,23 @@ class Watchdog
             $last = ServiceCheck::where('app_slug', $app->slug)->where('kind', 'health')->latest('checked_at')->first();
             $day = ServiceCheck::where('app_slug', $app->slug)->where('kind', 'health')->where('checked_at', '>=', now()->subDay());
             $total = (clone $day)->count();
+            $fresh = $last && ! self::isStale($last);
             $out[$app->slug] = [
                 'app' => $app,
-                'ok' => $last?->ok,
+                'ok' => $fresh ? $last->ok : null,
                 'checked_at' => $last?->checked_at,
-                'latency_ms' => $last?->latency_ms,
-                'error' => $last?->error,
+                'latency_ms' => $fresh ? $last->latency_ms : null,
+                'error' => $fresh ? $last->error : null,
                 'uptime' => $total ? round((clone $day)->where('ok', true)->count() * 100 / $total, 2) : null,
             ];
         }
 
         return $out;
+    }
+
+    public static function isStale(ServiceCheck $check): bool
+    {
+        return ! $check->checked_at || $check->checked_at->lt(now()->subMinutes(self::STALE_MINUTES));
     }
 
     /** Failed probes in the last 24 hours, newest first. */

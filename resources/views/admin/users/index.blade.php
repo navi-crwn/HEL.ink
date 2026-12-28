@@ -5,7 +5,7 @@
     {{-- App trouble in plain words; the technical line stays one click away. --}}
     @if ($registryProblems !== [])
         @php
-            $types = ['profile.updated' => __('a profile change'), 'user.suspended' => __('a suspension'), 'user.activated' => __('a reinstatement'), 'user.deleted' => __('an account deletion'), 'session.revoked' => __('a sign-out')];
+            $types = ['profile.updated' => __('a profile change'), 'account.status' => __('a suspension or reinstatement'), 'account.deleted' => __('an account deletion'), 'account.purge' => __('an account deletion'), 'api_tokens.revoked' => __('a revoked API key'), 'session.revoked' => __('a sign-out')];
         @endphp
         <div class="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm" role="alert" data-registry-problems>
             <p class="font-semibold text-ink">{{ __('Some apps may not know about recent account changes') }}</p>
@@ -20,6 +20,15 @@
                                     'when' => $p['at'] ? \Hop\Ui\Format::date($p['at']->timezone(auth()->user()->timezone ?: config('app.timezone')), true) : __('time unknown'),
                                 ]) }}
                                 {{ __('Check that :app is running and has the right secret.', ['app' => $p['app']]) }}
+                                @if (($p['waiting'] ?? 0) > 0)
+                                    {{ __('Deletions, suspensions and revoked keys are sent again every day until :app accepts them.', ['app' => $p['app']]) }}
+                                @endif
+                                @break
+                            @case('waiting')
+                                {{ __('Account changes that wait for :app: :count (last: :what, :when). The app is switched off or not fully connected. They are sent within a day after it is back.', [
+                                    'app' => $p['app'], 'count' => \Hop\Ui\Format::number($p['count']), 'what' => $types[$p['type']] ?? __('an account change'),
+                                    'when' => $p['at'] ? \Hop\Ui\Format::date($p['at']->timezone(auth()->user()->timezone ?: config('app.timezone')), true) : __('time unknown'),
+                                ]) }}
                                 @break
                             @case('not_registered')
                             @case('no_events')

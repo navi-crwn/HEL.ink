@@ -90,16 +90,7 @@ final class HubDashboard
     /** Recovery codes still unused (0 when two-factor is off or the codes cannot be read). */
     public function recoveryCodesLeft(): int
     {
-        if (! $this->user->hasTwoFactor() || ! $this->user->two_factor_recovery_codes) {
-            return 0;
-        }
-        try {
-            $codes = json_decode(decrypt($this->user->two_factor_recovery_codes), true);
-        } catch (\Throwable) {
-            return 0;
-        }
-
-        return is_array($codes) ? count($codes) : 0;
+        return $this->user->hasTwoFactor() ? count($this->user->recoveryCodes()) : 0;
     }
 
     /**
@@ -153,7 +144,7 @@ final class HubDashboard
             $notes[] = 'Emails are not sent yet: they are written to storage/logs/laravel.log. Set up mail in .env so people get their sign-up links.';
         }
         if ($hasApps && collect($status)->every(fn ($row) => ($row['ok'] ?? null) === null)) {
-            $notes[] = 'App checks have not run yet. Start the background jobs: php artisan schedule:work and php artisan queue:work.';
+            $notes[] = 'App checks are not running. Start the background jobs: php artisan schedule:work and php artisan queue:work.';
         }
         $done = count(array_filter($steps, fn ($s) => $s['done']));
 

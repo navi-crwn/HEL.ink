@@ -120,10 +120,13 @@
             <h2 class="text-xl font-bold text-slate-900 dark:text-white">{{ __('4. Your Rights: Export & Deletion') }}</h2>
             <div class="{{ $card }} space-y-3 text-xs leading-relaxed {{ $muted }}">
                 <p>
-                    {{ __('You hold full control over your data. In your HOP ID Settings under "Backup & Export", you can download a complete JSON archive of your account records across all member apps.') }}
+                    {{ __('In your HOP ID Settings under "Export data" you can download your account records as JSON. The same page links to the exports of LinkHop, BioHop and PixelHop. NoteHop and PayHop have no export yet, so copy your notes and saved payment methods yourself before you delete your account. FileHop stores no files.') }}
                 </p>
                 <p>
-                    {{ __('You may delete your account at any time. Deleting it immediately removes your profile, credentials, short links, bio pages, uploaded media and notes from every HOP service. Backup copies are not edited: copies kept on our own server are deleted automatically after 14 days.') }}
+                    {{ __('You may delete your account at any time. Deleting it removes your profile, credentials, short links, bio pages, uploaded media and notes from every HOP service. If an app cannot be reached at that moment, the hub sends the deletion again every day until the app accepts it.') }}
+                </p>
+                <p>
+                    {{ __('Backup copies are not edited, so deleted data stays in them until the copy itself is deleted. Daily copies on our own server are deleted after 14 to 23 days. Some weekly, monthly and yearly copies of the shared database are kept longer, up to about two and a half years. Copies made before an update and copies stored in another place have no fixed end date yet.') }}
                 </p>
             </div>
         </div>

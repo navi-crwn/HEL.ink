@@ -18,7 +18,7 @@ class TwoFactorController extends Controller
             'password' => 'required|string',
         ]);
         if (! Hash::check($request->password, $request->user()->password)) {
-            return back()->withErrors(['password' => 'The provided password is incorrect.']);
+            return back()->withErrors(['password' => __('That password is not correct.')]);
         }
         // A confirmed setup is never overwritten: that would move 2FA to another authenticator without the old code.
         // An unconfirmed one may be started again. Turning it off (disable) or, for the owner, hop:reset-2fa comes first.
@@ -88,7 +88,7 @@ class TwoFactorController extends Controller
             'password' => 'required|string',
         ]);
         if (! Hash::check($request->password, $request->user()->password)) {
-            return back()->withErrors(['password' => 'The provided password is incorrect.']);
+            return back()->withErrors(['password' => __('That password is not correct.')]);
         }
         $request->user()->update([
             'two_factor_secret' => null,
@@ -106,7 +106,7 @@ class TwoFactorController extends Controller
             'password' => 'required|string',
         ]);
         if (! Hash::check($request->password, $request->user()->password)) {
-            return back()->withErrors(['password' => 'The provided password is incorrect.']);
+            return back()->withErrors(['password' => __('That password is not correct.')]);
         }
         $recoveryCodes = [];
         for ($i = 0; $i < 8; $i++) {
@@ -138,7 +138,7 @@ class TwoFactorController extends Controller
             return back()->withErrors(['code' => __('That code did not work. Check the time on your phone and enter the newest code.')]);
         }
         if (! $valid) {
-            $recoveryCodes = json_decode(decrypt($user->two_factor_recovery_codes), true);
+            $recoveryCodes = $user->recoveryCodes();
             $valid = in_array(strtoupper($request->code), $recoveryCodes, true);
             if ($valid) {
                 $recoveryCodes = array_values(array_diff($recoveryCodes, [strtoupper($request->code)]));

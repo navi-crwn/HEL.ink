@@ -75,7 +75,9 @@ A deployed version folder never changes (browsers and Cloudflare keep it a year)
       from `docs/hop-family.md`).
 - [ ] After deploy: `php artisan db:seed --class='Database\Seeders\HopAppsSeeder'` and
       `php artisan hop:github-stats` once (otherwise "Numbers for this repository are not loaded
-      yet" shows until the next hourly run).
+      yet" shows until the next hourly run). A new repository goes first. If the line says
+      `skipped` or `rate-limited`, the server has no GitHub requests to spare this hour, and the
+      hourly run fetches it later.
 
 ## 3. Translations
 

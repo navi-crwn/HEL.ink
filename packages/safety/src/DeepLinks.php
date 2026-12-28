@@ -51,7 +51,7 @@ class DeepLinks
 
     /**
      * @param  array<string, array<string, mixed>>|null  $apps  A fixed table (tests, other callers); null reads the
-     *                                                             shipped table and config('safety.deep_links.apps').
+     *                                                          shipped table and config('safety.deep_links.apps').
      * @param  int|null  $maxLength  Longest destination read; null reads config('safety.deep_links.max_url_length').
      */
     public function __construct(?array $apps = null, ?int $maxLength = null)

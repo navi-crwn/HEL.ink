@@ -26,6 +26,22 @@ has() { grep -qxF "$1" "$tmp/app/.env" && [ "$(grep -c "^${1%%=*}=" "$tmp/app/.e
 all() { [ "$rc" = 0 ] || { echo 0; return; }; for l in "$@"; do has "$l" || { echo "missing: $l" >>"$tmp/log"; echo 0; return; }; done; echo 1; }
 mode() { stat -c %a "$1" 2>/dev/null || stat -f %Lp "$1"; }
 
+# Who can reach the built-in server: this computer only, unless the address is this server under the name others use.
+serves() { [ "$rc" = 0 ] && grep -q -- "serve --host=$1 --port=$2 " "$tmp/app/start.sh" && grep -q "$3" "$tmp/log" && echo 1 || echo 0; }
+fresh; inst --url http://hub.example.test:19102
+check "an address in the network with its own port: open to other computers" "$(serves 0.0.0.0 19102 'Other computers can open it too')"
+inst
+check "again with no flags: still open to them" "$(serves 0.0.0.0 19102 'Other computers can open it too')"
+inst --url http://hub.example.test:19105
+check "another port in the address moves the server" "$(serves 0.0.0.0 19105 'Other computers can open it too')"
+inst --url http://hub.example.test --port 19102
+check "without that port in the address a proxy has to answer" "$(serves 127.0.0.1 19102 'pass it on to http://127.0.0.1:19102')"
+inst --url https://hub.example.test
+check "with https too" "$(serves 127.0.0.1 19102 'pass it on to http://127.0.0.1:19102')"
+fresh; inst --url http://localhost:19102
+check "localhost stays on this computer" "$(serves 127.0.0.1 19102 'this computer only')"
+check "and needs no proxy" "$(if grep -q 'pass it on' "$tmp/log"; then echo 0; else echo 1; fi)"
+
 fresh; inst --port 19101 --admin me@example.test
 check "first install" "$(all APP_URL=http://localhost:19101 HUB_PUBLIC_URL=http://localhost:19101 HUB_HOST=localhost SESSION_DOMAIN=null SUPERADMIN_EMAIL=me@example.test "DB_DATABASE=$tmp/app/database/database.sqlite" DB_QUEUE=hub APP_ENV=local MAIL_MAILER=log LOG_LEVEL=debug)"
 check "the secrets and the accounts are for the owner of the files only" "$([ "$(mode "$tmp/app/.env")" = 600 ] && [ "$(mode "$tmp/app/database/database.sqlite")" = 600 ] && echo 1 || echo 0)"

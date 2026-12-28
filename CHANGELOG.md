@@ -113,6 +113,7 @@ Your email address, username and password are better protected, and one API key 
 - **Home page of a new hub.** A hub without apps no longer shows "0 apps", an empty list and a grey section about signing in to apps. A script error on that page is gone too.
 - **Dashboard, Account health.** The words of the × button no longer lie over the title when you point at it or reach it with the keyboard. The keyboard line in dialogs, on the × and around the first item of the sidebar is complete and clear.
 - **App pages.** The main button, the numbers and the last box on the page of each app have white text you can read: the colour of the app is darker there. The pages also open while the database is down, as the other public pages already did.
+- **install.sh, address in your network.** With an address such as http://hub.home.example:8000 the built-in server now answers other computers too. It listened on this computer only, so the address the installer printed did not open anywhere else. For an address that needs a proxy, install.sh now says so. self-hosting.md has a table of who can reach the server.
 
 ## [1.7.0] - 2026-12-27 - A hub that lists only its own apps
 

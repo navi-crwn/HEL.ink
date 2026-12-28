@@ -1245,7 +1245,7 @@
     "Title": "Заголовок",
     "Turn on two-factor: each sign-in then also asks for a code from your phone.": "Включите двухфакторную защиту: при каждом входе нужен будет ещё и код с телефона.",
     "Two-factor is on. Each sign-in asks for a code from your phone.": "Двухфакторная защита включена. При каждом входе нужен код с телефона.",
-    "We have not checked your apps yet": "Мы ещё не проверяли ваши приложения",
+    "Your apps have not been checked in the last few minutes": "За последние минуты ваши приложения не проверялись",
     "Welcome to your HOP ID": "Добро пожаловать в ваш HOP ID",
     "When to publish (leave empty to keep as draft)": "Когда опубликовать (оставьте пустым для черновика)",
     "Yes": "Да",

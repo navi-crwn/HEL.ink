@@ -1245,7 +1245,7 @@
     "Title": "标题",
     "Turn on two-factor: each sign-in then also asks for a code from your phone.": "开启两步验证后，每次登录还需要手机上的验证码。",
     "Two-factor is on. Each sign-in asks for a code from your phone.": "两步验证已开启。每次登录都需要手机上的验证码。",
-    "We have not checked your apps yet": "我们还没有检查你的应用",
+    "Your apps have not been checked in the last few minutes": "最近几分钟没有检查过你的应用",
     "Welcome to your HOP ID": "欢迎使用你的 HOP ID",
     "When to publish (leave empty to keep as draft)": "发布时间（留空则保存为草稿）",
     "Yes": "是",

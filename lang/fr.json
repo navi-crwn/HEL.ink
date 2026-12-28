@@ -1245,7 +1245,7 @@
     "Title": "Titre",
     "Turn on two-factor: each sign-in then also asks for a code from your phone.": "Activez la double authentification : chaque connexion demandera aussi un code de votre téléphone.",
     "Two-factor is on. Each sign-in asks for a code from your phone.": "La double authentification est activée. Chaque connexion demande un code de votre téléphone.",
-    "We have not checked your apps yet": "Nous n’avons pas encore vérifié vos applications",
+    "Your apps have not been checked in the last few minutes": "Vos applications n’ont pas été vérifiées ces dernières minutes",
     "Welcome to your HOP ID": "Bienvenue dans votre HOP ID",
     "When to publish (leave empty to keep as draft)": "Date de publication (laisser vide pour un brouillon)",
     "Yes": "Oui",

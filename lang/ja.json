@@ -1245,7 +1245,7 @@
     "Title": "タイトル",
     "Turn on two-factor: each sign-in then also asks for a code from your phone.": "2 段階認証をオンにすると、サインインのたびにスマートフォンのコードも求められます。",
     "Two-factor is on. Each sign-in asks for a code from your phone.": "2 段階認証はオンです。サインインのたびにスマートフォンのコードが求められます。",
-    "We have not checked your apps yet": "まだアプリを確認していません",
+    "Your apps have not been checked in the last few minutes": "ここ数分、アプリの確認が行われていません",
     "Welcome to your HOP ID": "HOP ID へようこそ",
     "When to publish (leave empty to keep as draft)": "公開日時（空欄のままなら下書き）",
     "Yes": "はい",

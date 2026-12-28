@@ -1245,7 +1245,7 @@
     "Title": "Titel",
     "Turn on two-factor: each sign-in then also asks for a code from your phone.": "Schalte die Zwei-Faktor-Anmeldung ein: Dann fragt jede Anmeldung auch nach einem Code von deinem Handy.",
     "Two-factor is on. Each sign-in asks for a code from your phone.": "Die Zwei-Faktor-Anmeldung ist an. Jede Anmeldung fragt nach einem Code von deinem Handy.",
-    "We have not checked your apps yet": "Wir haben deine Apps noch nicht geprüft",
+    "Your apps have not been checked in the last few minutes": "Deine Apps wurden in den letzten Minuten nicht geprüft",
     "Welcome to your HOP ID": "Willkommen bei deiner HOP ID",
     "When to publish (leave empty to keep as draft)": "Veröffentlichen am (leer lassen für Entwurf)",
     "Yes": "Ja",

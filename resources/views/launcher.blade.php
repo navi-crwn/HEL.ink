@@ -28,7 +28,7 @@
                     @elseif ($summary['state'] === 'problem')
                         {{ __('Problem with :apps', ['apps' => implode(', ', $summary['down'])]) }}
                     @else
-                        {{ __('We have not checked your apps yet') }}
+                        {{ __('Your apps have not been checked in the last few minutes') }}
                     @endif
                 </span>
                 <a href="{{ route('status') }}" class="tap underline decoration-dotted underline-offset-2 hover:text-ink">{{ __('Status page') }}</a>

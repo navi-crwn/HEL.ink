@@ -93,7 +93,7 @@ set_env() {
   trap 'rm -f "$tmp"; trap - RETURN' RETURN
   [ ! -e "$f" ] || cp -p "$f" "$tmp" || return 1
   # A line in use comes before one behind a #: that one can be a sentence about the setting.
-  pat="^#?[[:space:]]*${k}="; if grep -q "^${k}=" "$f" 2>/dev/null; then pat="^${k}="; fi
+  pat="^#?[ $(printf '\t')]*${k}="; if grep -q "^${k}=" "$f" 2>/dev/null; then pat="^${k}="; fi
   if grep -qE "$pat" "$f" 2>/dev/null; then
     K="$k" V="$v" P="$pat" awk 'BEGIN{d=0; k=ENVIRON["K"]; v=ENVIRON["V"]; p=ENVIRON["P"]} { if (!d && $0 ~ p) { print k "=" v; d=1 } else print }' "$f" >"$tmp" || return 1
   else
@@ -103,10 +103,13 @@ set_env() {
 }
 # get_env FILE KEY: the value, without the quotes and escapes set_env adds.
 get_env() {
+  [ -f "$1" ] || return 0
   local raw; raw="$(sed -n "s/^$2=//p" "$1" 2>/dev/null | head -1)"
   case "$raw" in \"*\") raw="${raw#\"}"; raw="${raw%\"}"; raw="$(printf '%s' "$raw" | sed 's/\\\([\\"$]\)/\1/g')" ;; esac
   printf '%s\n' "$raw"
 }
+# A path in a line that is printed for copying: quoted, so that a space in it does not cut it in two.
+q() { printf '%q' "$1"; }
 
 port_free() {
   if have lsof; then ! lsof -nP -iTCP:"$1" -sTCP:LISTEN >/dev/null 2>&1
@@ -133,7 +136,7 @@ star_prompt() {
 }
 
 # Run a step, show it, stop with a clear message when it fails.
-step() { local msg="$1"; shift; printf ' %s…%s %s\n' "$D" "$Z" "$msg"; if [ "$DRY" = 1 ]; then say "   (dry run) $*"; return 0; fi; "$@" || die "Step failed: $msg"; }
+step() { local msg="$1"; shift; printf ' %s…%s %s\n' "$D" "$Z" "$msg"; if [ "$DRY" = 1 ]; then say "   (dry run)$(printf ' %q' "$@")"; return 0; fi; "$@" || die "Step failed: $msg"; }
 
 common_usage() {
 cat <<USAGE
@@ -176,6 +179,12 @@ have composer && have npm && have "$PHP_BIN" || die "php ($PHP_BIN), composer an
 have git && [ -d .git ] || die "This folder is not a git clone, so it cannot update itself. Download the new version and run ./install.sh again."
 git symbolic-ref -q HEAD >/dev/null || die "This checkout is not on a branch. Run:  git checkout main  and try again."
 
+# Without its file the migrations would make an empty database, and nobody would find their account.
+if [ "$(get_env .env DB_CONNECTION)" = sqlite ]; then
+  DBF="$(get_env .env DB_DATABASE)"; [ -n "$DBF" ] || DBF="$SELF_DIR/database/database.sqlite"
+  [ -f "$DBF" ] || die "The database $DBF is not there, so nothing was changed. If it is on another disk, connect that disk first. If this hub was never installed completely, run ./install.sh."
+fi
+
 hdr "Updating HEL.ink"
 BEFORE="$(git describe --tags --always 2>/dev/null || git rev-parse --short HEAD)"
 BEFORE_SHA="$(git rev-parse HEAD)"
@@ -212,7 +221,6 @@ backup_db() {
   case "$dbc" in
     sqlite)
       dbf="$(get_env .env DB_DATABASE)"; [ -n "$dbf" ] || dbf="$SELF_DIR/database/database.sqlite"
-      [ -f "$dbf" ] || { ok "No SQLite file yet ($dbf): nothing to copy"; return 0; }
       out="backups/database-$ts.sqlite"
       if have sqlite3 && ( umask 077; sqlite3 "$dbf" ".timeout 10000" ".backup '$out'" ) 2>/dev/null; then :
       elif ( umask 077; "$PHP_BIN" -r '$p = new PDO("sqlite:".$argv[1]); $p->exec("VACUUM INTO ".$p->quote($argv[2]));' "$dbf" "$out" ) 2>/dev/null; then :
@@ -248,10 +256,10 @@ restore_hint() {
   local dbf cli
   case "$BACKUP_FILE" in
     *.sqlite) dbf="$(get_env .env DB_DATABASE)"; [ -n "$dbf" ] || dbf="$SELF_DIR/database/database.sqlite"
-      say "         cd $SELF_DIR && rm -f '$dbf-wal' '$dbf-shm' && cp '$BACKUP_FILE' '$dbf'" ;;
+      say "         cd $(q "$SELF_DIR") && rm -f $(q "$dbf-wal") $(q "$dbf-shm") && cp $(q "$BACKUP_FILE") $(q "$dbf")" ;;
     *) cli=mysql; have "$cli" || cli=mariadb
-      say "         cd $SELF_DIR && $PHP_BIN artisan db:wipe --force"
-      say "         $cli -h '$(get_env .env DB_HOST)' -P '$(get_env .env DB_PORT)' -u '$(get_env .env DB_USERNAME)' -p '$(get_env .env DB_DATABASE)' < '$BACKUP_FILE'" ;;
+      say "         cd $(q "$SELF_DIR") && $(q "$PHP_BIN") artisan db:wipe --force"
+      say "         $cli -h $(q "$(get_env .env DB_HOST)") -P $(q "$(get_env .env DB_PORT)") -u $(q "$(get_env .env DB_USERNAME)") -p $(q "$(get_env .env DB_DATABASE)") < $(q "$BACKUP_FILE")" ;;
   esac
 }
 
@@ -281,14 +289,14 @@ on_exit() {
       ok "The previous version is back and the site is up. Nothing changed; fix the problem above and run ./update.sh again."
     else
       bad "Could not restore the previous version by itself. The site stays in maintenance mode. By hand:"
-      say "    cd $SELF_DIR"
+      say "    cd $(q "$SELF_DIR")"
       say "    git reset --hard $BEFORE_SHA && composer install --no-dev --optimize-autoloader && npm ci && npm run build"
-      say "    $PHP_BIN artisan optimize:clear && $PHP_BIN artisan up"
+      say "    $(q "$PHP_BIN") artisan optimize:clear && $(q "$PHP_BIN") artisan up"
     fi
   elif [ "$STAGE" -ge 5 ] && [ "$STAGE" -le 8 ] && [ "$rc" -ne 0 ]; then
     bad "The update stopped while: $STAGE_NAME. The migrations may have run, so the site stays in maintenance mode."
     say "  If only a late step failed (caches, queue restart) and the error is fixed, bring the site up with:"
-    say "    cd $SELF_DIR && $PHP_BIN artisan up"
+    say "    cd $(q "$SELF_DIR") && $(q "$PHP_BIN") artisan up"
     say "  To go back to the previous version ($BEFORE):"
     if [ -n "$BACKUP_FILE" ]; then
       say "    1. Put the database back as it was before this update:"
@@ -296,9 +304,9 @@ on_exit() {
     else
       say "    1. Restore your own database backup (no copy was made by this run)"
     fi
-    say "    2. cd $SELF_DIR && git reset --hard $BEFORE_SHA"
+    say "    2. cd $(q "$SELF_DIR") && git reset --hard $BEFORE_SHA"
     say "    3. composer install --no-dev --optimize-autoloader && npm ci && npm run build"
-    say "    4. $PHP_BIN artisan optimize:clear && $PHP_BIN artisan up"
+    say "    4. $(q "$PHP_BIN") artisan optimize:clear && $(q "$PHP_BIN") artisan up"
   fi
   exit "$rc"
 }
@@ -333,16 +341,22 @@ begin 7 "refreshing caches";          step "Clearing and warming caches" "$PHP_B
 begin 8 "restarting queue workers";   step "Telling queue workers to restart" "$PHP_BIN" artisan queue:restart
 begin 8 "moving waiting jobs";        step "Taking over jobs that wait in the old queue" "$PHP_BIN" artisan queue:claim
 begin 8 "bringing the site up"
-[ "$DRY" = 1 ] || "$PHP_BIN" artisan up || die "The update itself worked, but the site could not leave maintenance mode. Run:  $PHP_BIN artisan up"
+[ "$DRY" = 1 ] || "$PHP_BIN" artisan up || die "The update itself worked, but the site could not leave maintenance mode. Run:  $(q "$PHP_BIN") artisan up"
 STAGE=9
 AFTER="$(git describe --tags --always 2>/dev/null || git rev-parse --short HEAD)"
 hdr "Done"
 ok "HEL.ink updated: $BEFORE → $AFTER"
 [ "$DRY" = 1 ] || "$PHP_BIN" artisan hop:apps 2>/dev/null || true
 if [ "$(get_env .env APP_ENV)" = production ] && [ "$(get_env .env TURNSTILE_ENABLED)" != false ] && [ -z "$(get_env .env TURNSTILE_SECRET_KEY)" ]; then
-  warn "Nobody can sign in or sign up: the check against bots (Cloudflare Turnstile) has no keys. Set TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY in .env, or TURNSTILE_ENABLED=false to go without it. Then run: $PHP_BIN artisan optimize"
+  warn "Nobody can sign in or sign up: the check against bots (Cloudflare Turnstile) has no keys. Set TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY in .env, or TURNSTILE_ENABLED=false to go without it. Then run: $(q "$PHP_BIN") artisan optimize"
 fi
-say "  If it runs as a service (systemd, supervisor), restart it. With ./start.sh, stop it (Ctrl+C) and start it again."
+# queue:restart ended the worker. A service starts it again by itself; start.sh does not.
+OLD_PORT=''; if [ -f start.sh ]; then OLD_PORT="$(sed -n 's/.* serve .*--port=\([0-9]*\).*/\1/p' start.sh | head -1)"; fi
+if [ "$DRY" = 0 ] && [ -n "$OLD_PORT" ] && ! port_free "$OLD_PORT"; then
+  warn "The copy that ran before this update still answers on port $OLD_PORT, and its queue worker has stopped. With ./start.sh, stop it (Ctrl+C in its window) and start it again. As a service (systemd, supervisor), restart it."
+else
+  say "  If it runs as a service (systemd, supervisor), restart it. With ./start.sh, stop it (Ctrl+C) and start it again."
+fi
 if [ "$NEW_QUEUE" = 1 ]; then say "  The hub's jobs are now in the queue \"hub\". If your service runs queue:work with --queue=default, change that to --queue=hub."; fi
 
 }

@@ -104,6 +104,9 @@ Your email address, username and password are better protected, and one API key 
 - **Screen readers.** Settings, the page of an account in Admin, API documentation and the page after an account is deleted have headings in order and a main area, and the page that asks for your password again has a title.
 - **Colour sets Mist and Sand.** Labels on a coloured background can be read in the dark, and small links in Sand are a little darker.
 - **Self-hosting, update.sh and uninstall.sh.** When an update stops in the migrations, update.sh prints the commands that put the database back. It also finds the dump program of newer MariaDB packages. The SQLite file of an older install is no longer readable for other users of the computer. uninstall.sh --purge removes the copies of .env too and leaves the program's own files alone, so the folder can be installed again.
+- **Self-hosting, uninstall.sh --purge.** It names every file and folder before it asks, and deletes only what the hub made itself. Files of your own next to them stay and are listed. It used to empty the backups and storage folders completely, and a DB_DATABASE that named a folder took that folder with it.
+- **Self-hosting, a disk that is not connected.** When the SQLite file is missing, update.sh stops and install.sh asks first. Both used to make an empty database in its place.
+- **Self-hosting, the scripts.** The commands they print can be copied when the folder has a space in its name, and install-family.sh finds apps in such a folder. start.sh and start-all.sh say so when an older copy still runs, where they used to start a second worker next to it.
 
 ## [1.7.0] - 2026-12-27 - A hub that lists only its own apps
 

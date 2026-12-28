@@ -95,7 +95,7 @@ set_env() {
   trap 'rm -f "$tmp"; trap - RETURN' RETURN
   [ ! -e "$f" ] || cp -p "$f" "$tmp" || return 1
   # A line in use comes before one behind a #: that one can be a sentence about the setting.
-  pat="^#?[[:space:]]*${k}="; if grep -q "^${k}=" "$f" 2>/dev/null; then pat="^${k}="; fi
+  pat="^#?[ $(printf '\t')]*${k}="; if grep -q "^${k}=" "$f" 2>/dev/null; then pat="^${k}="; fi
   if grep -qE "$pat" "$f" 2>/dev/null; then
     K="$k" V="$v" P="$pat" awk 'BEGIN{d=0; k=ENVIRON["K"]; v=ENVIRON["V"]; p=ENVIRON["P"]} { if (!d && $0 ~ p) { print k "=" v; d=1 } else print }' "$f" >"$tmp" || return 1
   else
@@ -105,10 +105,13 @@ set_env() {
 }
 # get_env FILE KEY: the value, without the quotes and escapes set_env adds.
 get_env() {
+  [ -f "$1" ] || return 0
   local raw; raw="$(sed -n "s/^$2=//p" "$1" 2>/dev/null | head -1)"
   case "$raw" in \"*\") raw="${raw#\"}"; raw="${raw%\"}"; raw="$(printf '%s' "$raw" | sed 's/\\\([\\"$]\)/\1/g')" ;; esac
   printf '%s\n' "$raw"
 }
+# A path in a line that is printed for copying: quoted, so that a space in it does not cut it in two.
+q() { printf '%q' "$1"; }
 
 port_free() {
   if have lsof; then ! lsof -nP -iTCP:"$1" -sTCP:LISTEN >/dev/null 2>&1
@@ -135,7 +138,7 @@ star_prompt() {
 }
 
 # Run a step, show it, stop with a clear message when it fails.
-step() { local msg="$1"; shift; printf ' %s…%s %s\n' "$D" "$Z" "$msg"; if [ "$DRY" = 1 ]; then say "   (dry run) $*"; return 0; fi; "$@" || die "Step failed: $msg"; }
+step() { local msg="$1"; shift; printf ' %s…%s %s\n' "$D" "$Z" "$msg"; if [ "$DRY" = 1 ]; then say "   (dry run)$(printf ' %q' "$@")"; return 0; fi; "$@" || die "Step failed: $msg"; }
 
 common_usage() {
 cat <<USAGE
@@ -198,6 +201,10 @@ U
 MAIL_SECRET="${HOP_MAIL_PASSWORD:-}"; unset HOP_MAIL_PASSWORD
 while [ $# -gt 0 ]; do
   case "$1" in
+    --dir|--apps|--admin|--hub-dir|--hub-port|--add|--remove|--mail-*)
+      case "${2:-}" in ''|--*) bad "$1 needs a value"; usage; exit 2 ;; esac ;;
+  esac
+  case "$1" in
     -y|--yes) YES=1 ;; --dry-run) DRY=1 ;; --no-star) STAR=no ;; --star) STAR=yes ;;
     --dir) BASE="$2"; shift ;; --apps) APPS="$2"; APPS_SET=1; shift ;; --admin) ADMIN="$2"; shift ;;
     --hub-dir) HUB_DIR="$2"; shift ;; --hub-port) HUB_PORT="$2"; shift ;;
@@ -232,7 +239,7 @@ find_hub() {
 FAMILY_LIST=''
 family_lines() { [ -n "$FAMILY_LIST" ] && [ -f "$FAMILY_LIST" ] && grep -vE '^[[:space:]]*(#|$)' "$FAMILY_LIST" || true; }
 installed_apps() { family_lines | awk '$1 != "hub" {print $1}' | tr '\n' ' '; }
-family_dir() { family_lines | awk -v s="$1" '$1 == s {print $3; exit}'; }
+family_dir() { family_lines | while read -r s p d; do if [ "$s" = "$1" ]; then printf '%s\n' "$d"; fi; done | head -1; }   # the folder may have a space in it
 
 # Normalise a list typed by a person or given with --apps: lower case, commas or spaces, names checked,
 # "all" and "none" understood, every app once, in install order (LinkHop before BioHop, Imperium last).
@@ -319,7 +326,7 @@ if [ "$MODE" = update ]; then
   [ "$DRY" = 1 ] || (cd "$HUB_DIR" && "$PHP_BIN" artisan hop:apps 2>/dev/null) || true
   hdr "Done"
   if [ -n "$FAILED" ]; then bad "Not updated:$FAILED"; exit 1; fi
-  ok "Everything is updated. Restart it: stop start-all.sh (Ctrl+C) and run $HUB_DIR/start-all.sh again."
+  ok "Everything is updated. Restart it: stop start-all.sh (Ctrl+C) and run $(q "$HUB_DIR/start-all.sh") again."
   exit 0
 fi
 
@@ -418,7 +425,7 @@ port_of() { printf '%s\n' $PORTS | awk -F: -v s="$1" '$1 == s {print $2}'; }
 hdr "Summary"
 say "  Folder      $BASE"
 if [ "$NEW_HUB" = 1 ]; then say "  Hub         $HUB_DIR  (http://localhost:$HUB_PORT)"; else say "  Hub         $HUB_DIR  (installed)"; fi
-if [ -z "$APPS" ]; then say "  Apps        none: the hub only (add some later with: $HUB_DIR/install-family.sh --add APP)"; fi
+if [ -z "$APPS" ]; then say "  Apps        none: the hub only (add some later with: $(q "$HUB_DIR/install-family.sh") --add APP)"; fi
 for a in $APPS; do say "  $(printf '%-11s' "$(app_repo "$a")") $BASE/$a  (http://localhost:$(port_of "$a"))"; done
 say "  Owner       ${ADMIN:-(not set)}"
 has_word "$APPS" imperium || say "  ${D}Admin tools (users, reports, settings of every app) are in Imperium, the admin panel: add it any time with --add imperium.${Z}"
@@ -457,10 +464,10 @@ if [ "$DRY" = 1 ]; then ok "Dry run finished: nothing was installed"; else ok "T
 [ -n "$FAILED" ] && bad "Not installed:$(for a in $FAILED; do printf ' %s' "$(app_repo "$a")"; done)"
 if [ "$NEW_HUB" = 1 ] && [ "$DRY" = 0 ]; then
   # The old place of start-all.sh, kept for people who learnt it.
-  printf '#!/usr/bin/env bash\nexec "%s/start-all.sh" "$@"\n' "$HUB_DIR" >"$BASE/start-all.sh"; chmod +x "$BASE/start-all.sh"
+  printf '#!/usr/bin/env bash\nexec %q "$@"\n' "$HUB_DIR/start-all.sh" >"$BASE/start-all.sh"; chmod +x "$BASE/start-all.sh"
 fi
 say ""
-say "  ${B}Start everything:${Z}  $HUB_DIR/start-all.sh"
+say "  ${B}Start everything:${Z}  $(q "$HUB_DIR/start-all.sh")"
 say "  ${B}Then open:${Z}"
 if [ "$DRY" = 0 ]; then
   family_lines | while read -r s p d; do
@@ -470,9 +477,9 @@ fi
 say ""
 say "  Sign up at the hub with ${ADMIN:-your e-mail}: the owner e-mail gets the admin role. Every app then signs you in through it."
 [ -z "$MAIL_HOST" ] && [ "$NEW_HUB" = 1 ] && say "  ${D}No mail server: confirmation links are written to $HUB_DIR/storage/logs/.${Z}"
-say "  Add an app later:     $HUB_DIR/install-family.sh --add APP     (or see the hub's Admin → Apps page)"
-say "  Update everything:    $HUB_DIR/install-family.sh --update"
-say "  Remove one app:       $HUB_DIR/install-family.sh --remove APP"
+say "  Add an app later:     $(q "$HUB_DIR/install-family.sh") --add APP     (or see the hub's Admin → Apps page)"
+say "  Update everything:    $(q "$HUB_DIR/install-family.sh") --update"
+say "  Remove one app:       $(q "$HUB_DIR/install-family.sh") --remove APP"
 say ""
 if [ "$DRY" = 0 ] && [ -z "$FAILED" ]; then REPO=HEL.ink; APP='the HOP family'; star_prompt; fi
 [ -z "$FAILED" ]

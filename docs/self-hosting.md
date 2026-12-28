@@ -225,7 +225,7 @@ If an update stops while the migrations run, the site stays in maintenance mode 
 
 After that, go back to the version the copy was made with (`git reset --hard VERSION`, Composer, npm) and run `php artisan up`. Stop the queue workers while you do it.
 
-`uninstall.sh` keeps your data. `uninstall.sh --purge` deletes `.env` and its copies, uploads, logs, `backups/` and the SQLite file; a MySQL or MariaDB database stays until you drop it.
+`uninstall.sh` keeps your data. `uninstall.sh --purge` deletes `.env` and its copies, uploads, logs, the copies in `backups/` and the SQLite file, and names each of them before it asks. Files of your own next to them stay and are listed at the end, and so does a folder that is a link or on another disk. A MySQL or MariaDB database stays until you drop it.
 
 ## Running one app, or the family
 

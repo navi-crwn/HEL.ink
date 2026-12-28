@@ -93,7 +93,7 @@ set_env() {
   trap 'rm -f "$tmp"; trap - RETURN' RETURN
   [ ! -e "$f" ] || cp -p "$f" "$tmp" || return 1
   # A line in use comes before one behind a #: that one can be a sentence about the setting.
-  pat="^#?[[:space:]]*${k}="; if grep -q "^${k}=" "$f" 2>/dev/null; then pat="^${k}="; fi
+  pat="^#?[ $(printf '\t')]*${k}="; if grep -q "^${k}=" "$f" 2>/dev/null; then pat="^${k}="; fi
   if grep -qE "$pat" "$f" 2>/dev/null; then
     K="$k" V="$v" P="$pat" awk 'BEGIN{d=0; k=ENVIRON["K"]; v=ENVIRON["V"]; p=ENVIRON["P"]} { if (!d && $0 ~ p) { print k "=" v; d=1 } else print }' "$f" >"$tmp" || return 1
   else
@@ -103,10 +103,13 @@ set_env() {
 }
 # get_env FILE KEY: the value, without the quotes and escapes set_env adds.
 get_env() {
+  [ -f "$1" ] || return 0
   local raw; raw="$(sed -n "s/^$2=//p" "$1" 2>/dev/null | head -1)"
   case "$raw" in \"*\") raw="${raw#\"}"; raw="${raw%\"}"; raw="$(printf '%s' "$raw" | sed 's/\\\([\\"$]\)/\1/g')" ;; esac
   printf '%s\n' "$raw"
 }
+# A path in a line that is printed for copying: quoted, so that a space in it does not cut it in two.
+q() { printf '%q' "$1"; }
 
 port_free() {
   if have lsof; then ! lsof -nP -iTCP:"$1" -sTCP:LISTEN >/dev/null 2>&1
@@ -133,7 +136,7 @@ star_prompt() {
 }
 
 # Run a step, show it, stop with a clear message when it fails.
-step() { local msg="$1"; shift; printf ' %s…%s %s\n' "$D" "$Z" "$msg"; if [ "$DRY" = 1 ]; then say "   (dry run) $*"; return 0; fi; "$@" || die "Step failed: $msg"; }
+step() { local msg="$1"; shift; printf ' %s…%s %s\n' "$D" "$Z" "$msg"; if [ "$DRY" = 1 ]; then say "   (dry run)$(printf ' %q' "$@")"; return 0; fi; "$@" || die "Step failed: $msg"; }
 
 common_usage() {
 cat <<USAGE
@@ -170,18 +173,57 @@ cd "$SELF_DIR"
 [ -f artisan ] || die "Run this from the HEL.ink folder (artisan not found here)."
 hdr "Uninstalling HEL.ink from $SELF_DIR"
 
-DBC="$(get_env .env DB_CONNECTION 2>/dev/null || true)"; DBF="$(get_env .env DB_DATABASE 2>/dev/null || true)"
-[ "$DBC" != sqlite ] || [ -n "$DBF" ] || DBF="$SELF_DIR/database/database.sqlite"
+DBC="$(get_env .env DB_CONNECTION)"; DBF="$(get_env .env DB_DATABASE)"
+[ "$DBC" != sqlite ] || [ -n "$DBF" ] || DBF="database/database.sqlite"
+case "$DBF" in "$SELF_DIR"/*) DBF="${DBF#"$SELF_DIR"/}" ;; esac
+# --purge takes what the hub made itself, by name. What somebody else put next to it stays, and so does a folder that is a
+# link or a disk of its own; both are listed at the end.
+at() { case "$1" in /*) printf '%s' "$1" ;; *) printf '%s/%s' "$SELF_DIR" "${1#./}" ;; esac; }
+mount_of() { df -P "$1" 2>/dev/null | awk 'NR==2 { sub(/^.*% +/, ""); print }'; }
+HOME_DISK="$(mount_of .)"
+# our_own PATH: a real file or folder of this install, not reached through a link and not on another disk.
+our_own() {
+  local d="$1"
+  while [ "$d" != . ]; do [ ! -L "$d" ] || return 1; d="$(dirname "$d")"; done
+  [ "$(mount_of "$1")" = "$HOME_DISK" ]
+}
+GO_FILES=(); GO_DIRS=(); APART=(); DB_GOES=0; DB_LOST=0
+if [ "$PURGE" = 1 ]; then
+  if [ "$DBC" = sqlite ] && [ "$IS_HUB" = 1 ]; then
+    if [ -f "$DBF" ] && [ ! -L "$DBF" ]; then
+      DB_GOES=1
+      for f in "$DBF" "$DBF-wal" "$DBF-shm" "$DBF-journal"; do [ ! -f "$f" ] || GO_FILES+=("$f"); done
+    elif [ -e "$DBF" ]; then APART+=("$(at "$DBF")")
+    else DB_LOST=1; fi
+  fi
+  n='[0-9][0-9]'; day="$n$n$n$n-$n$n$n"
+  for f in .env .env.backup-* family.list \
+    backups/database-$day.sqlite backups/database-$day.sqlite-wal backups/database-$day.sqlite-shm backups/hub-db-$day.sqlite backups/*-$day.sql \
+    storage/app/changelog.json storage/logs/*.log storage/framework/down storage/framework/maintenance.php storage/framework/schedule-* storage/framework/disposable_email_blocklist.conf; do
+    if our_own "$f" && [ -f "$f" ]; then GO_FILES+=("$f"); elif [ -e "$f" ]; then APART+=("$(at "$f")"); fi
+  done
+  for d in storage/app/public/avatars storage/app/private/feedback storage/app/threat-feeds storage/framework/sessions storage/framework/cache storage/framework/views; do
+    [ -d "$d" ] || continue
+    if our_own "$d"; then GO_DIRS+=("$d"); else APART+=("$(at "$d")"); fi
+  done
+fi
 say "  Will remove:     vendor/  node_modules/  public/build  public/storage (link)  start.sh  cached files"
 if [ "$PURGE" = 1 ]; then
-  say "  ${R}Will also delete your data:${Z}  .env and its copies  storage/ (uploads, logs)  backups/"
-  case "$DBC" in
-    sqlite) say "                   the SQLite database $DBF, with everything LinkHop and BioHop keep in it" ;;
-    mysql|mariadb) say "                   (the database $DBF is not touched: drop it yourself if you want it gone)" ;;
-  esac
+  say "  ${R}Will also delete your data:${Z}"
+  for f in ${GO_FILES[@]+"${GO_FILES[@]}"}; do say "    $(at "$f")"; done
+  for d in ${GO_DIRS[@]+"${GO_DIRS[@]}"}; do say "    $(at "$d")/  (everything in it)"; done
+  [ "$DB_GOES" = 0 ] || say "  The database is $(at "$DBF"), with everything LinkHop and BioHop keep in it."
+  [ "$DB_LOST" = 0 ] || say "  The database $(at "$DBF") was not found, so it is not deleted. If it is on another disk, connect that disk first."
+  case "$DBC" in mysql|mariadb) say "  The database $DBF is not touched: drop it yourself if you want it gone." ;; esac
+  if [ "${#APART[@]}" -gt 0 ]; then
+    say "  Will keep, because it is a link, a folder or on another disk (look at it yourself):"
+    for f in "${APART[@]}"; do say "    $f"; done
+  fi
 else
   say "  Will keep:       .env  database  uploads  logs  (run with --purge to remove them too)"
 fi
+PORT="$(sed -n 's/.* serve .*--port=\([0-9]*\).*/\1/p' start.sh 2>/dev/null | head -1 || true)"
+if [ -n "$PORT" ] && ! port_free "$PORT"; then warn "Something answers on port $PORT, probably HEL.ink. Stop it first (Ctrl+C in its window, or stop its service)."; fi
 if [ "$IS_HUB" = 1 ]; then warn "This is the hub. The other HOP apps sign in through it: they stop working without it."; fi
 if [ "$IS_HUB" = 1 ] && [ -f family.list ] && grep -qvE '^[[:space:]]*(#|$|hub )' family.list; then
   warn "These HOP apps on this computer use this hub (family.list):"
@@ -191,30 +233,48 @@ fi
 if [ "$PURGE" = 1 ] && [ "$DBC" = sqlite ] && [ "$IS_HUB" = 0 ]; then warn "The SQLite file is shared with the hub; this app will NOT delete it. Only its own tables stay unused."; fi
 proceed "Continue?" || { say "Nothing was changed."; exit 0; }
 if [ "$PURGE" = 1 ] && [ "$YES" = 0 ]; then
-  NAME="$(get_env .env APP_NAME 2>/dev/null || echo 'HEL.ink')"
+  NAME="$(get_env .env APP_NAME)"; NAME="${NAME:-HEL.ink}"
   ask CONFIRM_NAME "Type the site name ($NAME) to confirm deleting your data" ""
   [ "$CONFIRM_NAME" = "$NAME" ] || die "Not confirmed: nothing was changed."
 fi
 
 rm_() { for p in "$@"; do if [ -e "$p" ] || [ -L "$p" ]; then if [ "$DRY" = 1 ]; then say "   (dry run) rm -rf $p"; else rm -rf "$p" && ok "Removed $p"; fi; fi; done; }
 [ "$DRY" = 1 ] || "$PHP_BIN" artisan queue:restart >/dev/null 2>&1 || true
-rm_ vendor node_modules public/build public/hot public/storage start.sh bootstrap/cache/*.php
+rm_ vendor node_modules public/build public/hot start.sh bootstrap/cache/*.php
+if [ -L public/storage ]; then rm_ public/storage; elif [ -e public/storage ]; then warn "Left alone: $SELF_DIR/public/storage is a folder of its own, not the usual link. Look what is in it."; fi
+LEFT=''
 if [ "$PURGE" = 1 ]; then
-  if [ "$DBC" = sqlite ] && [ "$IS_HUB" = 1 ]; then rm_ "$DBF" "$DBF-wal" "$DBF-shm" "$DBF-journal"; fi
-  rm_ .env .env.backup-* backups
+  for f in ${GO_FILES[@]+"${GO_FILES[@]}"}; do
+    if [ "$DRY" = 1 ]; then say "   (dry run) rm $(q "$f")"; else rm -f "$f" && ok "Removed $f"; fi
+  done
   # The .gitignore files in these folders belong to the program: without them update.sh sees a changed copy and stops.
-  for d in storage/app storage/logs storage/framework/sessions storage/framework/cache storage/framework/views; do
-    [ -d "$d" ] || continue
+  for d in ${GO_DIRS[@]+"${GO_DIRS[@]}"}; do
     if [ "$DRY" = 1 ]; then say "   (dry run) empty $d"; continue; fi
-    find "$d" -mindepth 1 ! -type d ! -name .gitignore -exec rm -f {} +
-    find "$d" -mindepth 1 -depth -type d -exec rmdir {} + 2>/dev/null || true
+    find "$d" -xdev -mindepth 1 ! -type d ! -name .gitignore -exec rm -f {} +
+    find "$d" -xdev -mindepth 1 -depth -type d -exec rmdir {} + 2>/dev/null || true
     ok "Emptied $d"
   done
-  if [ "$IS_HUB" = 1 ]; then rm_ family.list; fi
+  if [ "$DRY" = 0 ]; then
+    rmdir backups storage/app/public/avatars storage/app/private/feedback storage/app/threat-feeds 2>/dev/null || true
+    # The folder of a database outside this one: only when nothing else is in it.
+    if [ "$DB_GOES" = 1 ]; then case "$DBF" in /*) rmdir "$(dirname "$DBF")" 2>/dev/null && ok "Removed the empty folder $(dirname "$DBF")" || true ;; esac; fi
+    # What git does not know is not the program's. Without git: the places where the hub keeps its own files.
+    if [ -e .git ] && have git; then LEFT="$(git -c core.quotePath=false ls-files --others --directory --no-empty-directory 2>/dev/null || true)"
+    else LEFT="$(find .env* backups storage database/*.sqlite* ! -type d ! -name .gitignore ! -name .env.example 2>/dev/null || true)"; fi
+  fi
 fi
 hdr "Done"
 if [ "$DRY" = 1 ]; then ok "Dry run finished: nothing was removed"; else ok "HEL.ink was removed from this folder."; fi
-say "  The folder itself ($SELF_DIR) is still here: delete it yourself when you are sure:  rm -rf $SELF_DIR"
+if [ -n "$LEFT" ]; then
+  say "  Not made by HEL.ink, or a link or a disk of its own, so still there:"
+  printf '%s\n' "$LEFT" | sed -n 1,20p | while IFS= read -r f; do say "    $(at "$f")"; done
+  n="$(printf '%s\n' "$LEFT" | wc -l)"; [ "$n" -le 20 ] || say "    and $((n - 20)) more"
+  say "  Move what you want to keep before you delete the folder."
+fi
+case "$SELF_DIR" in
+  /|"${HOME:-/}") say "  The folder itself ($SELF_DIR) stays." ;;
+  *) say "  The folder itself ($SELF_DIR) is still here: delete it yourself when you are sure:  rm -rf $(q "$SELF_DIR")" ;;
+esac
 say "  Services you created by hand (systemd, supervisor, nginx, cron lines) are not touched: remove those yourself."
 
 }

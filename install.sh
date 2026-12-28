@@ -95,7 +95,7 @@ set_env() {
   trap 'rm -f "$tmp"; trap - RETURN' RETURN
   [ ! -e "$f" ] || cp -p "$f" "$tmp" || return 1
   # A line in use comes before one behind a #: that one can be a sentence about the setting.
-  pat="^#?[[:space:]]*${k}="; if grep -q "^${k}=" "$f" 2>/dev/null; then pat="^${k}="; fi
+  pat="^#?[ $(printf '\t')]*${k}="; if grep -q "^${k}=" "$f" 2>/dev/null; then pat="^${k}="; fi
   if grep -qE "$pat" "$f" 2>/dev/null; then
     K="$k" V="$v" P="$pat" awk 'BEGIN{d=0; k=ENVIRON["K"]; v=ENVIRON["V"]; p=ENVIRON["P"]} { if (!d && $0 ~ p) { print k "=" v; d=1 } else print }' "$f" >"$tmp" || return 1
   else
@@ -105,10 +105,13 @@ set_env() {
 }
 # get_env FILE KEY: the value, without the quotes and escapes set_env adds.
 get_env() {
+  [ -f "$1" ] || return 0
   local raw; raw="$(sed -n "s/^$2=//p" "$1" 2>/dev/null | head -1)"
   case "$raw" in \"*\") raw="${raw#\"}"; raw="${raw%\"}"; raw="$(printf '%s' "$raw" | sed 's/\\\([\\"$]\)/\1/g')" ;; esac
   printf '%s\n' "$raw"
 }
+# A path in a line that is printed for copying: quoted, so that a space in it does not cut it in two.
+q() { printf '%q' "$1"; }
 
 port_free() {
   if have lsof; then ! lsof -nP -iTCP:"$1" -sTCP:LISTEN >/dev/null 2>&1
@@ -135,7 +138,7 @@ star_prompt() {
 }
 
 # Run a step, show it, stop with a clear message when it fails.
-step() { local msg="$1"; shift; printf ' %s…%s %s\n' "$D" "$Z" "$msg"; if [ "$DRY" = 1 ]; then say "   (dry run) $*"; return 0; fi; "$@" || die "Step failed: $msg"; }
+step() { local msg="$1"; shift; printf ' %s…%s %s\n' "$D" "$Z" "$msg"; if [ "$DRY" = 1 ]; then say "   (dry run)$(printf ' %q' "$@")"; return 0; fi; "$@" || die "Step failed: $msg"; }
 
 common_usage() {
 cat <<USAGE
@@ -292,6 +295,12 @@ if [ -n "$OLD_DB" ]; then
   if [ "$DB $DB_AT" != "$OLD_DB $OLD_DB_AT" ]; then
     warn "The accounts of this hub are in $OLD_DB_AT ($OLD_DB). With $DB_AT ($DB) nobody would find their account, unless you copied the data there."
     confirm "Did you copy the data, and switch to $DB_AT now?" n || die "Nothing was changed. To move the hub to another database: copy the data, then set the DB_ lines in $DIR/.env yourself."
+  elif [ "$DB" = sqlite ] && [ -n "$(old APP_KEY)" ]; then   # with a key it was installed completely, so there was a database
+    case "$DB_PATH" in /*) DB_FILE="$DB_PATH" ;; *) DB_FILE="$DIR/$DB_PATH" ;; esac
+    if [ ! -f "$DB_FILE" ]; then
+      warn "The accounts of this hub are in $DB_FILE, and that file is not there. If it is on another disk, connect that disk first."
+      confirm "Start with an empty database, without the old accounts?" n || die "Nothing was changed."
+    fi
   fi
 fi
 
@@ -428,10 +437,15 @@ if [ -n "$ADMIN" ] && [ "$DRY" = 0 ]; then "$PHP_BIN" artisan hop:owner "$ADMIN"
 [ "$DRY" = 1 ] || cat >start.sh <<START
 #!/usr/bin/env bash
 # Start HEL.ink: the web server, the queue worker and the scheduler. Stop with Ctrl+C.
-cd "\$(dirname "\$0")"
-$PHP_BIN artisan serve --host=127.0.0.1 --port=$PORT &
-$PHP_BIN artisan queue:work --tries=3 --sleep=3 &
-$PHP_BIN artisan schedule:work &
+cd "\$(dirname "\$0")" || exit 1
+# An older copy that still runs would go on answering at the address, next to a second worker and scheduler.
+if (exec 3<>/dev/tcp/127.0.0.1/$PORT) 2>/dev/null; then
+  echo "Something already answers on port $PORT, probably HEL.ink started earlier. Stop that first (Ctrl+C in its window), then run this again." >&2
+  exit 1
+fi
+$(q "$PHP_BIN") artisan serve --host=127.0.0.1 --port=$PORT &
+$(q "$PHP_BIN") artisan queue:work --tries=3 --sleep=3 &
+$(q "$PHP_BIN") artisan schedule:work &
 trap 'kill 0' INT TERM
 wait
 START
@@ -440,19 +454,25 @@ START
 hdr "Done"
 if [ "$DRY" = 1 ]; then ok "Dry run finished: nothing was installed"; else ok "HEL.ink is installed in $DIR"; fi
 say ""
-say "  ${B}Start it:${Z}   cd $DIR && ./start.sh"
+if [ "$DRY" = 0 ] && [ "$RUN" = serve ]; then
+  for p in "$PORT" ${OLD_PORT:+"$OLD_PORT"}; do
+    port_free "$p" || { warn "Port $p is in use. If that is HEL.ink from before, stop it first (Ctrl+C in its window, or stop its service), then start it as below: until then the old copy answers."; break; }
+  done
+fi
+say "  ${B}Start it:${Z}   cd $(q "$DIR") && ./start.sh"
 say "  ${B}Open it:${Z}    $URL"
 say "  ${B}First time:${Z} open the address, press Sign up with ${ADMIN:-your e-mail}: the owner e-mail gets the admin role."
 say "  ${B}Apps:${Z}      every HOP app (LinkHop, BioHop, PixelHop, NoteHop, FileHop, PayHop) signs in with this hub."
-say "              On this computer:  $DIR/install-family.sh --add APP     (it installs the app and connects it)"
+say "              On this computer:  $(q "$DIR/install-family.sh") --add APP     (it installs the app and connects it)"
 say "              On another one:    the hub's Admin → Apps page gives the command and the app's secret."
-say "  ${B}Admin:${Z}     the admin tools of every app are in Imperium, the HOP admin panel:  $DIR/install-family.sh --add imperium"
+say "  ${B}Admin:${Z}     the admin tools of every app are in Imperium, the HOP admin panel:  $(q "$DIR/install-family.sh") --add imperium"
 
 say ""
 say "  ${B}Behind nginx (your own domain):${Z} point the web root at $DIR/public, use PHP-FPM, and run these two"
 say "  in the background (a systemd service or supervisor):"
-say "    $PHP_BIN artisan queue:work --tries=3        and        $PHP_BIN artisan schedule:work"
-say "  or the single cron line:  * * * * * cd $DIR && $PHP_BIN artisan schedule:run >> /dev/null 2>&1"
+say "    $(q "$PHP_BIN") artisan queue:work --tries=3        and        $(q "$PHP_BIN") artisan schedule:work"
+CRON="cd $(q "$DIR") && $(q "$PHP_BIN") artisan schedule:run"   # cron reads a % as the end of the line
+say "  or the single cron line:  * * * * * ${CRON//%/\\%} >> /dev/null 2>&1"
 say "  Update later with ./update.sh · remove with ./uninstall.sh"
 say ""
 
@@ -461,13 +481,13 @@ if [ -z "${NO_FAMILY:-}" ] && [ -f "$DIR/install-family.sh" ]; then
   famflags=(--hub-dir "$DIR" --no-star); [ "$YES" = 1 ] && famflags+=(--yes); [ "$DRY" = 1 ] && famflags+=(--dry-run)
   if [ "$APPS_SET" = 1 ]; then
     hdr "The apps"
-    bash "$DIR/install-family.sh" "${famflags[@]}" --apps "$APPS" || warn "Not every app was installed (see above). Try again with: $DIR/install-family.sh --add APP"
+    bash "$DIR/install-family.sh" "${famflags[@]}" --apps "$APPS" || warn "Not every app was installed (see above). Try again with: $(q "$DIR/install-family.sh") --add APP"
   elif [ "$YES" = 0 ] && [ "$INTERACTIVE" = 1 ]; then
     hdr "The apps"
     say "  The hub on its own only gives accounts. Pick the HOP apps to install next to it (or n for none):"
-    bash "$DIR/install-family.sh" "${famflags[@]}" || warn "Not every app was installed (see above). Try again with: $DIR/install-family.sh --add APP"
+    bash "$DIR/install-family.sh" "${famflags[@]}" || warn "Not every app was installed (see above). Try again with: $(q "$DIR/install-family.sh") --add APP"
   else
-    say "  ${D}No apps installed (--yes without --apps). Add them with: $DIR/install-family.sh --add APP${Z}"
+    say "  ${D}No apps installed (--yes without --apps). Add them with: $(q "$DIR/install-family.sh") --add APP${Z}"
   fi
 fi
 if [ "$DRY" = 0 ]; then star_prompt; fi

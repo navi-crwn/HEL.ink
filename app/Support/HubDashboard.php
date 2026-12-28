@@ -144,7 +144,7 @@ final class HubDashboard
             $notes[] = 'Emails are not sent yet: they are written to storage/logs/laravel.log. Set up mail in .env so people get their sign-up links.';
         }
         if ($hasApps && collect($status)->every(fn ($row) => ($row['ok'] ?? null) === null)) {
-            $notes[] = 'App checks have not run yet. Start the background jobs: php artisan schedule:work and php artisan queue:work.';
+            $notes[] = 'App checks are not running. Start the background jobs: php artisan schedule:work and php artisan queue:work.';
         }
         $done = count(array_filter($steps, fn ($s) => $s['done']));
 

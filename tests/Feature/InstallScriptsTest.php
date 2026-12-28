@@ -10,7 +10,7 @@ function installScripts(): array
 }
 
 test('install.sh run again keeps the address, the port, the database, the mail server and the keys', function () {
-    $run = Process::timeout(110)->run(['bash', base_path('tests/test_install_again.sh')]);
+    $run = Process::timeout(110)->env(['PHP_BIN' => PHP_BINARY])->run(['bash', base_path('tests/test_install_again.sh')]);
     expect($run->output())->not->toContain('FAIL')->and($run->successful())->toBeTrue($run->output().$run->errorOutput());
 });
 
@@ -44,11 +44,20 @@ test('a value written to .env by any of the scripts comes back the same, in the 
 test('a sentence about a setting behind a # is not taken for the setting', function (string $script) {
     preg_match('/^set_env\(\) \{.*?^\}/ms', file_get_contents(base_path($script)), $m);
     $file = tempnam(sys_get_temp_dir(), 'hop-env-');
-    file_put_contents($file, "# MODE=off goes without it.\nMODE=on\n#OTHER=\n");
-    Process::run(['bash', '-c', $m[0].'
-set_env "$0" MODE off; set_env "$0" OTHER yes; set_env "$0" NEW 1', $file])->throw();
-    expect(file_get_contents($file))->toBe("# MODE=off goes without it.\nMODE=off\nOTHER=yes\nNEW=1\n");
+    file_put_contents($file, "# MODE=off goes without it.\nMODE=on\n#OTHER=\n# \tSPACED=\n");
+    // An old mawk does not know [[:space:]] and finds nothing with it.
+    Process::run(['bash', '-c', 'awk() { case "$P" in *"[:"*) cat "${@: -1}" ;; *) command awk "$@" ;; esac; }
+'.$m[0].'
+set_env "$0" MODE off; set_env "$0" OTHER yes; set_env "$0" SPACED 2; set_env "$0" NEW 1', $file])->throw();
+    expect(file_get_contents($file))->toBe("# MODE=off goes without it.\nMODE=off\nOTHER=yes\nSPACED=2\nNEW=1\n");
     unlink($file);
+})->with(installScripts());
+
+test('a settings file that is not there reads as empty and does not end the script', function (string $script) {
+    preg_match('/^get_env\(\) \{.*?^\}/ms', file_get_contents(base_path($script)), $m);
+    $run = Process::run(['bash', '-euo', 'pipefail', '-c', $m[0].'
+X="$(get_env /nowhere/.env KEY)"; echo "[$X]"']);
+    expect($run->output())->toBe("[]\n");
 })->with(installScripts());
 
 test('the installer asks for every PHP extension that composer.lock needs, and names its package', function () {

@@ -14,6 +14,7 @@ use App\Services\ApiKeys;
 use App\Services\UserDeletion;
 use App\Support\Input;
 use Carbon\CarbonImmutable;
+use Hop\Auth\ApiLimits;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Http\JsonResponse;
@@ -199,6 +200,7 @@ class HopAdminController extends Controller
             'activity' => $user->activityLogs()->orderByDesc('id')->limit(20)->get()->map(fn ($a) => [
                 'at' => $a->created_at?->toIso8601String(), 'action' => $a->action, 'model' => $a->model, 'description' => $a->description,
             ])->all(),
+            'api_limits' => ['max_keys' => ApiLimits::get('max_keys')],
             // Never the token value or its hash. `service`: the app that made the key for itself (null: a person did).
             'tokens' => $user->apiTokens()->orderBy('id')->get()->map(fn ($t) => [
                 'id' => (string) $t->id, 'name' => $t->name, 'scopes' => $t->scopes, 'service' => $t->serviceName(), 'expires_at' => $t->expires_at?->toIso8601String(),

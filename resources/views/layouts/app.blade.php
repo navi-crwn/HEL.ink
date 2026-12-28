@@ -25,15 +25,16 @@
             @endphp
             {{-- The drawer is modal on phones: Escape closes it, the page behind does not scroll while it is open,
                  and growing past the lg breakpoint (where the sidebar is static) drops the state. What is hidden, the page
-                 behind an open drawer or the closed drawer itself, is inert: the keyboard and a screen reader skip it. --}}
+                 behind an open drawer or the closed drawer itself, is inert: the keyboard and a screen reader skip it.
+                 Closed is what the page is sent with, so it does not lie over the page until the script runs. --}}
             <div x-data="{ nav: false, phone: window.innerWidth < 1024 }" @keydown.escape.window="nav = false"
                  @resize.window="phone = window.innerWidth < 1024; if (!phone) nav = false"
                  x-effect="document.documentElement.classList.toggle('overflow-hidden', nav && phone)"
                  x-init="$watch('nav', open => { if (phone) $nextTick(() => (open ? $refs.closeMenu : $refs.openMenu).focus({ preventScroll: true })) })"
                  class="lg:pl-68">
                 <div x-show="nav" x-cloak x-transition.opacity @click="nav = false" class="fixed inset-0 z-40 bg-slate-950/40 backdrop-blur-xs lg:hidden"></div>
-                <aside class="fixed inset-y-0 left-0 z-50 w-68 p-3 transition-transform duration-300 lg:translate-x-0"
-                       id="side-menu" :class="nav ? 'translate-x-0' : '-translate-x-full'" :inert="phone && !nav"
+                <aside class="fixed inset-y-0 left-0 z-50 w-68 -translate-x-full p-3 transition-transform duration-300 lg:translate-x-0"
+                       id="side-menu" :class="{ '-translate-x-full': !nav }" :inert="phone && !nav"
                        @click="if ($event.target.closest('a')) nav = false">
                     <div class="glass flex h-full flex-col rounded-3xl">
                         <div class="flex h-16 items-center justify-between px-5">

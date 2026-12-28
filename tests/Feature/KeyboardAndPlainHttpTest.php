@@ -37,6 +37,8 @@ test('an open menu or dialog keeps the keyboard, and a closed menu is skipped', 
 
     $page = $this->actingAs($user)->withSession(['2fa_verified' => true])->get('/settings')->assertOk()->getContent();
     expect($page)->toMatch('/<aside [^>]*id="side-menu"[^>]* :inert="phone && !nav"/s')
+        // Sent closed: on a phone it lay over the page until the script had run.
+        ->toMatch('/<aside class="[^"]* -translate-x-full [^"]*lg:translate-x-0"[^>]* :class="\{ \'-translate-x-full\': !nav \}"/')
         ->toMatch('/<main [^>]*:inert="phone && nav"/')
         ->toMatch('/<header [^>]*:inert="phone && nav"/')
         ->toMatch('/<button [^>]*:aria-expanded="nav" aria-controls="side-menu"/')

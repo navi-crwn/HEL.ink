@@ -35,7 +35,7 @@ The package is not on Packagist. Add the repository to the app's `composer.json`
     }
 ],
 "require": {
-    "hop/ui": "^0.2.1"
+    "hop/ui": "^0.5.1"
 }
 ```
 
@@ -44,8 +44,6 @@ Then run:
 ```bash
 composer update hop/ui
 ```
-
-The latest tag, `v0.2.1`, does not contain everything described here. `family-nav`, `account-menu`, `app-switcher`, `language-switcher`, `footer` and the `Locales` list were added after it. Until the next tag, require `dev-main` (the apps pin a commit of `main`).
 
 `Hop\Ui\UiServiceProvider` is discovered automatically. It registers the views under the `hop::` namespace and makes the components available as `<x-hop::name />`. To override the views, publish them:
 
@@ -161,7 +159,7 @@ See [CHANGELOG.md](CHANGELOG.md).
 
 ## Self-hosting
 
-You do not install this package by hand to run HOP. LinkHop and BioHop list this public repository in their `composer.json` (pinned to a commit of `main`), so `composer install` fetches it with no token, and the hub ([HEL.ink](https://github.com/navi-crwn/HEL.ink)) carries a copy in `packages/ui`. On your own domain, keep two things in mind: the fonts, floating tiles and app marks load from `https://hel.ink/hop-assets/` unless `hop-ui.assets.local_base` points them to a copy you serve (a self-hosted hub does this for its own pages; otherwise allow hel.ink in your Content Security Policy, or pages fall back to system fonts and show no tiles), and the family list comes from hel.ink's manifest unless you set `hop-ui.assets.url`, or turn the remote read off with `hop-ui.assets.remote` to use the bundled copy. The family guide covers the rest: [docs/self-hosting.md](https://github.com/navi-crwn/HEL.ink/blob/main/docs/self-hosting.md).
+You do not install this package by hand to run HOP. LinkHop and BioHop list this public repository in their `composer.json` (by version tag), so `composer install` fetches it with no token, and the hub ([HEL.ink](https://github.com/navi-crwn/HEL.ink)) carries a copy in `packages/ui`. On your own domain, keep two things in mind: the fonts, floating tiles and app marks load from `https://hel.ink/hop-assets/` unless `hop-ui.assets.local_base` points them to a copy you serve (a self-hosted hub does this for its own pages; otherwise allow hel.ink in your Content Security Policy, or pages fall back to system fonts and show no tiles), and the family list comes from hel.ink's manifest unless you set `hop-ui.assets.url`, or turn the remote read off with `hop-ui.assets.remote` to use the bundled copy. The family guide covers the rest: [docs/self-hosting.md](https://github.com/navi-crwn/HEL.ink/blob/main/docs/self-hosting.md).
 
 ## HOP family
 

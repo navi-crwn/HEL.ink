@@ -115,7 +115,7 @@
                     <li>&bull; <strong>{{ __('Converting Files:') }}</strong> {{ __('Drop files on file.hel.ink, pick a format on each card, press Convert and download the result. Up to 50 files at a time.') }}</li>
                     <li>&bull; <strong>{{ __('Private by Design:') }}</strong> {{ __('Files are converted inside your browser tab and are not uploaded. A file leaves your device only when you send it yourself: with Send to another device, or with Save to PixelHop.') }}</li>
                     <li>&bull; <strong>{{ __('PDF Tools:') }}</strong> {{ __('Merge several PDFs, split one into pages, rotate it, pick pages, or turn pages into PNG or JPEG images.') }}</li>
-                    <li>&bull; <strong>{{ __('Hostile Files:') }}</strong> {{ __('Archives are measured before they are unpacked, so zip bombs and paths that point outside the archive are refused.') }}</li>
+                    <li>&bull; <strong>{{ __('Hostile Files:') }}</strong> {{ __('Archives are measured before or while they are unpacked, so zip bombs and paths that point outside the archive are refused.') }}</li>
                 </ul>
                 <div class="pt-2 border-t border-slate-200/60 dark:border-white/10">
                     <a href="https://file.hel.ink" class="text-xs font-semibold text-amber-700 underline hover:text-amber-800 dark:text-amber-400">{{ __('Open FileHop') }} &rarr;</a>

@@ -2,12 +2,13 @@
 
 One place for what every HOP app shows the same way: app logos and favicons, the
 family typography, the floating 3D tiles, and the list of apps. They are served by the
-hub from `https://hel.ink/hop-assets/`.
+hub from `https://hel.ink/hop-assets/`; your own hub serves them from its own `/hop-assets/`.
 
 | Path | What | Cache |
 |---|---|---|
 | `/hop-assets/apps.json` | Manifest: version, asset URLs with SRI hashes, and every app (name, tagline, URL, colour, icons, public or not) | 5 minutes |
-| `/hop-assets/v9/fonts.css` | Syne (display), Plus Jakarta Sans (body), JetBrains Mono (code), self-hosted woff2, plus `--hop-font-display`, `--hop-font-body`, `--hop-font-mono` | 1 year |
+| `/hop-assets/v9/fonts-amnesia.css` | The family fonts (`fonts_css` in the manifest): Inter (text and headings), Instrument Serif (accents), JetBrains Mono (code), self-hosted woff2, plus `--hop-font-display`, `--hop-font-body`, `--hop-font-serif`, `--hop-font-mono` | 1 year |
+| `/hop-assets/v9/fonts.css` | The older set, kept for pages that still link to it: Syne, Plus Jakarta Sans, JetBrains Mono | 1 year |
 | `/hop-assets/v9/hop-float.css`, `hop-float.js` | The floating tiles; the script draws all eight tiles itself | 1 year |
 | `/hop-assets/v9/hop-ui.css`, `hop-ui.js` | `HopUI.alert/confirm/prompt` dialogs that replace the browser's own, and the "Hide, shows again next week" button on reminder cards (`[data-hop-remind]`) | 1 year |
 | `/hop-assets/v9/apps/<slug>/…` | Official marks, wordmarks, favicons and icons per app | 1 year |
@@ -112,7 +113,7 @@ the live config, before `location /`, then `sudo nginx -t && sudo systemctl relo
 ## Using it in an app
 
 ```html
-<link rel="stylesheet" href="https://hel.ink/hop-assets/v9/fonts.css" crossorigin>
+<link rel="stylesheet" href="https://hel.ink/hop-assets/v9/fonts-amnesia.css" crossorigin>
 <link rel="stylesheet" href="https://hel.ink/hop-assets/v9/hop-float.css" crossorigin>
 <div data-hop-float></div>
 <script src="https://hel.ink/hop-assets/v9/hop-float.js" integrity="sha384-…" crossorigin defer></script>

@@ -86,7 +86,7 @@ final class FamilyStory
             'filehop' => [
                 'kicker' => __('File conversion'),
                 'story' => __('Turn an image, a PDF, a table or an archive into the format you need, right in your browser. Your files are converted on your device, without an upload.'),
-                'features' => [__('Images to WebP, JPEG, PNG or PDF'), __('Merge, split, rotate and pick PDF pages'), __('CSV, JSON, YAML and TSV in any direction'), __('ZIP listings and SHA-256 checksums')],
+                'features' => [__('Images to WebP, JPEG, PNG or PDF, iPhone photos (HEIC) included'), __('Merge, split, rotate and pick PDF pages'), __('CSV, JSON, YAML and TSV in any direction, and tables from Excel'), __('ZIP or GZIP for any file, and Send to another device')],
                 'cta' => __('Convert a file'),
                 'steps' => [
                     [__('Drop your files'), __('Drag files onto the page, paste them, or pick them; up to 50 at a time.')],
@@ -94,9 +94,9 @@ final class FamilyStory
                     [__('Convert and download'), __('Your own device does the work; download each result, or all of them in one ZIP.')],
                 ],
                 'faqs' => [
-                    [__('Are my files uploaded?'), __('No. FileHop converts in your browser tab. Watch your browser\'s network tab while it runs: nothing is sent. Only Save to PixelHop, which you press yourself, uploads a result.')],
+                    [__('Are my files uploaded?'), __('No. FileHop converts in your browser tab, and a conversion sends no file. In your browser\'s network tab you see parts of the app being loaded, never your file being sent. Two things do send a file, and only when you press them: Save to PixelHop and Send.')],
                     [__('Do I need an account?'), __('No. Every conversion works without an account. With a HOP ID you get a dashboard, you can send files of up to 4 GB instead of 2 GB to another device, and where it is switched on you can save a result to PixelHop.')],
-                    [__('Which formats does FileHop handle?'), __('Images, PDF, CSV/TSV/JSON/YAML, XLSX tables, Markdown/HTML/text and ZIP/TAR/GZIP archives. Video, audio and DOCX are not there yet.')],
+                    [__('Which formats does FileHop handle?'), __('Images, PDF, CSV/TSV/JSON/YAML, XLSX tables, Markdown/HTML/text and ZIP/TAR/GZIP archives. Any file can be packed into a ZIP or GZIP. Video, audio and DOCX are not there yet.')],
                 ],
             ],
             'payhop' => [

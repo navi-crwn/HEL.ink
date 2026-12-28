@@ -24,7 +24,7 @@ The URL and content safety rules for the HOP family ([hel.ink](https://hel.ink))
 
 ## Installation
 
-The package is not on Packagist and has no tagged release yet. Add the repository to the app's `composer.json` and require `dev-main`, pinning a commit if you want a fixed version:
+The package is not on Packagist. Add the repository to the app's `composer.json` and require a version tag:
 
 ```json
 "repositories": [
@@ -34,7 +34,7 @@ The package is not on Packagist and has no tagged release yet. Add the repositor
     }
 ],
 "require": {
-    "hop/safety": "dev-main"
+    "hop/safety": "^0.2.0"
 }
 ```
 

@@ -228,7 +228,7 @@
                 </details>
                 <details class="{{ $card }}">
                     <summary class="cursor-pointer font-semibold text-slate-900 dark:text-white">{{ __('Which formats can FileHop convert?') }}</summary>
-                    <p class="mt-3 text-sm leading-relaxed {{ $muted }}">{{ __('Images (PNG, JPEG, WebP, AVIF, GIF, BMP, TIFF, ICO, SVG, HEIC, JPEG XL and camera RAW) to WebP, AVIF, JPEG, PNG, JPEG XL, GIF or PDF. PDFs merged, split, rotated or turned into images. CSV, TSV, JSON and YAML in any direction, and tables from XLSX. Markdown, HTML and plain text. ZIP, TAR and GZIP archives, and checksums. Video, audio and DOCX are not supported yet.') }}</p>
+                    <p class="mt-3 text-sm leading-relaxed {{ $muted }}">{{ __('Images (PNG, JPEG, WebP, AVIF, GIF, BMP, TIFF, ICO, SVG, HEIC, JPEG XL and camera RAW) to WebP, AVIF, JPEG, PNG, JPEG XL, GIF or PDF. PDFs merged, split, rotated or turned into images. CSV, TSV, JSON and YAML in any direction, and tables from XLSX. Markdown, HTML and plain text. ZIP, TAR and GZIP archives, and checksums. Any file can be packed into a ZIP or GZIP. Video, audio and DOCX are not supported yet.') }}</p>
                 </details>
                 <details class="{{ $card }}">
                     <summary class="cursor-pointer font-semibold text-slate-900 dark:text-white">{{ __('Do I need a HOP ID to use FileHop?') }}</summary>

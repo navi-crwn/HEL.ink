@@ -32,18 +32,29 @@ Alles, was HEL.ink braucht, liegt in öffentlichen Repositorys: kein privates Re
 | [HEL.ink](https://github.com/navi-crwn/HEL.ink) (Hub, HOP ID) | Dieses Repository | Konten und Anmeldung für alle Apps |
 | [hop/auth](https://github.com/navi-crwn/hop-auth), [hop/ui](https://github.com/navi-crwn/hop-ui), [hop/safety](https://github.com/navi-crwn/hop-safety) | Liegen in `packages/` bei | Gemeinsamer PHP-Code: Anmeldung, Oberfläche, Link-Sicherheit |
 | [Imperium](https://github.com/navi-crwn/Imperium) | Optional | Admin-Panel für die ganze Familie; braucht den Hub |
-| Familien-Schriften und -Kacheln | Nichts zu installieren: kommen von `hel.ink/hop-assets` | Ohne hel.ink: Systemschriften, keine schwebenden Kacheln |
+| Familien-Schriften und -Kacheln | Enthalten: dein Hub liefert sie unter `/hop-assets/` selbst aus | Das gemeinsame Aussehen aller Apps |
 
 - **Reihenfolge**: zuerst dieser Hub, dann die Apps, dann bei Bedarf Imperium. Die Apps registriert `php artisan db:seed --class='Database\Seeders\HopAppsSeeder' --force`. [`install-family.sh`](install-family.sh) erledigt alles in einem Durchgang.
 - **Mindest-Einstellungen**: `APP_URL`, `HUB_HOST`, `HOP_SSO_SECRET`, `DB_*`, `LINKHOP_URL` … `PAYHOP_URL` (je App einer); mit Imperium: `HOP_CONTROL_URL`, `HOP_SSO_SECRET_IMPERIUM`.
 - **Allein oder in der Familie**: der Hub allein bietet Konten, Anmeldung und den Launcher; die README jeder App sagt, was sie sonst noch braucht.
-- **Ohne Imperium**: der Hub behält seine eigenen Admin-Seiten für Konten (`/admin`); Imperium ergänzt Inhalte, Meldungen und Zustand der Apps.
+- **Ohne Imperium**: der Hub behält seine eigenen Admin-Seiten für Konten, Ankündigungen und Apps (`/admin`). Imperium ergänzt Inhalte, Meldungen, Einstellungen und Zustand der Apps, Kontoaktionen in PixelHop und NoteHop, die Liste der NoteHop-Konten, Inhaltswarnungen und das Sperren einer Datei in PixelHop.
 <!-- self-hosting:end -->
 
 ## Funktionen
 
+- **Eine Anmeldung (HOP ID)**: Ein Konto öffnet LinkHop, BioHop, PixelHop, NoteHop, FileHop und PayHop, mit E-Mail oder Google. Jede App bekommt ein signiertes Ticket, das einmal und zwei Minuten lang gilt. Wer sich am Hub abmeldet, beendet auch die Sitzungen in den Apps.
+- **App-Launcher**: Dashboard, Seitenleiste und Fußzeile zeigen die Apps, die dieser Hub betreibt.
+- **Kontosicherheit**: Passwörter werden als langsame Hashes gespeichert (bcrypt, der Laravel-Standard). Dazu Zwei-Faktor-Codes mit Wiederherstellungscodes, eine Liste der letzten fünf Anmeldungen und Cloudflare Turnstile, sobald du die Schlüssel einträgst. Eine neue E-Mail-Adresse muss bestätigt werden, und die alte kann die Änderung 7 Tage lang rückgängig machen.
 - **SSO-Gate, CSP und gemeinsame UI**: Jede Seite wird mit einer Content-Security-Policy ausgeliefert (auf den App-Seiten mit Nonce), die SSO-Übergabe ist signiert und wird von den Apps geprüft, und Dialoge sowie Sprach- und Kontomenüs kommen aus dem gemeinsamen Paket HopUI.
 - **Ein Standard für Bedienelemente**: Eingabefelder, Auswahlfelder und Schaltflächen teilen sich einen Radius und eine Höhe (Tokens `--hop-ctl-*`), 16-px-Text und 44-px-Touch-Ziele auf dem Handy und ein statisches Layout bei reduzierter Bewegung.
+- **Datenbank**: Hub, LinkHop und BioHop teilen sich eine MySQL-, MariaDB- oder SQLite-Datenbank, jeweils mit eigener Migrationstabelle (`migrations_hub` für den Hub). Jede andere App hat ihre eigene SQLite-Datei.
+- **Zustandsprüfung**: Der Hub prüft jede App einmal pro Minute und zeigt das Ergebnis unter `/status`. Nach drei Fehlern in Folge schickt er eine E-Mail oder Telegram-Nachricht, wenn du das eingerichtet hast.
+- **Gemeinsame Dateien der Familie**: Logos, die Schriften Inter, Instrument Serif und JetBrains Mono und die 3D-Kacheln, mit SRI-Hashes. Dein eigener Hub liefert sie unter `/hop-assets/` aus; auf hel.ink liegen sie unter `hel.ink/hop-assets/`.
+- **API-Schlüssel**: Sie entstehen am Hub, und ein Schlüssel kann für LinkHop und PixelHop gelten. Du legst fest, was ein Schlüssel darf und wie lange er gilt, und widerrufst ihn in derselben Liste ([docs/api-keys.md](docs/api-keys.md), Englisch).
+- **Ankündigungen und Feedback**: Eine Ankündigung vom Hub erscheint auch in den Apps (Feed: `/announcements.json`). Das Feedback-Formular unter `/feedback` nimmt auf Wunsch einen Screenshot an; gelesen werden die Meldungen in Imperium.
+- **Export und Löschung**: Kontodaten lassen sich als JSON herunterladen, die Exporte der Apps stehen auf derselben Seite. Wer sein Konto löscht, löscht seine Daten in jeder App; der Hub wiederholt die Nachricht, bis jede App sie angenommen hat. Die Namen gelöschter Kurzlinks und Bio-Seiten bleiben 90 Tage gesperrt.
+- **Admin-Seiten**: Konten, Ankündigungen und Apps, unter `/admin`.
+- **Frei und Open Source**: MIT-Lizenz, neun Sprachen.
 
 ## Die HOP-Familie
 

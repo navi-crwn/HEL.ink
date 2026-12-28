@@ -12,5 +12,5 @@ Schedule::command('auth:clear-resets')->daily();
 Schedule::command('hop:prune-logs')->daily()->withoutOverlapping();
 Schedule::command('disposable:update')->weeklyOn(1, '03:00');
 Schedule::command('hop:email-blocklist:refresh')->weeklyOn(1, '03:10');
-// Repo numbers for the home page, fetched on the server (ETag: unchanged answers cost no quota).
+// Repo numbers for the home page, fetched on the server. Without a GitHub token a run takes a few repos and the next run the others.
 Schedule::command('hop:github-stats')->hourly()->withoutOverlapping()->runInBackground();

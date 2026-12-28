@@ -275,8 +275,9 @@ return [
     ],
 
     // Repo statistics for the home page, fetched on the server by `hop:github-stats`
-    // (the browser never calls GitHub). The token is optional and read-only; without it
-    // the 60 requests an hour are enough, because unchanged answers (304) cost nothing.
+    // (the browser never calls GitHub). The token is optional and read-only. Without it
+    // GitHub allows 60 requests an hour for the whole IP address, so the command spends at
+    // most 20 of them and takes the repos in turn; the first numbers need a few hours.
     'github' => [
         'api' => 'https://api.github.com',
         'org_url' => 'https://github.com/navi-crwn',

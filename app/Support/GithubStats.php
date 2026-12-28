@@ -54,6 +54,29 @@ class GithubStats
         return ['fetched_at' => $latest?->toIso8601String(), 'repos' => $repos];
     }
 
+    /**
+     * The commits of all configured repos together. Null until every repo has been asked (without a token the first
+     * numbers arrive over a few hours): a sum over some of them would be wrong. A repo GitHub does not know adds nothing.
+     */
+    public function totalCommits(): ?int
+    {
+        try {
+            $rows = GithubStat::query()->get()->keyBy('repo');
+        } catch (\Throwable) {
+            return null;
+        }
+        $total = 0;
+        foreach ((array) config('hop.github.repos', []) as $repo) {
+            $data = $rows->get($repo)?->payload;
+            if (! is_array($data) || ($data !== [] && ! is_numeric($data['commits'] ?? null))) {
+                return null;
+            }
+            $total += (int) ($data['commits'] ?? 0);
+        }
+
+        return $total > 0 ? $total : null;
+    }
+
     /** @return list<array{name: string, percent: float}> the four biggest languages and "Other", percentages of bytes. */
     private function languages(array $bytes): array
     {

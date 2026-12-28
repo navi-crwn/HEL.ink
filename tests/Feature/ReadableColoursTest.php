@@ -1,5 +1,7 @@
 <?php
 
+use App\Support\FamilyStory;
+
 /*
 | Small text needs 4.5:1. The pages were measured in a browser; these are the colours that were too faint there, on the
 | light background, so they do not come back by copy and paste.
@@ -37,4 +39,19 @@ test('the mist and sand sets keep labels readable on the accent, light and dark'
         expect($css)->toContain(':root.dark[data-palette="'.$set.'"] .bg-indigo-600.text-white');
     }
     expect($css)->toContain(':root:not(.dark)[data-palette="sand"] { --color-indigo-600:');
+});
+
+test('white text on the colour of an app reads: the button and the numbers of its page', function () {
+    $light = fn (string $c) => ($v = hexdec($c) / 255) <= 0.04045 ? $v / 12.92 : (($v + 0.055) / 1.055) ** 2.4;
+    $contrast = fn (string $hex) => 1.05 / (0.2126 * $light(substr($hex, 1, 2)) + 0.7152 * $light(substr($hex, 3, 2)) + 0.0722 * $light(substr($hex, 5, 2)) + 0.05);
+    twoHosts();
+    $stories = FamilyStory::all();
+    expect($stories)->toHaveCount(6);
+    foreach ($stories as $slug => $app) {
+        expect($contrast($app['ground']))->toBeGreaterThan(4.5, $slug);
+        $html = $this->withoutVite()->get('https://hel.test/apps/'.$slug)->assertOk()->getContent();
+        preg_match_all('/text-white[^>]*style="background[^#]*(#\w{6})/', $html, $m);
+        expect(count($m[1]))->toBeGreaterThan(4)->and(array_unique($m[1]))->toBe([$app['ground']]);
+    }
+    expect(FamilyStory::underWhite('#0f172a'))->toBe('#0f172a')->and(FamilyStory::underWhite('#000000'))->toBe('#000000');
 });

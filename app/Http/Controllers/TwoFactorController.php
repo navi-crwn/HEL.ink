@@ -63,6 +63,9 @@ class TwoFactorController extends Controller
             $user->update([
                 'two_factor_confirmed_at' => now(),
             ]);
+            // This session just gave a right code: without the mark the next page asks for another one, and the message
+            // and the recovery codes on the settings page are never seen (a new sign-up or a Google sign-in has no mark).
+            $request->session()->put('2fa_verified', true);
 
             return back()->with('success', __('Two-factor is on'))->with('active_tab', '2fa');
         }
@@ -117,8 +120,13 @@ class TwoFactorController extends Controller
         return back()->with('success', __('New recovery codes are ready. The old ones no longer work.'))->with('active_tab', '2fa');
     }
 
-    public function show()
+    public function show(Request $request)
     {
+        // Two-factor can be off by now: turned off on another device, or reset with hop:reset-2fa.
+        if (! $request->user()->hasTwoFactor()) {
+            return redirect()->intended(AfterLogin::home($request->user()));
+        }
+
         return view('auth.two-factor-challenge');
     }
 
@@ -128,18 +136,23 @@ class TwoFactorController extends Controller
             'code' => 'required|string',
         ]);
         $user = $request->user();
+        if (! $user->hasTwoFactor()) {
+            return redirect()->intended(AfterLogin::home($user));
+        }
+        // Authenticator apps show "123 456", and phone keyboards like to add a space.
+        $code = strtoupper((string) preg_replace('/\s+/u', '', $request->code));
         $google2fa = new Google2FA;
         $secret = decrypt($user->two_factor_secret);
-        $valid = $google2fa->verifyKey($secret, $request->code);
+        $valid = $google2fa->verifyKey($secret, $code);
         // A TOTP code is good for 3 time steps (90 s with the default window): remember it so it cannot open a second session.
-        if ($valid && ! Cache::add("2fa-used:{$user->id}:{$request->code}", true, 120)) {
+        if ($valid && ! Cache::add("2fa-used:{$user->id}:{$code}", true, 120)) {
             return back()->withErrors(['code' => __('That code did not work. Check the time on your phone and enter the newest code.')]);
         }
         if (! $valid) {
             $recoveryCodes = $user->recoveryCodes();
-            $valid = in_array(strtoupper($request->code), $recoveryCodes, true);
+            $valid = in_array($code, $recoveryCodes, true);
             if ($valid) {
-                $recoveryCodes = array_values(array_diff($recoveryCodes, [strtoupper($request->code)]));
+                $recoveryCodes = array_values(array_diff($recoveryCodes, [$code]));
                 $user->update([
                     'two_factor_recovery_codes' => encrypt(json_encode($recoveryCodes)),
                 ]);

@@ -531,7 +531,10 @@ html.drawer-open { overflow: hidden; }
 }
 /* In a narrow column the shared button keeps to its ×, as it does on a phone, and the card keeps its own padding. */
 .hop-remind.remind-compact[data-hop-remind] { padding-right: 1.25rem; }
-.remind-compact .hop-remind__txt { display: none; }
+.remind-compact .hop-remind__hide .hop-remind__txt { display: none; }
+/* Pointed at or reached with the keyboard, the shared button writes its words next to the ×. Where the card leaves no room
+   for them they would lie over its title; the button keeps its name (reminders.js makes it the tooltip in a narrow card). */
+@media (max-width: 639.98px) { .hop-remind .hop-remind__hide .hop-remind__txt { display: none; } }
 
 /*
 | The language menu and the account menu come from hop/ui with their own inline styles (12 px radius,

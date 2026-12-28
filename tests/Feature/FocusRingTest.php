@@ -40,6 +40,20 @@ test('the colour of the ring belongs to the page, not to an element that is call
     }
 });
 
+test('the shared dialogs and reminder cards show the ring too, and the sidebar does not cut it off', function () {
+    preg_match_all('/^(\.[\w-]+):focus-visible \{ outline: none/m', file_get_contents(public_path('hop-assets/v9/hop-ui.css')), $m);
+    preg_match('/^:root :is\(([^)]+)\):focus-visible \{ outline: 2px solid var\(--hop-focus\);/m', file_get_contents(resource_path('css/focus.css')), $rule);
+    expect($m[1])->toBe(['.hop-btn', '.hop-remind__hide'])->and(array_map('trim', explode(',', $rule[1] ?? '')))->toBe($m[1]);
+    expect(file_get_contents(resource_path('views/layouts/app.blade.php')))->toMatch('/class="focus-inside [^"]*overflow-y-auto[^"]*" data-side-scroll/');
+});
+
+test('the words of the Hide button never lie over the title of a narrow reminder card', function () {
+    // hop-ui.css shows them on :hover and :focus-visible with (0,3,0); the hub's rules have to be at least as strong.
+    expect(file_get_contents(resource_path('css/app.css')))
+        ->toContain('.remind-compact .hop-remind__hide .hop-remind__txt { display: none; }')
+        ->toContain('@media (max-width: 639.98px) { .hop-remind .hop-remind__hide .hop-remind__txt { display: none; } }');
+});
+
 test('no stylesheet of the hub takes the ring away', function () {
     foreach (glob(resource_path('css/*.css')) as $file) {
         foreach (file($file) as $i => $line) {

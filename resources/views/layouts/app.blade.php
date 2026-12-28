@@ -52,7 +52,7 @@
                         </div>
                         {{-- Menu, HOP family and the foot scroll together (one scroll area), so on a short screen or in the phone
                              drawer the foot down to "Part of" can always be reached. --}}
-                        <div class="flex min-h-0 flex-1 flex-col overflow-y-auto px-3 pb-3" data-side-scroll>
+                        <div class="focus-inside flex min-h-0 flex-1 flex-col overflow-y-auto px-3 pb-3" data-side-scroll>
                             <nav>
                                 @include('components.partials.nav')
                             </nav>

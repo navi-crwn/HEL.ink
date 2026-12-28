@@ -45,6 +45,14 @@ function addHideButton(card) {
 
 export default function installReminders(root = document) {
     // hop-ui.js is a deferred script placed before this module, so it has run by now if it loaded at all.
-    if (window.HopUI && typeof window.HopUI.remind === 'function') return;
+    if (window.HopUI && typeof window.HopUI.remind === 'function') {
+        // In a narrow card the shared button shows its × alone (app.css): the words are its tooltip there.
+        const name = () => root.querySelectorAll('.remind-compact .hop-remind__hide').forEach((button) => {
+            button.title = button.getAttribute('aria-label') || '';
+        });
+        name();
+        addEventListener('load', name);
+        return;
+    }
     root.querySelectorAll('[data-hop-remind]').forEach(addHideButton);
 }

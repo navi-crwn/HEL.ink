@@ -159,7 +159,7 @@ PURGE=0; IS_HUB=1
 while [ $# -gt 0 ]; do
   case "$1" in
     -y|--yes) YES=1 ;; --dry-run) DRY=1 ;; --purge) PURGE=1 ;;
-    -h|--help) say "Usage: ./uninstall.sh [--purge] [--yes] [--dry-run]"; say "  --purge  also delete .env, the SQLite file, uploads and logs (asks you to type the site name)"; exit 0 ;;
+    -h|--help) say "Usage: ./uninstall.sh [--purge] [--yes] [--dry-run]"; say "  --purge  also delete .env and its copies, the SQLite file, uploads, logs and backups (asks you to type the site name)"; exit 0 ;;
     *) bad "Unknown option: $1"; exit 2 ;;
   esac; shift
 done
@@ -169,11 +169,14 @@ cd "$SELF_DIR"
 hdr "Uninstalling HEL.ink from $SELF_DIR"
 
 DBC="$(get_env .env DB_CONNECTION 2>/dev/null || true)"; DBF="$(get_env .env DB_DATABASE 2>/dev/null || true)"
+[ "$DBC" != sqlite ] || [ -n "$DBF" ] || DBF="$SELF_DIR/database/database.sqlite"
 say "  Will remove:     vendor/  node_modules/  public/build  public/storage (link)  start.sh  cached files"
 if [ "$PURGE" = 1 ]; then
-  say "  ${R}Will also delete your data:${Z}  .env  storage/ (uploads, logs)  backups/"
-  [ "$DBC" = sqlite ] && say "                   the SQLite database $DBF"
-  [ "$DBC" = mysql ] && say "                   (the MySQL database is not touched: drop it yourself if you want it gone)"
+  say "  ${R}Will also delete your data:${Z}  .env and its copies  storage/ (uploads, logs)  backups/"
+  case "$DBC" in
+    sqlite) say "                   the SQLite database $DBF, with everything LinkHop and BioHop keep in it" ;;
+    mysql|mariadb) say "                   (the database $DBF is not touched: drop it yourself if you want it gone)" ;;
+  esac
 else
   say "  Will keep:       .env  database  uploads  logs  (run with --purge to remove them too)"
 fi
@@ -195,9 +198,17 @@ rm_() { for p in "$@"; do if [ -e "$p" ] || [ -L "$p" ]; then if [ "$DRY" = 1 ];
 [ "$DRY" = 1 ] || "$PHP_BIN" artisan queue:restart >/dev/null 2>&1 || true
 rm_ vendor node_modules public/build public/hot public/storage start.sh bootstrap/cache/*.php
 if [ "$PURGE" = 1 ]; then
-  [ "$DBC" = sqlite ] && [ "$IS_HUB" = 1 ] && [ -n "$DBF" ] && rm_ "$DBF"
-  rm_ .env storage/app storage/logs storage/framework/sessions storage/framework/cache backups
-  [ "$IS_HUB" = 1 ] && rm_ family.list
+  if [ "$DBC" = sqlite ] && [ "$IS_HUB" = 1 ]; then rm_ "$DBF" "$DBF-wal" "$DBF-shm" "$DBF-journal"; fi
+  rm_ .env .env.backup-* backups
+  # The .gitignore files in these folders belong to the program: without them update.sh sees a changed copy and stops.
+  for d in storage/app storage/logs storage/framework/sessions storage/framework/cache storage/framework/views; do
+    [ -d "$d" ] || continue
+    if [ "$DRY" = 1 ]; then say "   (dry run) empty $d"; continue; fi
+    find "$d" -mindepth 1 ! -type d ! -name .gitignore -exec rm -f {} +
+    find "$d" -mindepth 1 -depth -type d -exec rmdir {} + 2>/dev/null || true
+    ok "Emptied $d"
+  done
+  if [ "$IS_HUB" = 1 ]; then rm_ family.list; fi
 fi
 hdr "Done"
 if [ "$DRY" = 1 ]; then ok "Dry run finished: nothing was removed"; else ok "HEL.ink was removed from this folder."; fi

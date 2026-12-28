@@ -17,7 +17,7 @@
     <body class="app-bg hub-chrome min-h-screen">
         <x-session-expired-notice />
         <div class="relative z-10 flex min-h-screen flex-col items-center px-4 py-8 sm:justify-center">
-            <div class="mb-6 flex w-full max-w-sm items-center justify-between">
+            <header class="mb-6 flex w-full max-w-sm items-center justify-between">
                 <a href="{{ hop_home_url() }}" class="flex items-center gap-2.5" title="{{ __('Home') }}">
                     <x-wordmark class="h-10 w-auto" />
                 </a>
@@ -30,15 +30,15 @@
                         <svg class="hidden h-[18px] w-[18px] dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
                     </button>
                 </div>
-            </div>
+            </header>
             <main class="w-full max-w-sm">
                 <div class="auth-card glass-strong w-full max-w-sm rounded-3xl border-t-4 border-t-sky-400/70 p-6 text-ink shadow-xl shadow-sky-900/5">
                     {{ $slot }}
                 </div>
             </main>
-            <p class="mt-6 flex flex-wrap items-center justify-center gap-x-1 text-xs text-muted">
+            <footer class="mt-6 flex flex-wrap items-center justify-center gap-x-1 text-xs text-muted">
                 <a href="{{ route('terms') }}" class="inline-flex min-h-11 items-center px-1.5 hover:underline">{{ __('Terms') }}</a> · <a href="{{ route('privacy') }}" class="inline-flex min-h-11 items-center px-1.5 hover:underline">{{ __('Privacy') }}</a> · <a href="{{ route('help') }}" class="inline-flex min-h-11 items-center px-1.5 hover:underline">{{ __('Help') }}</a>@if ($feedbackLink = \App\Support\Feedback::hubLink()) · <a href="{{ $feedbackLink }}" class="inline-flex min-h-11 items-center px-1.5 hover:underline">{{ __('Feedback') }}</a>@endif
-            </p>
+            </footer>
         </div>
     </body>
 </html>

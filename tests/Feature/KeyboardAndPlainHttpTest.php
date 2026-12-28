@@ -41,3 +41,9 @@ test('an open menu or dialog keeps the keyboard, and a closed menu is skipped', 
         ->toMatch('/<button [^>]*:aria-expanded="nav" aria-controls="side-menu"/')
         ->toMatch('/<div [^>]*x-modal="showModal"[^>]* aria-labelledby="delete-account-title"/');
 });
+
+test('a refused username stays in the field next to the reason', function () {
+    $this->withoutVite()->actingAs(User::factory()->create(['username' => 'rani']));
+    $this->from('/settings')->followingRedirects()->patch('/profile', ['name' => 'Rani', 'username' => 'admin', 'email' => auth()->user()->email, '_profile_form' => '1'])
+        ->assertSee('That username is reserved.')->assertSee("current: 'rani', value: 'admin'", false);
+});

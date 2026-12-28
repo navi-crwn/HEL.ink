@@ -98,6 +98,11 @@ Your email address, username and password are better protected, and one API key 
 - **Verify your e-mail.** The page names the address that sent the mail, also on a hub of your own.
 - **Two-factor codes.** A recovery code sent twice at the same moment opens one session.
 - **Dashboard, on phones.** The button in the setup card no longer makes the page scroll sideways in Russian.
+- **Admin, Announcements.** The times you type for the start and the end count in your own timezone, and the form names it. They were read as UTC. An end in the past or before the start is refused.
+- **Settings.** A username that is refused stays in the field, next to the reason.
+- **Screen readers.** Settings, the page of an account in Admin, API documentation and the page after an account is deleted have headings in order and a main area, and the page that asks for your password again has a title.
+- **Colour sets Mist and Sand.** Labels on a coloured background can be read in the dark, and small links in Sand are a little darker.
+- **Self-hosting, update.sh and uninstall.sh.** When an update stops in the migrations, update.sh prints the commands that put the database back. It also finds the dump program of newer MariaDB packages. uninstall.sh --purge removes the copies of .env too and leaves the program's own files alone, so the folder can be installed again.
 
 ## [1.7.0] - 2026-12-27 - A hub that lists only its own apps
 

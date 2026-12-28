@@ -214,6 +214,19 @@ X-HOP-App: {app}  (plus X-HOP-Timestamp, X-HOP-Nonce, X-HOP-Signature)
 - Up to 500 addresses per request and 10 requests per minute per app (`429 too_many_requests` with `retry_after` in seconds).
 - People in `missing` sign up at the hub with the same e-mail before they sign in to the app again.
 
+## Backups, and going back to one
+
+`update.sh` copies the database to `backups/` before it changes anything (`--no-backup` skips that). The hub, LinkHop and BioHop share one database, so the copy holds all three. Uploads are in `storage/app/public`, the settings in `.env`: neither is in that copy, so back them up yourself.
+
+If an update stops while the migrations run, the site stays in maintenance mode and the script prints the commands for your install. They do this:
+
+- SQLite: remove the `-wal` and `-shm` files next to the database, then copy the file from `backups/` over it.
+- MySQL or MariaDB: `php artisan db:wipe --force` empties the database, also of tables the newer version added; then `mysql -h HOST -u USER -p DATABASE < backups/FILE.sql`.
+
+After that, go back to the version the copy was made with (`git reset --hard VERSION`, Composer, npm) and run `php artisan up`. Stop the queue workers while you do it.
+
+`uninstall.sh` keeps your data. `uninstall.sh --purge` deletes `.env` and its copies, uploads, logs, `backups/` and the SQLite file; a MySQL or MariaDB database stays until you drop it.
+
 ## Running one app, or the family
 
 - **One app.** Every app needs a hub. `./install.sh` in the app's repository installs one next to it (`--hub new`, the default) or joins a hub you already run (`--hub existing`). Installing an app without a hub is no longer possible.

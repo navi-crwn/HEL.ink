@@ -49,6 +49,10 @@
     --color-violet-900: color-mix(in oklab, var(--pal-b) 52%, black);
     --color-violet-950: color-mix(in oklab, var(--pal-b) 36%, black);
 }
+/* Small text in the accent also stands on tinted cards; the plain sand accent is a little too light there. */
+:root:not(.dark)[data-palette="sand"] { --color-indigo-600: color-mix(in oklab, var(--pal-a) 90%, black); }
+/* In the dark sets the accent is a light colour: what is written on it has to be dark. */
+:root.dark[data-palette="mist"] .bg-indigo-600.text-white, :root.dark[data-palette="sand"] .bg-indigo-600.text-white { color: #0f172a; }
 
 /* The picker at the foot of the sidebar: three small colour samples with their names. */
 .pal-picker { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.375rem; padding: 0 0.25rem; }

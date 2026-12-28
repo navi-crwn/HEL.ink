@@ -8,7 +8,7 @@
 @endphp
 <li class="glass-inset flex flex-wrap items-start justify-between gap-3 rounded-xl p-4" data-api-key="{{ $key->id }}">
     <div class="min-w-0 flex-1 basis-56">
-        <h5 class="truncate font-semibold text-ink">{{ $service === null ? $key->name : __('Made by :app', ['app' => $serviceApp]) }}</h5>
+        <h4 class="truncate font-semibold text-ink">{{ $service === null ? $key->name : __('Made by :app', ['app' => $serviceApp]) }}</h4>
         <ul class="mt-1 text-sm text-ink">
             @foreach (\App\Services\ApiKeys::describe($key, $apps) as $line)
                 <li class="break-words">{{ $line }}</li>

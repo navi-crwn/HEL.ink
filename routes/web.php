@@ -21,10 +21,20 @@ use App\Http\Controllers\SsoController;
 use App\Http\Controllers\StatsController;
 use App\Http\Controllers\StatusController;
 use App\Http\Controllers\TwoFactorController;
+use App\Http\Middleware\AutoLogout;
+use App\Http\Middleware\CheckSuspended;
 use App\Http\Middleware\NoIndex;
+use App\Http\Middleware\NoStoreWhenSignedIn;
+use App\Http\Middleware\ProtectPermanentSuperadmin;
+use App\Http\Middleware\SetLocale;
 use App\Support\FamilyStory;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Http\Request;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 /*
 |--------------------------------------------------------------------------
@@ -40,6 +50,13 @@ use Illuminate\Support\Facades\Route;
 | host does not have.
 */
 
+// Files and numbers that are the same for everybody start no session and set no cookie. Most of them say "public" in
+// Cache-Control, so a cache on the way may keep the answer, and a session cookie in it would go to the next visitor as well.
+$noSession = [
+    EncryptCookies::class, AddQueuedCookiesToResponse::class, StartSession::class, ShareErrorsFromSession::class, ValidateCsrfToken::class,
+    SetLocale::class, AutoLogout::class, CheckSuspended::class, NoStoreWhenSignedIn::class, ProtectPermanentSuperadmin::class,
+];
+
 $brandFile = '[a-z0-9-]+\.(png|svg|ico)';
 $brand = function () use ($brandFile) {
     Route::get('/brand/{v}/logo.png', [BrandAssetController::class, 'show'])->defaults('file', 'logo.png')->where('v', '[a-f0-9]{8}')->name('brand.logo');
@@ -48,10 +65,18 @@ $brand = function () use ($brandFile) {
     Route::get('/brand/{v}/{file}', [BrandAssetController::class, 'show'])->where(['v' => '[a-f0-9]{8}', 'file' => $brandFile])->name('brand.asset');
     Route::get('/brand/{file}', [BrandAssetController::class, 'legacy'])->where('file', $brandFile);
 };
-$marketing = function () {
-    Route::get('/changelog', ChangelogController::class)->name('changelog');
+$plainFiles = function () {
     Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
     Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
+    Route::get('/status.json', [StatusController::class, 'json'])->name('status.json');
+    Route::get('/stats/github.json', [StatsController::class, 'github'])->name('stats.github');
+    Route::get('/stats/uptime.json', [StatsController::class, 'uptime'])->name('stats.uptime');
+    // Exact local bytes for a registered version; there is no remote URL fetch.
+    Route::get('/legal/terms/{version}', [LegalArtifactController::class, 'show'])
+        ->where('version', '[A-Za-z0-9][A-Za-z0-9._-]{0,63}')->name('legal.terms.artifact');
+};
+$marketing = function () {
+    Route::get('/changelog', ChangelogController::class)->name('changelog');
     Route::get('/about', [MarketingPageController::class, 'about'])->name('about');
     Route::get('/contact', [MarketingPageController::class, 'contact'])->name('contact');
     Route::get('/privacy', [MarketingPageController::class, 'privacy'])->name('privacy');
@@ -67,9 +92,6 @@ $marketing = function () {
     Route::get('/open-source', [MarketingPageController::class, 'openSource'])->name('open-source');
     Route::get('/signup', [MarketingPageController::class, 'signup'])->name('signup');
     Route::get('/status', StatusController::class)->name('status');
-    Route::get('/status.json', [StatusController::class, 'json'])->name('status.json');
-    Route::get('/stats/github.json', [StatsController::class, 'github'])->name('stats.github');
-    Route::get('/stats/uptime.json', [StatsController::class, 'uptime'])->name('stats.uptime');
     // The read-only feed for the apps: no session, no cookie (outside the web group), the same answer for everybody.
     Route::get('/announcements.json', [AnnouncementController::class, 'feed'])->withoutMiddleware('web')->name('announcements.feed');
     Route::get('/announcements', [AnnouncementController::class, 'index'])->name('announcements.index');
@@ -79,12 +101,11 @@ $marketing = function () {
 // ---------------------------------------------------------------- hub.hel.ink
 // Brand assets and marketing pages answer on both hosts under one route name each,
 // so they are registered once, without a domain (route:cache refuses duplicate names).
-$brand();
+Route::withoutMiddleware($noSession)->group(function () use ($brand, $plainFiles) {
+    $brand();
+    $plainFiles();
+});
 $marketing();
-
-// Exact local bytes for a registered version; there is no remote URL fetch.
-Route::get('/legal/terms/{version}', [LegalArtifactController::class, 'show'])
-    ->where('version', '[A-Za-z0-9][A-Za-z0-9._-]{0,63}')->name('legal.terms.artifact');
 
 Route::domain(config('hop.hub_host'))->group(function () use ($marketing) {
     Route::get('/', fn () => auth()->check() ? redirect()->route('dashboard') : redirect()->route('login'))->name('hub.home');

@@ -69,7 +69,7 @@
         <p class="lede">HEL.ink est le portail de comptes et le répertoire de la famille HOP. Connectez-vous une fois avec votre HOP ID et passez en toute fluidité entre LinkHop, BioHop, PixelHop, NoteHop, FileHop et PayHop.</p>
         <div class="cta-row">
           <a class="btn primary" href="https://hel.ink">Visiter hel.ink</a>
-          <a class="btn" href="https://hub.hel.ink">Se connecter avec HOP ID</a>
+          <a class="btn" href="https://hub.hel.ink">Ouvrir le Hub</a>
           <a class="btn" href="https://github.com/navi-crwn/HEL.ink">Voir sur GitHub</a>
         </div>
         <p class="note">Logiciel libre et open source sous licence MIT.</p>
@@ -81,13 +81,13 @@
       <span class="section-number" aria-hidden="true">01</span><h2 id="features-h">Fonctionnalités</h2>
       <ul class="features">
         <li><strong>Authentification unique (HOP ID)</strong><p>Une seule connexion pour toutes les applications HOP avec tickets signés et déconnexion en chaîne.</p></li>
-        <li><strong>Lanceur d'applications unifié</strong><p>Passez de LinkHop à BioHop, PixelHop, NoteHop, FileHop et PayHop en un clic depuis n'importe où.</p></li>
+        <li><strong>Lanceur d'applications</strong><p>Le lanceur, la barre latérale et le pied de page ne montrent que les applications de ce hub, chacune à sa propre adresse. Passer de l'une à l'autre prend un clic.</p></li>
         <li><strong>Base de données partagée</strong><p>Une base MySQL ou SQLite stocke les identités avec des tables de migration dédiées par application.</p></li>
         <li><strong>Sécurité robuste des comptes</strong><p>Hachage Argon2id, 2FA TOTP, protection Cloudflare Turnstile et vérification des e-mails.</p></li>
-        <li><strong>Surveillance des services en direct</strong><p>Vérifications de santé automatisées et suivi de la latence sans exposition de secrets.</p></li>
-        <li><strong>Ressources centrales de la famille</strong><p>Logos officiels, polices et cartes 3D flottantes servis depuis hel.ink avec hachages SRI.</p></li>
+        <li><strong>Contrôle des applications</strong><p>Le hub vérifie l'état et le temps de réponse de chaque application connectée sans exposer ses secrets. Le propriétaire voit les résultats dans Admin → Apps.</p></li>
+        <li><strong>Ressources communes de la famille</strong><p>Les logos, les polices Inter, Instrument Serif et JetBrains Mono et les tuiles 3D sont livrés avec des hachages SRI. Un hub auto-hébergé les sert depuis son propre /hop-assets/ au lieu de hel.ink.</p></li>
         <li><strong>Jetons d'API avec permissions ciblées</strong><p>Générez des jetons pour la communication inter-applications et l'automatisation des développeurs.</p></li>
-        <li><strong>Entièrement auto-hébergeable</strong><p>100 % gratuit et open source. Lancez le hub seul ou hébergez tout l'écosystème sur un unique VPS.</p></li>
+        <li><strong>Auto-hébergeable</strong><p>Gratuit et open source. install-family.sh affiche une liste des applications à installer avec le hub, et php artisan hop:app-add, hop:app-remove et hop:apps ajoutent, retirent et listent les applications par la suite. Toute la famille tient sur un VPS.</p></li>
       </ul>
     </section>
 
@@ -109,7 +109,7 @@
       </details>
       <details>
         <summary>Puis-je utiliser le hub sans les autres applications ?</summary>
-        <p>Oui. Le hub peut fonctionner de manière autonome comme fournisseur d'identité et annuaire.</p>
+        <p>Oui. Le hub fonctionne seul comme service de connexion et d'annuaire. Sur un nouveau hub, le lanceur montre au propriétaire une courte liste de mise en route, et les applications peuvent être ajoutées plus tard dans Admin → Apps.</p>
       </details>
       <details>
         <summary>Comment fonctionne la déconnexion unique ?</summary>

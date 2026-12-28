@@ -25,21 +25,21 @@ class AdminAnnouncementController extends Controller
         $data['author_id'] = $request->user()->id;
         Announcement::create($data);
 
-        return back()->with('status', 'Announcement saved.');
+        return back()->with('status', __('Announcement saved.'));
     }
 
     public function update(Request $request, Announcement $announcement): RedirectResponse
     {
         $announcement->update($this->validated($request));
 
-        return back()->with('status', 'Announcement updated.');
+        return back()->with('status', __('Announcement updated.'));
     }
 
     public function destroy(Announcement $announcement): RedirectResponse
     {
         $announcement->delete();
 
-        return back()->with('status', 'Announcement deleted.');
+        return back()->with('status', __('Announcement deleted.'));
     }
 
     private function validated(Request $request): array
@@ -53,7 +53,7 @@ class AdminAnnouncementController extends Controller
             'published_at' => ['nullable', 'date'],
             'expires_at' => ['nullable', 'date', 'after:published_at'],
         ]);
-        $data['app_slug'] = $data['app_slug'] ?: null;
+        $data['app_slug'] = ($data['app_slug'] ?? null) ?: null;
         if ($request->boolean('publish_now')) {
             $data['published_at'] = now();
         }

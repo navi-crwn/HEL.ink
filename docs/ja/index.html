@@ -69,7 +69,7 @@
         <p class="lede">HEL.ink は HOP のアカウントポータルおよびディレクトリです。HOP ID で一度ログインすれば、LinkHop、BioHop、PixelHop、NoteHop、FileHop、PayHop をシームレスに利用できます。</p>
         <div class="cta-row">
           <a class="btn primary" href="https://hel.ink">hel.ink を訪問</a>
-          <a class="btn" href="https://hub.hel.ink">HOP ID でログイン</a>
+          <a class="btn" href="https://hub.hel.ink">Hub を開く</a>
           <a class="btn" href="https://github.com/navi-crwn/HEL.ink">GitHub で見る</a>
         </div>
         <p class="note">MIT ライセンスに基づく無料のオープンソースソフトウェア。</p>
@@ -81,13 +81,13 @@
       <span class="section-number" aria-hidden="true">01</span><h2 id="features-h">主な機能</h2>
       <ul class="features">
         <li><strong>シングルサインオン (HOP ID)</strong><p>1 回のログインですべての HOP アプリに対応。署名付きチケットと連鎖ログアウトで安全を維持。</p></li>
-        <li><strong>統合アプリランチャー</strong><p>どこからでもワンクリックで LinkHop、BioHop、PixelHop、NoteHop、FileHop、PayHop を行き来できます。</p></li>
+        <li><strong>アプリランチャー</strong><p>ランチャー、サイドバー、フッターには、この Hub で動いているアプリだけがそれぞれのアドレスで表示されます。切り替えはワンクリックです。</p></li>
         <li><strong>共有データベース構造</strong><p>1 つの MySQL または SQLite でアカウントを保持し、アプリ別のマイグレーション台帳で競合を防止。</p></li>
         <li><strong>堅牢なアカウントセキュリティ</strong><p>Argon2id ハッシュ、TOTP 二要素認証、Cloudflare Turnstile 保護、メール確認に対応。</p></li>
-        <li><strong>ライブサービスウォッチドッグ</strong><p>秘密情報を漏らすことなく、ファミリーアプリ全体の稼働状況と応答速度を自動監視。</p></li>
-        <li><strong>集中管理されたファミリー資産</strong><p>公式マーク、フォント、3D フローティングタイルが SRI ハッシュ付きで hel.ink から配信されます。</p></li>
+        <li><strong>アプリの稼働チェック</strong><p>Hub は接続された各アプリの稼働状況と応答時間を、秘密情報を出さずに確認します。結果はオーナーが「管理 → アプリ」で確認できます。</p></li>
+        <li><strong>ファミリー共通の素材</strong><p>ブランドマーク、Inter・Instrument Serif・JetBrains Mono のフォント、3D タイルは SRI ハッシュ付きで配信されます。セルフホストの Hub は hel.ink ではなく自分の /hop-assets/ から配信します。</p></li>
         <li><strong>きめ細やかな API トークン</strong><p>アプリ間通信や開発者自動化のためのスコープ付きサービストークンを発行可能。</p></li>
-        <li><strong>完全なセルフホスト対応</strong><p>100% 無料かつオープンソース。Hub 単体での運用も、単一の VPS 上で HOP 全体を構築することも自由です。</p></li>
+        <li><strong>セルフホスト対応</strong><p>無料のオープンソースです。install-family.sh は Hub と一緒に入れるアプリのチェックリストを表示し、後から php artisan hop:app-add、hop:app-remove、hop:apps でアプリの追加・削除・一覧表示ができます。ファミリー全体を 1 台の VPS で動かせます。</p></li>
       </ul>
     </section>
 
@@ -109,7 +109,7 @@
       </details>
       <details>
         <summary>他のアプリなしで Hub を単体実行できますか？</summary>
-        <p>はい。Hub は単体のアカウント・ディレクトリサービスとしても動作しますが、HOP アプリと併用することで真価を発揮します。</p>
+        <p>はい。Hub は単体でサインインとディレクトリのサービスとして動きます。新しい Hub ではランチャーがオーナーに短いセットアップのチェックリストを表示し、アプリは後から「管理 → アプリ」で追加できます。</p>
       </details>
       <details>
         <summary>シングルログアウトはどのように機能しますか？</summary>

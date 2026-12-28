@@ -22,3 +22,17 @@ test('admins create and publish announcements', function () {
     expect(Announcement::live()->count())->toBe(1);
     $this->withoutVite()->actingAs($admin)->withSession(['2fa_verified' => true])->get('/admin/announcements')->assertOk()->assertSee('Maintenance');
 });
+
+test('an announcement sent without an app field is saved for all apps', function () {
+    $admin = User::factory()->admin()->create();
+    $this->actingAs($admin)->withSession(['2fa_verified' => true])
+        ->post('/admin/announcements', ['title' => 'Family news', 'body' => 'For everyone', 'level' => 'info', 'publish_now' => 1])
+        ->assertRedirect()->assertSessionHasNoErrors();
+    $a = Announcement::firstOrFail();
+    expect($a->app_slug)->toBeNull();
+
+    $this->actingAs($admin)->withSession(['2fa_verified' => true])
+        ->put('/admin/announcements/'.$a->id, ['title' => 'Family news, edited', 'body' => 'For everyone', 'level' => 'warning'])
+        ->assertRedirect()->assertSessionHasNoErrors();
+    expect($a->fresh()->title)->toBe('Family news, edited');
+});

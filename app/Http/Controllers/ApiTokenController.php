@@ -104,6 +104,9 @@ class ApiTokenController extends Controller
             scopes: $scopes,
         );
         if ($request->wantsJson()) {
+            // Settings reloads a few seconds later to list the token: show it once more there, or it is gone before it was copied.
+            $request->session()->flash('api_token', $result['plain_token']);
+
             return response()->json([
                 'success' => true,
                 'token' => $result['plain_token'],

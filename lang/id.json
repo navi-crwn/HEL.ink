@@ -1271,5 +1271,18 @@
     "Page :page": "Halaman :page",
     "Activity log pages": "Halaman log aktivitas",
     "All": "Semua",
-    "25 actions a page, newest first. Pick a type or dates to narrow the list.": "25 tindakan per halaman, terbaru di atas. Pilih jenis atau tanggal untuk mempersempit daftar."
+    "25 actions a page, newest first. Pick a type or dates to narrow the list.": "25 tindakan per halaman, terbaru di atas. Pilih jenis atau tanggal untuk mempersempit daftar.",
+    "There is no setup waiting for a code. Turn on two-factor to start again.": "Tidak ada penyiapan yang menunggu kode. Aktifkan verifikasi dua langkah untuk mulai lagi.",
+    "Profile saved.": "Profil tersimpan.",
+    "Password changed.": "Kata sandi diganti.",
+    "Password set.": "Kata sandi sudah dibuat.",
+    "Email verified.": "Email terverifikasi.",
+    "Scan the QR code with your authenticator app, then enter the code it shows.": "Pindai kode QR dengan aplikasi authenticator, lalu masukkan kode yang muncul.",
+    "New recovery codes are ready. The old ones no longer work.": "Kode pemulihan baru sudah siap. Kode lama tidak berlaku lagi.",
+    "Announcement saved.": "Pengumuman tersimpan.",
+    "Announcement updated.": "Pengumuman diperbarui.",
+    "Announcement deleted.": "Pengumuman dihapus.",
+    "Roles updated.": "Peran diperbarui.",
+    "Account deleted.": "Akun dihapus.",
+    "That photo is too large. Use one up to :max.": "Foto terlalu besar. Pakai foto sampai :max."
 }

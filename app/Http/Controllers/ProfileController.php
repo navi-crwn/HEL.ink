@@ -101,7 +101,12 @@ class ProfileController extends Controller
     /** POST /profile/avatar: a new profile photo (shared with every HOP app). */
     public function storeAvatar(Request $request): RedirectResponse
     {
-        $request->validate(['avatar' => ['required', 'file', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:'.Avatar::maxKb()]]);
+        // A file over the server's upload limit never arrives: say it is too large, not that the upload failed.
+        $tooLarge = __('That photo is too large. Use one up to :max.', ['max' => Avatar::maxLabel()]);
+        $request->validate(
+            ['avatar' => ['required', 'file', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:'.Avatar::maxKb()]],
+            ['avatar.uploaded' => $tooLarge, 'avatar.max' => $tooLarge],
+        );
         $user = $request->user();
         try {
             $path = Avatar::store($user, $request->file('avatar'));

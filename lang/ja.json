@@ -1271,5 +1271,18 @@
     "Page :page": ":page ページ",
     "Activity log pages": "アクティビティログのページ",
     "All": "すべて",
-    "25 actions a page, newest first. Pick a type or dates to narrow the list.": "1 ページに 25 件、新しい順。種類や日付で絞り込めます。"
+    "25 actions a page, newest first. Pick a type or dates to narrow the list.": "1 ページに 25 件、新しい順。種類や日付で絞り込めます。",
+    "There is no setup waiting for a code. Turn on two-factor to start again.": "コードを待っている設定はありません。もう一度始めるには二段階認証をオンにしてください。",
+    "Profile saved.": "プロフィールを保存しました。",
+    "Password changed.": "パスワードを変更しました。",
+    "Password set.": "パスワードを設定しました。",
+    "Email verified.": "メールアドレスを確認しました。",
+    "Scan the QR code with your authenticator app, then enter the code it shows.": "認証アプリでQRコードを読み取り、表示されたコードを入力してください。",
+    "New recovery codes are ready. The old ones no longer work.": "新しいリカバリーコードを作成しました。古いコードは使えなくなりました。",
+    "Announcement saved.": "お知らせを保存しました。",
+    "Announcement updated.": "お知らせを更新しました。",
+    "Announcement deleted.": "お知らせを削除しました。",
+    "Roles updated.": "ロールを更新しました。",
+    "Account deleted.": "アカウントを削除しました。",
+    "That photo is too large. Use one up to :max.": "写真が大きすぎます。:max までの写真を使ってください。"
 }

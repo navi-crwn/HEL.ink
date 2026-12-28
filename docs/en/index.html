@@ -69,7 +69,7 @@
         <p class="lede">HEL.ink is the account portal and family directory for HOP. Sign in once with your HOP ID and move smoothly between LinkHop, BioHop, PixelHop, NoteHop, FileHop, and PayHop.</p>
         <div class="cta-row">
           <a class="btn primary" href="https://hel.ink">Visit hel.ink</a>
-          <a class="btn" href="https://hub.hel.ink">Sign in with HOP ID</a>
+          <a class="btn" href="https://hub.hel.ink">Open Hub</a>
           <a class="btn" href="https://github.com/navi-crwn/HEL.ink">View on GitHub</a>
         </div>
         <p class="note">Free and open-source software under the MIT license.</p>
@@ -81,13 +81,13 @@
       <span class="section-number" aria-hidden="true">01</span><h2 id="features-h">Features</h2>
       <ul class="features">
         <li><strong>Single Sign-On (HOP ID)</strong><p>One login covers all HOP apps. Signed tickets and chained logout keep every session consistent.</p></li>
-        <li><strong>Unified App Launcher</strong><p>Switch between LinkHop, BioHop, PixelHop, NoteHop, FileHop, and PayHop in one click from anywhere.</p></li>
+        <li><strong>App launcher</strong><p>The launcher, the sidebar and the footer list only the apps this hub runs, each at its own address. Switching between them takes one click.</p></li>
         <li><strong>Shared Database Architecture</strong><p>One MySQL or SQLite database stores all credentials, with dedicated migration tables per application.</p></li>
         <li><strong>Robust Account Security</strong><p>Argon2id hashing, TOTP two-factor authentication, Cloudflare Turnstile bot protection, and email verification.</p></li>
-        <li><strong>Live Service Watchdog</strong><p>Automated health checks and latency monitoring across all member applications without secret exposure.</p></li>
-        <li><strong>Central Family Assets</strong><p>Official brand marks, Inter, Instrument Serif and JetBrains Mono fonts, and 3D assets served from hel.ink with SRI hashes.</p></li>
+        <li><strong>App health checks</strong><p>The hub checks each connected app's health and response time without exposing its secrets. The owner sees the results in Admin → Apps.</p></li>
+        <li><strong>Shared family assets</strong><p>Brand marks, the Inter, Instrument Serif and JetBrains Mono fonts and the 3D tiles come with SRI hashes. A self-hosted hub serves them from its own /hop-assets/ instead of hel.ink.</p></li>
         <li><strong>Fine-Grained API Tokens</strong><p>Generate scoped service tokens for seamless cross-app communication and developer automation.</p></li>
-        <li><strong>Completely Self-Hostable</strong><p>100% free and open source. Run the hub alone or host the entire HOP ecosystem on a single VPS.</p></li>
+        <li><strong>Self-hostable</strong><p>Free and open source. install-family.sh shows a checklist of apps to install with the hub, and php artisan hop:app-add, hop:app-remove and hop:apps add, remove and list apps later. The whole family fits on one VPS.</p></li>
       </ul>
     </section>
 
@@ -109,7 +109,7 @@
       </details>
       <details>
         <summary>Can I run the hub without other apps?</summary>
-        <p>Yes. The hub can run standalone as an authentication and directory service, but it is at its best when paired with HOP apps.</p>
+        <p>Yes. The hub runs on its own as a sign-in and directory service. On a new hub the launcher shows the owner a short setup checklist, and apps can be added later from Admin → Apps.</p>
       </details>
       <details>
         <summary>How does single logout work?</summary>

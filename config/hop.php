@@ -113,11 +113,13 @@ return [
         'linkhop' => ['base' => '/api', 'docs' => '/api-docs', 'scopes' => 'link'],
         'pixelhop' => ['base' => '/api/v1', 'docs' => '/docs', 'scopes' => 'pixel', 'own_keys' => ['path' => '/settings#api', 'prefix' => 'ph_']],
     ],
-    // Why an app has no export link on the Export tab (English, translated on render).
+    // Why an app has no export link on the Export tab (English, translated on render). `export_missing`: these apps do
+    // keep things of the member, so the Export tab, the JSON file and Delete account say that it is in no export.
+    'export_missing' => ['notehop', 'payhop'],
     'export_notes' => [
-        'notehop' => 'Notes are encrypted in your browser before they reach NoteHop, so there is nothing NoteHop could export for you.',
+        'notehop' => 'NoteHop has no export yet, so your notes are not in any of these files. Copy the ones you want to keep yourself.',
         'filehop' => 'FileHop stores no files: everything is converted in your browser.',
-        'payhop' => 'PayHop keeps only the payment methods and history you choose to save, and you can delete them in PayHop at any time.',
+        'payhop' => 'PayHop has no export yet, so your saved payment methods and bills are not in any of these files. Copy what you want to keep yourself.',
     ],
     'registry_health' => [],   // default /healthz
     'registry_logout' => [

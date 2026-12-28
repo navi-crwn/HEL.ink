@@ -22,6 +22,8 @@
         } catch (\Throwable) {
             $tz = config('app.timezone');
         }
+        // Apps on this hub that keep something of the member but have no export yet.
+        $notExported = collect($apps)->whereIn('slug', (array) config('hop.export_missing'))->pluck('name')->implode(', ');
         $activityFrom = \App\Support\Input::text(request('activity_from'));
         $activityTo = \App\Support\Input::text(request('activity_to'));
     @endphp
@@ -270,6 +272,9 @@
                             <div>
                                 <h3 class="section-title text-rose-600 dark:text-rose-400">{{ __('Delete account') }}</h3>
                                 <p class="mt-1 text-xs text-muted">{{ __('Removes your HOP ID and everything you made in the HOP family for good: LinkHop (links, analytics), BioHop (bio pages), PixelHop (images), NoteHop (notes, folders, tags), FileHop and PayHop (your account there).') }}</p>
+                                @if ($notExported !== '')
+                                    <p class="mt-2 text-xs font-medium text-ink">{{ __('There is no export yet for :apps. What you keep there is gone after this, so copy it yourself first.', ['apps' => $notExported]) }}</p>
+                                @endif
                             </div>
                             <div class="flex items-start md:col-span-2">
                                 <button type="button" @click="showModal = true; $nextTick(() => startCountdown())" class="btn-danger-outline">{{ __('Delete my account') }}</button>
@@ -278,6 +283,9 @@
                                 <div class="glass-strong w-full max-w-sm rounded-2xl p-5" role="dialog" aria-modal="true" aria-labelledby="delete-account-title">
                                     <h3 id="delete-account-title" class="text-base font-semibold text-rose-600 dark:text-rose-400">{{ __('Delete account') }}</h3>
                                     <p class="mt-1 text-sm text-muted"><strong class="text-ink">{{ __('This is permanent.') }}</strong> {{ __('What you have in LinkHop, BioHop, PixelHop, NoteHop, FileHop and PayHop is deleted together with your HOP ID.') }}</p>
+                                    @if ($notExported !== '')
+                                        <p class="mt-2 text-sm text-muted">{{ __('There is no export yet for :apps. What you keep there is gone after this, so copy it yourself first.', ['apps' => $notExported]) }}</p>
+                                    @endif
                                     <form method="POST" action="{{ route('profile.destroy') }}" class="mt-4 space-y-3">
                                         @csrf
                                         @method('DELETE')
@@ -455,7 +463,7 @@
                                     <h4 class="font-medium text-ink">{{ $app->name }}</h4>
                                     <p class="mt-1 text-sm text-muted">{{ __($note) }}</p>
                                 </div>
-                                <span class="text-xs text-muted">{{ __('Nothing to export') }}</span>
+                                <span class="text-xs text-muted">{{ in_array($app->slug, (array) config('hop.export_missing'), true) ? __('No export yet') : __('Nothing to export') }}</span>
                             </div>
                         @endif
                     @endforeach

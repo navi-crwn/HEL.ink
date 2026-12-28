@@ -30,7 +30,7 @@
                 <li><strong>{{ __('Account Registration:') }}</strong> {{ __('Sign up once at :host/register using your email address or Google Sign-In. You only need one account for the entire family.', ['host' => $hubHost]) }}</li>
                 <li><strong>{{ __('Security & Two-Factor Authentication (2FA):') }}</strong> {{ __('Enable two-factor authentication in your HOP ID Settings under Security. Scan the QR code with an authenticator app (e.g. Aegis, 1Password, Google Authenticator) and save your emergency recovery codes in a safe place.') }}</li>
                 <li><strong>{{ __('Opening Member Apps:') }}</strong> {{ __('From the central Launcher at :host/dashboard, click on any member app to sign in seamlessly without re-entering your credentials.', ['host' => $hubHost]) }}</li>
-                <li><strong>{{ __('Data Backup & Deletion:') }}</strong> {{ __('Under Settings → Backup & Export, you can export your account data as JSON. If you wish to leave, Account Deletion purges all your data across all connected services immediately.') }}</li>
+                <li><strong>{{ __('Data Backup & Deletion:') }}</strong> {{ __('In Settings, "Export data" gives you your account data as JSON. NoteHop and PayHop have no export yet. If you wish to leave, "Delete account" removes your data from every connected app.') }}</li>
             </ol>
         </div>
 

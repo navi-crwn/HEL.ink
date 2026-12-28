@@ -2,26 +2,31 @@
 
 use Hop\Ui\Locales;
 
-$key = 'Backup copies are not edited: copies kept on our own server are deleted automatically after 14 days.';
+/*
+ * What the privacy page says about backup copies has to be what happens: daily copies 14 days (hub, scripts/backup.sh)
+ * to 23 (LinkHop's copy of the shared database: 7 days of all copies, then 16 of one a day), thinned copies up to about
+ * two and a half years, and no end date yet for copies made before an update or kept in another place.
+ */
 
-test('the privacy page states the local backup period and no longer promises six months', function () {
+$start = 'Backup copies are not edited, so deleted data stays in them';
+
+test('the privacy page gives the real backup periods and no single 14 days promise', function () {
     $html = $this->get('/privacy')->assertOk()->getContent();
 
-    expect($html)->toContain('after 14 days')->not->toContain('six months');
+    expect($html)->toContain('after 14 to 23 days')->toContain('two and a half years')->toContain('no fixed end date yet')
+        ->not->toContain('deleted automatically after 14 days')->not->toContain('six months')
+        ->not->toContain('Deleting it immediately');
 });
 
-test('the backup sentence is translated in all nine languages', function () use ($key) {
-    $en = collect(json_decode(file_get_contents(base_path('lang/en.json')), true));
-    expect($en->keys()->contains(fn ($k) => str_contains($k, 'Backup copies are not edited')))->toBeTrue();
-
+test('the backup sentence is translated in all nine languages', function () use ($start) {
     foreach (Locales::codes() as $code) {
         $catalog = json_decode(file_get_contents(base_path("lang/{$code}.json")), true);
-        $entries = array_filter($catalog, fn ($v, $k) => str_contains($k, 'Backup copies are not edited'), ARRAY_FILTER_USE_BOTH);
+        $entries = array_filter($catalog, fn ($k) => str_starts_with($k, $start), ARRAY_FILTER_USE_KEY);
         expect($entries)->toHaveCount(1);
         $text = reset($entries);
-        expect($text)->toContain('14')->not->toMatch('/six months|sechs Monat|enam bulan|6 か月|seis meses|seis mes|six mois|шести месяц|六个月/u');
+        expect($text)->toContain('14')->toContain('23');
         if ($code !== 'en') {
-            expect($text)->not->toContain($key);
+            expect($text)->not->toContain($start);
         }
     }
 });

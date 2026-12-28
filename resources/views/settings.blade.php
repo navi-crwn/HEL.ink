@@ -672,9 +672,10 @@
                                 </select>
                             </div>
                             @if ($keyForm && $errors->any())
-                                <p role="alert" class="text-sm text-rose-700 dark:text-rose-300" x-show="!error">{{ $errors->first() }}</p>
+                                <p role="alert" class="text-sm text-rose-700 dark:text-rose-300" x-show="!error && active < max">{{ $errors->first() }}</p>
                             @endif
                             <p x-show="error" x-cloak x-text="error" role="alert" class="text-sm text-rose-700 dark:text-rose-300"></p>
+                            <p x-show="active >= max && !error" @if ($activeKeys < $maxKeys) x-cloak @endif class="text-sm text-ink">{{ __('An account can have :max API keys. Revoke keys you no longer use until you have fewer than that, then make a new one.', ['max' => $maxKeys]) }}</p>
                             <button type="submit" class="btn-primary" :disabled="isCreating">
                                 <span x-show="!isCreating">{{ __('Create key') }}</span>
                                 <span x-show="isCreating" x-cloak>{{ __('Creating…') }}</span>
@@ -704,7 +705,6 @@
                             <h4 class="text-sm font-semibold text-ink">{{ __('Your API keys') }}</h4>
                             <p class="text-sm tabular-nums text-muted" x-text="countText" data-key-count>{{ __(':count of :max keys', ['count' => $activeKeys, 'max' => $maxKeys]) }}</p>
                         </div>
-                        <p x-show="active >= max" @if ($activeKeys < $maxKeys) x-cloak @endif class="mb-3 text-sm text-ink">{{ __('To make another key, revoke one you no longer use.') }}</p>
                         <ul class="space-y-3" x-ref="keys" @submit="revokeKey">
                             @foreach ($apiKeys->filter(fn ($key) => $key->serviceName() === null) as $key)
                                 @include('settings.api-key', ['key' => $key, 'apps' => $apiApps])

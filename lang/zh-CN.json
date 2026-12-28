@@ -862,7 +862,6 @@
     "Export data": "导出数据",
     "Activity log": "活动记录",
     "Login history": "登录历史",
-    "API tokens": "API 令牌",
     "HOP ID profile": "HOP ID 个人资料",
     "One profile for every HOP app: :apps. Changing the email asks you to verify it again.": "所有 HOP 应用共用一个资料：:apps。更改邮箱后需要重新验证。",
     "Change photo": "更换照片",
@@ -1282,7 +1281,6 @@
     "Close": "关闭",
     "Your API keys": "你的 API 密钥",
     ":count of :max keys": ":count / :max 个密钥",
-    "To make another key, revoke one you no longer use.": "要再创建一个密钥，请先撤销一个不再使用的密钥。",
     "No API keys yet.": "还没有 API 密钥。",
     "Made by your apps": "由你的应用创建",
     "They do not count towards your :max keys and have a request limit of their own.": "它们不计入你的 :max 个密钥，并有各自的请求限制。",
@@ -1312,7 +1310,6 @@
     "Yes. Make an API key in your HOP ID settings and use it with the LinkHop API (:url) or in ShareX. The LinkHop API page has the calls and a ready-made ShareX file.": "可以。在 HOP ID 设置中创建 API 密钥，然后用于 LinkHop API（:url）或 ShareX。LinkHop 的 API 页面列出了各个调用，并提供现成的 ShareX 文件。",
     "API keys with scopes, up to :max per account": "带权限范围的 API 密钥，每个账号最多 :max 个",
     "Your account lives at the hub, <strong>hub.hel.ink</strong>: email and password or Google, two-factor codes, your profile, API keys, your data download and account deletion. The apps keep no passwords.": "你的账号存放在中心 <strong>hub.hel.ink</strong>：邮箱和密码或 Google 登录、两步验证码、个人资料、API 密钥、数据下载和账号删除。各应用不保存任何密码。",
-    "You have :max API keys, the most an account can have. Revoke one you no longer use first.": "你已有 :max 个 API 密钥，这是每个账号的上限。请先撤销一个不再使用的密钥。",
     "You can make :count API keys an hour. Try again in :minutes minutes.": "每小时可创建 :count 个 API 密钥。请在 :minutes 分钟后再试。",
     "Everything in :app": ":app 中的所有操作",
     "Choose at least one thing the key may do.": "请至少选择一项密钥可以做的事。",
@@ -1322,5 +1319,6 @@
     "BioHop uses this key to make and find your short links while you edit a bio page. If you revoke it, BioHop makes a new one the next time you do that.": "你编辑简介页面时，BioHop 用此密钥创建和查找你的短链接。如果撤销它，BioHop 会在你下次这样做时创建新的密钥。",
     ":app made this key for itself. If you revoke it, :app can no longer use your other apps with it.": ":app 为自己创建了此密钥。如果撤销它，:app 将无法再用它访问你的其他应用。",
     "Upload images": "上传图片",
-    "Upload, edit and delete images": "上传、编辑和删除图片"
+    "Upload, edit and delete images": "上传、编辑和删除图片",
+    "An account can have :max API keys. Revoke keys you no longer use until you have fewer than that, then make a new one.": "一个账号最多可拥有 :max 个 API 密钥。请先撤销不再使用的密钥，使数量少于上限，然后再创建新的。"
 }

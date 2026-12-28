@@ -862,7 +862,6 @@
     "Export data": "Экспорт данных",
     "Activity log": "Журнал действий",
     "Login history": "История входов",
-    "API tokens": "API-токены",
     "HOP ID profile": "Профиль HOP ID",
     "One profile for every HOP app: :apps. Changing the email asks you to verify it again.": "Один профиль для всех приложений HOP: :apps. После смены почты её нужно подтвердить заново.",
     "Change photo": "Сменить фото",
@@ -1282,7 +1281,6 @@
     "Close": "Закрыть",
     "Your API keys": "Ваши API-ключи",
     ":count of :max keys": "Ключей: :count из :max",
-    "To make another key, revoke one you no longer use.": "Чтобы создать ещё один ключ, отзовите тот, которым больше не пользуетесь.",
     "No API keys yet.": "API-ключей пока нет.",
     "Made by your apps": "Созданы вашими приложениями",
     "They do not count towards your :max keys and have a request limit of their own.": "Они не входят в ваши :max ключей и имеют собственный лимит запросов.",
@@ -1312,7 +1310,6 @@
     "Yes. Make an API key in your HOP ID settings and use it with the LinkHop API (:url) or in ShareX. The LinkHop API page has the calls and a ready-made ShareX file.": "Да. Создайте API-ключ в настройках HOP ID и используйте его с API LinkHop (:url) или в ShareX. На странице API LinkHop есть описание вызовов и готовый файл для ShareX.",
     "API keys with scopes, up to :max per account": "API-ключи с областями доступа, до :max на аккаунт",
     "Your account lives at the hub, <strong>hub.hel.ink</strong>: email and password or Google, two-factor codes, your profile, API keys, your data download and account deletion. The apps keep no passwords.": "Ваш аккаунт находится в хабе <strong>hub.hel.ink</strong>: электронная почта и пароль или Google, коды двухфакторной аутентификации, профиль, API-ключи, скачивание данных и удаление аккаунта. Приложения не хранят паролей.",
-    "You have :max API keys, the most an account can have. Revoke one you no longer use first.": "У вас уже :max API-ключей, это максимум для аккаунта. Сначала отзовите тот, которым больше не пользуетесь.",
     "You can make :count API keys an hour. Try again in :minutes minutes.": "За час можно создать :count API-ключей. Попробуйте снова через :minutes мин.",
     "Everything in :app": "Всё в :app",
     "Choose at least one thing the key may do.": "Выберите хотя бы одно действие, разрешённое ключу.",
@@ -1322,5 +1319,6 @@
     "BioHop uses this key to make and find your short links while you edit a bio page. If you revoke it, BioHop makes a new one the next time you do that.": "С этим ключом BioHop создаёт и находит ваши короткие ссылки, пока вы редактируете страницу био. Если его отозвать, BioHop создаст новый, когда вы займётесь этим в следующий раз.",
     ":app made this key for itself. If you revoke it, :app can no longer use your other apps with it.": "Приложение :app создало этот ключ для себя. Если его отозвать, :app больше не сможет обращаться с ним к другим вашим приложениям.",
     "Upload images": "Загрузка изображений",
-    "Upload, edit and delete images": "Загрузка, изменение и удаление изображений"
+    "Upload, edit and delete images": "Загрузка, изменение и удаление изображений",
+    "An account can have :max API keys. Revoke keys you no longer use until you have fewer than that, then make a new one.": "В аккаунте может быть не более :max API-ключей. Отзовите ненужные, чтобы их стало меньше, а затем создайте новый."
 }

@@ -86,7 +86,7 @@
         <li><strong>堅牢なアカウントセキュリティ</strong><p>Argon2id ハッシュ、TOTP 二要素認証、Cloudflare Turnstile 保護、メール確認に対応。</p></li>
         <li><strong>アプリの稼働チェック</strong><p>Hub は接続された各アプリの稼働状況と応答時間を、秘密情報を出さずに確認します。結果はオーナーが「管理 → アプリ」で確認できます。</p></li>
         <li><strong>ファミリー共通の素材</strong><p>ブランドマーク、Inter・Instrument Serif・JetBrains Mono のフォント、3D タイルは SRI ハッシュ付きで配信されます。セルフホストの Hub は hel.ink ではなく自分の /hop-assets/ から配信します。</p></li>
-        <li><strong>きめ細やかな API トークン</strong><p>アプリ間通信や開発者自動化のためのスコープ付きサービストークンを発行可能。</p></li>
+        <li><strong>API キー</strong><p>LinkHop と PixelHop のキーをハブで作成。キーごとに許可する操作と有効期間を選び、同じ一覧で失効できます。</p></li>
         <li><strong>セルフホスト対応</strong><p>無料のオープンソースです。install-family.sh は Hub と一緒に入れるアプリのチェックリストを表示し、後から php artisan hop:app-add、hop:app-remove、hop:apps でアプリの追加・削除・一覧表示ができます。ファミリー全体を 1 台の VPS で動かせます。</p></li>
       </ul>
     </section>

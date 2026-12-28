@@ -64,7 +64,7 @@ test('an account can have ten keys; expired keys and keys an app made do not cou
     keysFor($user, 1, ['service' => 'biohop']);
     makeKey($this, $user)->assertOk()->assertJsonPath('active', 10);
     makeKey($this, $user)->assertStatus(422)->assertJsonPath('success', false)->assertJsonPath('active', 10)
-        ->assertJsonPath('message', 'You have 10 API keys, the most an account can have. Revoke one you no longer use first.');
+        ->assertJsonPath('message', 'An account can have 10 API keys. Revoke keys you no longer use until you have fewer than that, then make a new one.');
     expect(ApiToken::activeKeys($user->id)->count())->toBe(10);
 
     // Room again after a revoke, and another account is not affected.
@@ -100,7 +100,7 @@ test('without scripts a refused key says why on the API tab', function () {
     keysFor($user, 10);
     $this->actingAs($user)->withSession(['2fa_verified' => true])->post('/api-tokens', ['name' => 'x', 'scopes' => ['link:read']])
         ->assertRedirect()->assertSessionHasErrors('limit')->assertSessionHas('active_tab', 'api');
-    $this->get('/settings')->assertOk()->assertSee('You have 10 API keys, the most an account can have.')->assertSee('value="x"', false);
+    $this->get('/settings')->assertOk()->assertSee('An account can have 10 API keys. Revoke keys')->assertSee('value="x"', false);
 });
 
 test('a key can end after 30 days, 90 days or a year, or never', function () {

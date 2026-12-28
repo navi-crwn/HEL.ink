@@ -862,7 +862,6 @@
     "Export data": "Ekspor data",
     "Activity log": "Log aktivitas",
     "Login history": "Riwayat masuk",
-    "API tokens": "Token API",
     "HOP ID profile": "Profil HOP ID",
     "One profile for every HOP app: :apps. Changing the email asks you to verify it again.": "Satu profil untuk semua app HOP: :apps. Mengganti email meminta verifikasi ulang.",
     "Change photo": "Ganti foto",
@@ -1282,7 +1281,6 @@
     "Close": "Tutup",
     "Your API keys": "Kunci API-mu",
     ":count of :max keys": ":count dari :max kunci",
-    "To make another key, revoke one you no longer use.": "Untuk membuat kunci lain, cabut dulu yang sudah tidak kamu pakai.",
     "No API keys yet.": "Belum ada kunci API.",
     "Made by your apps": "Dibuat oleh aplikasimu",
     "They do not count towards your :max keys and have a request limit of their own.": "Kunci ini tidak dihitung dalam jatah :max kuncimu dan punya batas permintaan sendiri.",
@@ -1312,7 +1310,6 @@
     "Yes. Make an API key in your HOP ID settings and use it with the LinkHop API (:url) or in ShareX. The LinkHop API page has the calls and a ready-made ShareX file.": "Ya. Buat kunci API di pengaturan HOP ID Anda, lalu pakai dengan API LinkHop (:url) atau di ShareX. Halaman API LinkHop memuat daftar perintahnya dan berkas ShareX siap pakai.",
     "API keys with scopes, up to :max per account": "Kunci API dengan lingkup izin, hingga :max per akun",
     "Your account lives at the hub, <strong>hub.hel.ink</strong>: email and password or Google, two-factor codes, your profile, API keys, your data download and account deletion. The apps keep no passwords.": "Akun Anda tersimpan di hub, <strong>hub.hel.ink</strong>: email dan kata sandi atau Google, kode autentikasi dua faktor, profil Anda, kunci API, unduhan data Anda, dan penghapusan akun. Aplikasi tidak menyimpan kata sandi.",
-    "You have :max API keys, the most an account can have. Revoke one you no longer use first.": "Kamu punya :max kunci API, jumlah terbanyak untuk satu akun. Cabut dulu yang sudah tidak kamu pakai.",
     "You can make :count API keys an hour. Try again in :minutes minutes.": "Kamu bisa membuat :count kunci API per jam. Coba lagi dalam :minutes menit.",
     "Everything in :app": "Semua hal di :app",
     "Choose at least one thing the key may do.": "Pilih setidaknya satu hal yang boleh dilakukan kunci ini.",
@@ -1322,5 +1319,6 @@
     "BioHop uses this key to make and find your short links while you edit a bio page. If you revoke it, BioHop makes a new one the next time you do that.": "BioHop memakai kunci ini untuk membuat dan mencari tautan pendekmu saat kamu mengedit halaman bio. Kalau kamu mencabutnya, BioHop membuat yang baru saat kamu melakukannya lagi.",
     ":app made this key for itself. If you revoke it, :app can no longer use your other apps with it.": ":app membuat kunci ini untuk dipakai sendiri. Kalau kamu mencabutnya, :app tidak bisa lagi memakai aplikasimu yang lain dengan kunci ini.",
     "Upload images": "Mengunggah gambar",
-    "Upload, edit and delete images": "Mengunggah, mengedit, dan menghapus gambar"
+    "Upload, edit and delete images": "Mengunggah, mengedit, dan menghapus gambar",
+    "An account can have :max API keys. Revoke keys you no longer use until you have fewer than that, then make a new one.": "Satu akun bisa punya :max kunci API. Cabut kunci yang sudah tidak kamu pakai sampai jumlahnya kurang dari itu, lalu buat yang baru."
 }

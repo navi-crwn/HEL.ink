@@ -862,7 +862,6 @@
     "Export data": "Exportar dados",
     "Activity log": "Registro de atividades",
     "Login history": "Histórico de login",
-    "API tokens": "Tokens de API",
     "HOP ID profile": "Perfil do HOP ID",
     "One profile for every HOP app: :apps. Changing the email asks you to verify it again.": "Um perfil para todos os apps HOP: :apps. Ao trocar o e-mail, você precisa verificá-lo de novo.",
     "Change photo": "Trocar foto",
@@ -1282,7 +1281,6 @@
     "Close": "Fechar",
     "Your API keys": "Suas chaves de API",
     ":count of :max keys": ":count de :max chaves",
-    "To make another key, revoke one you no longer use.": "Para criar outra chave, revogue uma que você não usa mais.",
     "No API keys yet.": "Ainda não há chaves de API.",
     "Made by your apps": "Criadas pelos seus apps",
     "They do not count towards your :max keys and have a request limit of their own.": "Elas não contam nas suas :max chaves e têm um limite de requisições próprio.",
@@ -1312,7 +1310,6 @@
     "Yes. Make an API key in your HOP ID settings and use it with the LinkHop API (:url) or in ShareX. The LinkHop API page has the calls and a ready-made ShareX file.": "Sim. Crie uma chave de API nas configurações do seu HOP ID e use-a com a API do LinkHop (:url) ou no ShareX. A página da API do LinkHop tem as chamadas e um arquivo do ShareX pronto para usar.",
     "API keys with scopes, up to :max per account": "Chaves de API com escopos, até :max por conta",
     "Your account lives at the hub, <strong>hub.hel.ink</strong>: email and password or Google, two-factor codes, your profile, API keys, your data download and account deletion. The apps keep no passwords.": "Sua conta fica no hub, <strong>hub.hel.ink</strong>: e-mail e senha ou Google, códigos de dois fatores, seu perfil, chaves de API, o download dos seus dados e a exclusão da conta. Os apps não guardam senhas.",
-    "You have :max API keys, the most an account can have. Revoke one you no longer use first.": "Você tem :max chaves de API, o máximo por conta. Revogue antes uma que você não usa mais.",
     "You can make :count API keys an hour. Try again in :minutes minutes.": "Você pode criar :count chaves de API por hora. Tente de novo em :minutes minutos.",
     "Everything in :app": "Tudo no :app",
     "Choose at least one thing the key may do.": "Escolha pelo menos uma coisa que a chave pode fazer.",
@@ -1322,5 +1319,6 @@
     "BioHop uses this key to make and find your short links while you edit a bio page. If you revoke it, BioHop makes a new one the next time you do that.": "O BioHop usa esta chave para criar e encontrar seus links curtos enquanto você edita uma página de bio. Se você a revogar, o BioHop cria uma nova na próxima vez.",
     ":app made this key for itself. If you revoke it, :app can no longer use your other apps with it.": "O :app criou esta chave para uso próprio. Se você a revogar, o :app não poderá mais usar seus outros apps com ela.",
     "Upload images": "Enviar imagens",
-    "Upload, edit and delete images": "Enviar, editar e excluir imagens"
+    "Upload, edit and delete images": "Enviar, editar e excluir imagens",
+    "An account can have :max API keys. Revoke keys you no longer use until you have fewer than that, then make a new one.": "Uma conta pode ter :max chaves de API. Revogue as que você não usa mais até ter menos que isso e depois crie uma nova."
 }

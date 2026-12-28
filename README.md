@@ -58,7 +58,7 @@ This repository serves as the **ecosystem hub**:
 - **🗄️ Shared Identity Database**: Single MySQL or SQLite identity backend with isolated per-app migration tables (`migrations_hub`, `migrations_bio`, etc.) to prevent schema pollution.
 - **📡 Live Service Watchdog**: Scheduled background health checks and latency monitoring for all member apps with zero credential exposure in public status JSON.
 - **🎨 Central Asset Delivery**: Official marks, Syne/Plus Jakarta Sans/JetBrains Mono fonts, and floating 3D canvas tiles served with SRI hashes from `hel.ink/hop-assets/v2/`.
-- **🔑 Fine-Grained API Tokens**: Scoped tokens (OAuth-style) enabling secure inter-app automation and developer access.
+- **🔑 API keys**: made at the hub for LinkHop and PixelHop. You choose what each key may do and how long it works, and revoke it in the same list ([docs/api-keys.md](docs/api-keys.md)).
 - **🌐 100% Free & Open Source**: MIT licensed, no telemetry, no paywalls, completely self-hostable.
 
 <a id="run-your-own"></a>

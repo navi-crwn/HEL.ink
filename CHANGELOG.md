@@ -4,6 +4,27 @@ All notable changes to HEL.ink (the HOP hub and HOP ID) are listed here, written
 
 ## [Unreleased]
 
+API keys are made, limited and revoked in one place, and PixelHop accepts them too.
+
+### Added
+
+- **Settings, API keys: PixelHop.** One key can now work for LinkHop and PixelHop. You choose per app what the key may do, including a scope that can only upload images. Keys you made in PixelHop itself (ph_…) keep working and are still managed there.
+- **Settings, API keys: end date.** A key can end after 30 days, 90 days or a year, or have no end date. The list shows the date, and a key that has ended stays in the list, marked, until you revoke it.
+- **Settings, API keys: how many.** An account can have 10 keys and make 10 an hour, so a leaked session cannot create an endless supply. The list shows how many you have. If you already have more, they all keep working; you can add one again when you are below 10.
+- **Self-hosting: checking keys.** An app with its own database can ask the hub whether a key works (POST /api/hop/tokens/introspect), and the hub tells the apps when a key is revoked. The limits can be set in the .env file. The guide api-keys.md in the docs folder has the details.
+
+### Changed
+
+- **Settings, API keys.** What was called a token is now called a key everywhere. A key says in words what it may do, and keys an app made for itself (BioHop makes one to work with LinkHop) are listed apart, with what happens if you revoke them.
+- **Settings, API keys: choose what a key may do.** A new key needs at least one permission. Leaving every box empty used to give the key all of them, which was easy to do by accident. Older keys without permissions still work in LinkHop.
+- **API limits.** The limit now belongs to your account instead of each key: 60 requests a minute and 600 an hour in each app, of which 30 a minute and 300 an hour may create, change or delete something. It was 100 an hour per key. The API page lists the limits and the headers that tell you what is left.
+
+### Fixed
+
+- **Settings, API keys: a new key can be revoked at once.** A key you just made appears in the list with its Revoke button right away. The page used to reload after ten seconds to show it, which could take the key away before you had copied it; now it stays until you close its box. Revoking no longer reloads the page either.
+- **Suspended and deleted accounts.** Every app now hears at once when the keys of an account stop working, also when an admin revokes them.
+- **FAQ.** The answer about the API gave an address that does not exist. It now shows the address of the LinkHop API.
+
 ## [1.7.0] - 2026-12-27 - A hub that lists only its own apps
 
 A new hub now walks its owner through the first steps, and a self-hosted hub no longer sends anyone to hel.ink.

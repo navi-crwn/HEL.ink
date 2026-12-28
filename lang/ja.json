@@ -862,7 +862,6 @@
     "Export data": "データのエクスポート",
     "Activity log": "アクティビティログ",
     "Login history": "ログイン履歴",
-    "API tokens": "API トークン",
     "HOP ID profile": "HOP ID プロフィール",
     "One profile for every HOP app: :apps. Changing the email asks you to verify it again.": "すべての HOP アプリで共通のプロフィール：:apps。メールアドレスを変更すると再確認が必要です。",
     "Change photo": "写真を変更",
@@ -1282,7 +1281,6 @@
     "Close": "閉じる",
     "Your API keys": "あなたの API キー",
     ":count of :max keys": "キー :count / :max 個",
-    "To make another key, revoke one you no longer use.": "新しいキーを作るには、使わなくなったキーを失効させてください。",
     "No API keys yet.": "API キーはまだありません。",
     "Made by your apps": "アプリが作成したキー",
     "They do not count towards your :max keys and have a request limit of their own.": ":max 個の上限には数えられず、リクエストの上限も別です。",
@@ -1312,7 +1310,6 @@
     "Yes. Make an API key in your HOP ID settings and use it with the LinkHop API (:url) or in ShareX. The LinkHop API page has the calls and a ready-made ShareX file.": "はい。HOP ID の設定で API キーを作り、LinkHop の API（:url）や ShareX で使えます。LinkHop の API ページに呼び出し方と、すぐ使える ShareX ファイルがあります。",
     "API keys with scopes, up to :max per account": "スコープ付きの API キー、1 アカウント :max 個まで",
     "Your account lives at the hub, <strong>hub.hel.ink</strong>: email and password or Google, two-factor codes, your profile, API keys, your data download and account deletion. The apps keep no passwords.": "アカウントはハブ <strong>hub.hel.ink</strong> にあります。メールアドレスとパスワード、または Google、二要素認証コード、プロフィール、API キー、データのダウンロード、アカウントの削除はここで行います。各アプリはパスワードを保存しません。",
-    "You have :max API keys, the most an account can have. Revoke one you no longer use first.": "API キーが :max 個あり、アカウントの上限に達しています。先に使わなくなったキーを失効させてください。",
     "You can make :count API keys an hour. Try again in :minutes minutes.": "API キーは 1 時間に :count 個まで作れます。:minutes 分後にもう一度お試しください。",
     "Everything in :app": ":app のすべての操作",
     "Choose at least one thing the key may do.": "キーに許可することを 1 つ以上選んでください。",
@@ -1322,5 +1319,6 @@
     "BioHop uses this key to make and find your short links while you edit a bio page. If you revoke it, BioHop makes a new one the next time you do that.": "bio ページの編集中に、BioHop がこのキーで短縮リンクを作成、検索します。失効させると、次にその操作をしたときに BioHop が新しいキーを作ります。",
     ":app made this key for itself. If you revoke it, :app can no longer use your other apps with it.": ":app が自身のために作ったキーです。失効させると、:app はこのキーで他のアプリを使えなくなります。",
     "Upload images": "画像のアップロード",
-    "Upload, edit and delete images": "画像のアップロード、編集、削除"
+    "Upload, edit and delete images": "画像のアップロード、編集、削除",
+    "An account can have :max API keys. Revoke keys you no longer use until you have fewer than that, then make a new one.": "1 つのアカウントで持てる API キーは :max 個です。使わなくなったキーを失効させて上限より少なくしてから、新しいキーを作ってください。"
 }

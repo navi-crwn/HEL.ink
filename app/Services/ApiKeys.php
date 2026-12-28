@@ -32,7 +32,7 @@ final class ApiKeys
             User::whereKey($user->id)->lockForUpdate()->first();
             $max = ApiLimits::get('max_keys');
             if (self::active($user) >= $max) {
-                throw new ApiKeyRefused(__('You have :max API keys, the most an account can have. Revoke one you no longer use first.', ['max' => $max]));
+                throw new ApiKeyRefused(__('An account can have :max API keys. Revoke keys you no longer use until you have fewer than that, then make a new one.', ['max' => $max]));
             }
             $perHour = ApiLimits::get('new_keys_per_hour');
             $counter = 'api-keys-made:'.$user->id;

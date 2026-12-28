@@ -862,7 +862,6 @@
     "Export data": "Export data",
     "Activity log": "Activity log",
     "Login history": "Login history",
-    "API tokens": "API tokens",
     "HOP ID profile": "HOP ID profile",
     "One profile for every HOP app: :apps. Changing the email asks you to verify it again.": "One profile for every HOP app: :apps. Changing the email asks you to verify it again.",
     "Change photo": "Change photo",
@@ -1282,7 +1281,6 @@
     "Close": "Close",
     "Your API keys": "Your API keys",
     ":count of :max keys": ":count of :max keys",
-    "To make another key, revoke one you no longer use.": "To make another key, revoke one you no longer use.",
     "No API keys yet.": "No API keys yet.",
     "Made by your apps": "Made by your apps",
     "They do not count towards your :max keys and have a request limit of their own.": "They do not count towards your :max keys and have a request limit of their own.",
@@ -1312,7 +1310,6 @@
     "Yes. Make an API key in your HOP ID settings and use it with the LinkHop API (:url) or in ShareX. The LinkHop API page has the calls and a ready-made ShareX file.": "Yes. Make an API key in your HOP ID settings and use it with the LinkHop API (:url) or in ShareX. The LinkHop API page has the calls and a ready-made ShareX file.",
     "API keys with scopes, up to :max per account": "API keys with scopes, up to :max per account",
     "Your account lives at the hub, <strong>hub.hel.ink</strong>: email and password or Google, two-factor codes, your profile, API keys, your data download and account deletion. The apps keep no passwords.": "Your account lives at the hub, <strong>hub.hel.ink</strong>: email and password or Google, two-factor codes, your profile, API keys, your data download and account deletion. The apps keep no passwords.",
-    "You have :max API keys, the most an account can have. Revoke one you no longer use first.": "You have :max API keys, the most an account can have. Revoke one you no longer use first.",
     "You can make :count API keys an hour. Try again in :minutes minutes.": "You can make :count API keys an hour. Try again in :minutes minutes.",
     "Everything in :app": "Everything in :app",
     "Choose at least one thing the key may do.": "Choose at least one thing the key may do.",
@@ -1322,5 +1319,6 @@
     "BioHop uses this key to make and find your short links while you edit a bio page. If you revoke it, BioHop makes a new one the next time you do that.": "BioHop uses this key to make and find your short links while you edit a bio page. If you revoke it, BioHop makes a new one the next time you do that.",
     ":app made this key for itself. If you revoke it, :app can no longer use your other apps with it.": ":app made this key for itself. If you revoke it, :app can no longer use your other apps with it.",
     "Upload images": "Upload images",
-    "Upload, edit and delete images": "Upload, edit and delete images"
+    "Upload, edit and delete images": "Upload, edit and delete images",
+    "An account can have :max API keys. Revoke keys you no longer use until you have fewer than that, then make a new one.": "An account can have :max API keys. Revoke keys you no longer use until you have fewer than that, then make a new one."
 }

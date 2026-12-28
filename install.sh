@@ -173,6 +173,7 @@ RUN_MODES='serve (built-in server, default) | none (I will set up nginx or Apach
 HUB_NOTE='  (the hub is the account server)'
 
 usage() { say "Usage: ./install.sh [options]"; say ""; common_usage; cat <<U
+      With --url http://NAME:PORT the built-in server also answers other computers; other addresses need a proxy.
       --db sqlite|mysql   Database (default sqlite)
       --db-path FILE      SQLite file (default database/database.sqlite)
       --db-host H --db-port N --db-name N --db-user U   MySQL/MariaDB (password: HOP_DB_PASSWORD)
@@ -229,6 +230,8 @@ hdr "A few questions (press Enter for the suggestion)"
 if [ -f "$SELF_DIR/artisan" ] && [ -z "$DIR" ]; then DIR="$SELF_DIR"; fi
 ask DIR "Install into which folder?" "$HOME/hel-ink"
 case "$DIR" in "~"*) DIR="$HOME${DIR#\~}" ;; esac
+# An http address that names its port is the address of the built-in server itself.
+url_port() { printf '%s' "$1" | sed -nE 's#^http://[^/]*:([0-9]+)(/.*)?$#\1#p'; }
 # Run again over an install: what is there stays (address, port, database, mail, keys) unless a flag says otherwise. An
 # empty database next to the old one would leave everybody without their account.
 OLD_URL=''; OLD_PUBLIC=''; OLD_PORT=''; OLD_DB=''
@@ -237,6 +240,7 @@ if [ -f "$DIR/.env" ]; then
   OLD_URL="$(old APP_URL)"; OLD_URL="${OLD_URL%/}"; OLD_PUBLIC="$(old HUB_PUBLIC_URL)"; OLD_PUBLIC="${OLD_PUBLIC%/}"
   if [ -f "$DIR/start.sh" ]; then OLD_PORT="$(sed -n 's/.* serve .*--port=\([0-9]*\).*/\1/p' "$DIR/start.sh" | sed -n 1p)"; fi
   [ -n "$OLD_PORT" ] || OLD_PORT="$(printf '%s' "$OLD_URL" | sed -nE 's#^http://(localhost|127\.0\.0\.1):([0-9]+)$#\2#p')"
+  if [ -z "$PORT" ] && [ "${URL%/}" != "$OLD_URL" ]; then PORT="$(url_port "$URL")"; fi   # a new address says which port
   PORT="${PORT:-$OLD_PORT}"; NAME="${NAME:-$(old APP_NAME)}"; ADMIN="${ADMIN:-$(old SUPERADMIN_EMAIL)}"; HUB_SECRET="${HUB_SECRET:-$(old HOP_SSO_SECRET)}"
   if [ -z "$MAIL_HOST" ] && [ "$(old MAIL_MAILER)" = smtp ]; then
     MAIL_HOST="$(old MAIL_HOST)"; MAIL_PORT="${MAIL_PORT:-$(old MAIL_PORT)}"; MAIL_USER="${MAIL_USER:-$(old MAIL_USERNAME)}"
@@ -258,6 +262,7 @@ if [ -f "$DIR/.env" ]; then
   fi
 fi
 ask NAME "What do you want to call your site?" "HEL.ink"
+[ -n "$PORT" ] || PORT="$(url_port "$URL")"
 ask PORT "Port for the built-in server?" "8000"
 case "$PORT" in ''|*[!0-9]*) die "Port must be a number" ;; esac
 if [ -z "$URL" ] && [ -n "$OLD_URL" ]; then
@@ -267,6 +272,13 @@ if [ -z "$URL" ] && [ -n "$OLD_URL" ]; then
 fi
 ask URL "Public address of HEL.ink?" "http://localhost:$PORT"
 URL="${URL%/}"
+# Who has to reach the built-in server? With an address on this computer, or one that a web server or proxy answers (https,
+# or another port), only this computer. With http://name:PORT the other computers call it directly.
+LISTEN=127.0.0.1; NEEDS_PROXY=0
+case "$(printf '%s' "$URL" | sed -E 's#^[a-z]+://##; s#[:/].*$##')" in
+  localhost|127.0.0.1|*.localhost) [ "$(url_port "$URL")" = "$PORT" ] || NEEDS_PROXY=1 ;;
+  *) if [ "$(url_port "$URL")" = "$PORT" ]; then LISTEN=0.0.0.0; else NEEDS_PROXY=1; fi ;;
+esac
 if [ -z "${NO_HUB_QUESTION:-}" ]; then
 
   if [ -n "$OLD_PUBLIC" ]; then if [ "$OLD_PUBLIC" = "$OLD_URL" ]; then PUBLIC_URL="$URL"; else PUBLIC_URL="$OLD_PUBLIC"; fi; fi
@@ -322,7 +334,8 @@ choose RUN "How will it run?" serve serve none
 hdr "Summary"
 say "  Site name   $NAME"
 say "  Folder      $DIR"
-say "  Address     $URL   (built-in server on port $PORT)"
+if [ "$LISTEN" = 0.0.0.0 ]; then AT="port $PORT, open to other computers"; else AT="port $PORT, this computer only"; fi
+say "  Address     $URL   (built-in server: $AT)"
 say "  Home page   $PUBLIC_URL"
 if [ "$DB" = sqlite ]; then say "  Database    sqlite ($DB_PATH)"; else say "  Database    $DB ($DB_NAME on $DB_HOST)"; fi
 say "  Owner       ${ADMIN:-(not set)}"
@@ -445,7 +458,7 @@ if (exec 3<>/dev/tcp/127.0.0.1/$PORT) 2>/dev/null; then
   echo "Something already answers on port $PORT, probably HEL.ink started earlier. Stop that first (Ctrl+C in its window), then run this again." >&2
   exit 1
 fi
-$(q "$PHP_BIN") artisan serve --host=127.0.0.1 --port=$PORT &
+$(q "$PHP_BIN") artisan serve --host=$LISTEN --port=$PORT &
 $(q "$PHP_BIN") artisan queue:work --tries=3 --sleep=3 &
 $(q "$PHP_BIN") artisan schedule:work &
 trap 'kill 0' INT TERM
@@ -463,6 +476,12 @@ if [ "$DRY" = 0 ] && [ "$RUN" = serve ]; then
 fi
 say "  ${B}Start it:${Z}   cd $(q "$DIR") && ./start.sh"
 say "  ${B}Open it:${Z}    $URL"
+if [ "$LISTEN" = 0.0.0.0 ]; then
+  say "              Other computers can open it too, over http without encryption. The name has to lead to this computer"
+  say "              (DNS or your router), and a firewall has to let port $PORT through."
+elif [ "$NEEDS_PROXY" = 1 ]; then
+  say "              A web server or proxy has to answer there and pass it on to http://127.0.0.1:$PORT (or see nginx below)."
+fi
 say "  ${B}First time:${Z} open the address, press Sign up with ${ADMIN:-your e-mail}: the owner e-mail gets the admin role."
 say "  ${B}Apps:${Z}      every HOP app (LinkHop, BioHop, PixelHop, NoteHop, FileHop, PayHop) signs in with this hub."
 say "              On this computer:  $(q "$DIR/install-family.sh") --add APP     (it installs the app and connects it)"

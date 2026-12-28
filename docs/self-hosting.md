@@ -58,6 +58,18 @@ API keys are made at the hub. LinkHop reads them in the shared database and Pixe
 3. **Register the apps at the hub.** Set each app's address in the hub's `.env` (`LINKHOP_URL`, `BIOHOP_URL`, `PIXELHOP_URL`, `NOTEHOP_URL`, `FILEHOP_URL`, `PAYHOP_URL`), then run `php artisan optimize` and `php artisan db:seed --class='Database\Seeders\HopAppsSeeder' --force` in the hub. That adds a registry row for every app, with the capabilities it needs: account events, its own sign-in form, the admin API for Imperium. It never changes a row that exists. `install-family.sh` does this for you.
 4. **Imperium (optional).** See below.
 
+### Who can reach the built-in server
+
+`install.sh` writes a `start.sh` that runs the built-in server. Which computers it answers follows from the address you give:
+
+| `--url` | The server listens on | Who can open it |
+| --- | --- | --- |
+| none, or `http://localhost:8000` | `127.0.0.1` | this computer |
+| `http://hub.home.example:8000` or `http://192.168.1.10:8000` | `0.0.0.0` | every computer that can reach this one on that port, over HTTP without encryption |
+| `https://hub.example.org`, or an address without the server's port | `127.0.0.1` | nobody until a web server or proxy passes the address on to `http://127.0.0.1:8000` |
+
+For the second row the name has to lead to this computer (DNS, or your router), and a firewall has to let the port through. Passwords travel unencrypted there, so use it in a network you trust. The apps that `install-family.sh` adds get `http://localhost` addresses and answer on this computer only.
+
 ## The minimum settings
 
 Secrets are placeholders here. Make each one with `openssl rand -hex 32`.

@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Announcement;
 use App\Models\HopApp;
 use App\Models\User;
 
@@ -49,7 +50,7 @@ test('a refused username stays in the field next to the reason', function () {
 });
 
 test('a long title in the list of announcements breaks instead of making the page scroll sideways', function () {
-    App\Models\Announcement::create(['title' => str_repeat('a', 150), 'body' => 'x', 'level' => 'info']);
+    Announcement::create(['title' => str_repeat('a', 150), 'body' => 'x', 'level' => 'info']);
     $this->withoutVite()->actingAs(User::factory()->owner()->create())->withSession(['2fa_verified' => true])->get('/admin/announcements')->assertOk()
         ->assertSee('class="min-w-0 max-w-full break-words font-medium text-ink hover:underline">'.str_repeat('a', 150), false);
 });

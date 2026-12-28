@@ -96,7 +96,8 @@ test('the dashboard renders for a fully set-up user', function () {
 test('a Google-only user without a password still gets a working dashboard', function () {
     $user = signIn(['google_id' => 'g-123', 'name' => 'Gina Google']);
     // Google sign-up stores a random placeholder password the person never knew.
-    DB::table('users')->where('id', $user->id)->update(['password' => bcrypt('TEMPORARY_GOOGLE_OAUTH_NO_PASSWORD_x')]);
+    DB::table('users')->where('id', $user->id)->update(['password' => bcrypt('TEMPORARY_GOOGLE_OAUTH_NO_PASSWORD_x'), 'password_set_at' => null]);
+    $user->refresh();
 
     $this->get('/dashboard')
         ->assertOk()
@@ -141,13 +142,14 @@ test('there is no export step, because an export leaves no trace', function () {
 });
 
 test('a Google account counts as having a password once one was set through HOP', function () {
-    $user = User::factory()->create(['google_id' => 'g-1', 'password' => 'placeholder-123']);
+    $user = User::factory()->googleOnly()->create();
     expect((new HubDashboard($user))->hasOwnPassword())->toBeFalse();
 
-    $this->actingAs($user)->put('/password', ['current_password' => 'placeholder-123', 'password' => 'a-new-Password-77!', 'password_confirmation' => 'a-new-Password-77!'])
+    $this->post('/reset-password', ['token' => Password::createToken($user), 'email' => $user->email, 'password' => 'a-new-Password-77!', 'password_confirmation' => 'a-new-Password-77!'])
         ->assertSessionHasNoErrors();
-    expect(ActivityLog::where('user_id', $user->id)->where('model', 'Password')->exists())->toBeTrue()
-        ->and((new HubDashboard($user->fresh()))->hasOwnPassword())->toBeTrue();
+    // Still so when the log has been emptied.
+    ActivityLog::query()->delete();
+    expect((new HubDashboard($user->fresh()))->hasOwnPassword())->toBeTrue();
 });
 
 test('a password reset by email leaves an activity row', function () {

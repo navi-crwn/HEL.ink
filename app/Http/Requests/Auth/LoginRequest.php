@@ -33,6 +33,7 @@ class LoginRequest extends FormRequest
         $status = null;
         $signedIn = Auth::attemptWhen($this->only('email', 'password'), function (User $user) use (&$status) {
             $status = (string) $user->status; // asked only when the password is right
+            $user->notePassword();
 
             return ! $user->isSuspended();
         }, $this->boolean('remember'));

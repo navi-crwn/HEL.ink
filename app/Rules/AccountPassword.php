@@ -38,6 +38,7 @@ class AccountPassword implements ValidationRule
         }
         if (is_string($value) && $value !== '' && $this->user->password && Hash::check($value, $this->user->password)) {
             RateLimiter::decrement($key, self::SECONDS);
+            $this->user->notePassword();
 
             return;
         }

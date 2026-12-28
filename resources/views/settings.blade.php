@@ -220,9 +220,7 @@
                         <div>
                             <h3 class="section-title">{{ __('Password') }}</h3>
                             <p class="mt-1 text-xs text-muted">{{ __("Use a long, random password you don't use anywhere else.") }}</p>
-                            @if ($u->google_id)
-                                <p class="mt-2 text-xs text-muted">{{ __('Signed up with Google? You have no password yet. On the sign-in page, choose "Forgot your password" to set one.') }}</p>
-                            @endif
+                            <x-no-password-hint class="mt-2" />
                         </div>
                         <form method="POST" action="{{ route('password.update') }}" class="space-y-4 md:col-span-2">
                             @csrf
@@ -303,6 +301,7 @@
                                         <div>
                                             <label for="fsettin-pw-6" class="label">{{ __('Confirm your password') }}</label>
                                             <input id="fsettin-pw-6" type="password" name="password" x-model="password" class="input" required autocomplete="current-password">
+                                            <x-no-password-hint class="mt-1" />
                                         </div>
                                         <p class="text-center text-xs text-muted">
                                             <span x-show="!canDelete">{!! str_replace('@@S@@', '<span x-text="countdown" class="font-semibold tabular-nums text-ink"></span>', e(__('You can confirm in :seconds s', ['seconds' => '@@S@@']))) !!}</span>
@@ -335,6 +334,7 @@
                                 <div class="field-narrow">
                                     <label for="fsettin-7" class="label">{{ __('Confirm your password') }}</label>
                                     <input id="fsettin-7" type="password" name="password" class="input" required autocomplete="current-password">
+                                    <x-no-password-hint class="mt-1" />
                                 </div>
                                 <button type="submit" class="btn-primary">
                                     {{ __('Enable 2FA') }}

@@ -20,8 +20,6 @@ final class HubDashboard
 
     public const ACTIVITY = 5;
 
-    private ?bool $ownPassword = null;
-
     public function __construct(private readonly User $user, private readonly ?CarbonInterface $now = null) {}
 
     /** "morning", "afternoon" or "evening" in the person's timezone (the app's when none is set). */
@@ -67,24 +65,9 @@ final class HubDashboard
         return ['state' => $state, 'up' => $up, 'total' => count($summary), 'down' => $down];
     }
 
-    /**
-     * Does the account have a password the person set? Google sign-up stores a random
-     * placeholder, so for Google accounts the only trace is the activity log row written
-     * when a password is created or changed.
-     */
     public function hasOwnPassword(): bool
     {
-        if ($this->ownPassword !== null) {
-            return $this->ownPassword;
-        }
-        if (empty($this->user->password)) {
-            return $this->ownPassword = false;
-        }
-        if (! $this->user->google_id) {
-            return $this->ownPassword = true;
-        }
-
-        return $this->ownPassword = ActivityLog::where('user_id', $this->user->id)->where('model', 'Password')->exists();
+        return $this->user->hasOwnPassword();
     }
 
     /** Recovery codes still unused (0 when two-factor is off or the codes cannot be read). */

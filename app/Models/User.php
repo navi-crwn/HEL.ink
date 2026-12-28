@@ -11,6 +11,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 /**
  * A HOP ID. The hub is the only app that writes to `users`; the other apps
@@ -43,6 +45,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'email_proven_at' => 'datetime',
+            'password_set_at' => 'datetime',
             'last_login_at' => 'datetime',
             'two_factor_confirmed_at' => 'datetime',
             'show_owner' => 'boolean',
@@ -56,8 +59,16 @@ class User extends Authenticatable implements MustVerifyEmail
     /** @var array{qr_codes?: list<string>, bio_uploads?: list<string>} */
     public array $deletedFiles = [];
 
+    /** The random password usePlaceholderPassword made: saving it is not the person choosing one. */
+    private ?string $placeholder = null;
+
     protected static function booted(): void
     {
+        static::saving(function (User $user) {
+            if ($user->isDirty('password')) {
+                $user->password_set_at = blank($user->password) || $user->password === $user->placeholder ? null : now();
+            }
+        });
         // Profile changes bump profile_version and reach the apps; status changes
         // and deletions too. saveQuietly() (last_login_*) skips all of this.
         static::updating(function (User $user) {
@@ -80,6 +91,28 @@ class User extends Authenticatable implements MustVerifyEmail
             }
             SendHopEvent::broadcast('account.deleted', $payload);
         });
+    }
+
+    /** A random password nobody knows, for an account that signs in with Google. "Forgot your password" sets a real one. */
+    public function usePlaceholderPassword(): static
+    {
+        $this->password = $this->placeholder = Hash::make(Str::random(64));
+
+        return $this->forceFill(['password_set_at' => null]);
+    }
+
+    /** Does the person know a password for this account? Without a Google link there is no other way in. */
+    public function hasOwnPassword(): bool
+    {
+        return filled($this->password) && ($this->password_set_at !== null || ! $this->google_id);
+    }
+
+    /** The right password was given: for accounts from before password_set_at. */
+    public function notePassword(): void
+    {
+        if ($this->password_set_at === null) {
+            $this->forceFill(['password_set_at' => now()])->saveQuietly();
+        }
     }
 
     /** Tells every app the status this account has now. */

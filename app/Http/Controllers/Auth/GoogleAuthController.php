@@ -20,8 +20,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Laravel\Socialite\Facades\Socialite;
 
@@ -157,8 +155,7 @@ class GoogleAuthController extends Controller
                         // link they added, pending reset links, and the apps' sessions. Two-factor stays on an account that had
                         // a confirmed address before: it is the owner's, and the sign-in below asks for the code.
                         DB::transaction(function () use ($user, $googleUser, $gid) {
-                            $user->forceFill([
-                                'password' => Hash::make(Str::random(64)),
+                            $user->usePlaceholderPassword()->forceFill([
                                 'google_id' => $gid, 'avatar' => $googleUser->avatar,
                             ] + ($user->provedAnAddress() ? [] : [
                                 'two_factor_secret' => null, 'two_factor_recovery_codes' => null, 'two_factor_confirmed_at' => null,
@@ -209,13 +206,13 @@ class GoogleAuthController extends Controller
                         ->with('error', 'Please accept the terms before creating your account.');
                 }
                 $user = DB::transaction(function () use ($googleUser, $acceptedVersion): User {
-                    $user = User::create([
+                    $user = (new User)->fill([
                         'name' => $googleUser->name,
                         'email' => $googleUser->email,
                         'google_id' => $googleUser->id,
                         'avatar' => $googleUser->avatar,
-                        'password' => Hash::make('TEMPORARY_GOOGLE_OAUTH_NO_PASSWORD_'.Str::random(32)), // Temporary password
-                    ]);
+                    ])->usePlaceholderPassword();
+                    $user->save();
                     // Google already verified the address. email_verified_at is not
                     // mass assignable, so create() silently dropped it before.
                     $user->forceFill(['email_verified_at' => now(), 'username' => Username::suggest($user->name ?: $user->email, $user)])->save();

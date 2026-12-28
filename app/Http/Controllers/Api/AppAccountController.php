@@ -83,6 +83,7 @@ class AppAccountController extends Controller
             return response()->json(['error' => 'bad_credentials'], 401);
         }
         RateLimiter::clear($emailKey);
+        $user->notePassword();
         if ($user->isSuspended()) {
             if ($ip !== '') {
                 $this->watch($ip, $user->id, $hopApp->name.' login attempt by suspended user: '.$user->email);

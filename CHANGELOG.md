@@ -18,8 +18,11 @@ All notable changes to HEL.ink (the HOP hub and HOP ID) are listed here, written
 - **Sign-up.** The welcome mail comes after you confirm your address. A new account used to get two mails at once, and so did a stranger whose address somebody else typed in.
 - **Emails.** One account can make the hub send at most 5 mails an hour and 10 a day to addresses that are not confirmed, and one address gets at most 3 of them a day. The pages say when to try again.
 
+- **Admin activity.** Deleting an account, giving or taking a role, and changes to announcements and apps now leave a line in the admin's activity log, like suspending did. A deleted account is named by its number only.
+
 ### Fixed
 
+- **Google accounts.** The hub remembers that you set a password of your own. It used to forget after 90 days, asked you to set one again and hid the two-factor invitation. Accounts without a password now see how to set one next to every field that asks for it.
 - **Two-factor.** Changing your email address and then resetting the password no longer turns two-factor off.
 - **Reset password.** Somebody else who sends wrong reset links can no longer stop you from using the right one. The same goes for wrong passwords in an app's own sign-in form.
 - **Password checks.** Confirming your password, changing it, turning two-factor on or off, making new recovery codes and deleting the account share one limit of 10 wrong passwords an hour. Some of these pages had no limit.

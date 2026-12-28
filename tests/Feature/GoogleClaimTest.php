@@ -256,7 +256,7 @@ test('(5) a Google-only account without a password gets a hint, not a changed ad
 // ---- row 6 -------------------------------------------------------------------------
 
 test('(R2-4) there is no onboarding password form any more: a Google account sets a password through "Forgot your password", and the settings page says so', function () {
-    $user = User::factory()->create(['google_id' => 'G-ON']);
+    $user = User::factory()->googleOnly('G-ON')->create();
 
     $this->actingAs($user)->withSession(['2fa_verified' => true])->post('/onboarding/set-password', ['password' => 'a-new-password-1', 'password_confirmation' => 'a-new-password-1'])
         ->assertStatus(405);

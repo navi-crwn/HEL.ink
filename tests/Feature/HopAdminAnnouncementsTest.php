@@ -312,6 +312,7 @@ test('the other user actions and the list answer as before', function () {
     adm($this, 'POST', '/api/hop/users/'.$user->id.'/actions', ['action' => 'activate'], 'system')->assertOk()->assertJsonPath('data.status', 'active');
     adm($this, 'GET', '/api/hop/users')->assertOk()->assertJsonPath('page.total', 1);
     adm($this, 'POST', '/api/hop/users/'.$user->id.'/actions', ['action' => 'nope'], 'system')->assertStatus(422)->assertJsonPath('error', 'unknown_action');
+    adm($this, 'POST', '/api/hop/users/'.$user->id.'/actions', ['action' => 'note', 'params' => ['text' => ['a']]], 'system')->assertStatus(422)->assertJsonPath('error', 'bad_params');
 });
 
 // ---- the actor rule (fail closed) -------------------------------------------------

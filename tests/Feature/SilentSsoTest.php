@@ -38,6 +38,14 @@ test('prompt=none for a suspended account or an open two-factor check answers lo
     expect($res->headers->get('Location'))->toContain('error=login_required')->not->toContain('ticket=');
 });
 
+test('prompt=none for an account whose address is not confirmed answers login_required, never a page', function () {
+    $user = User::factory()->unverified()->create();
+    $res = $this->actingAs($user)->withSession(['2fa_verified' => true])->get(silentUrl(['prompt' => 'none']));
+    expect($res->headers->get('Location'))->toBe('https://file.example.com/auth/sso/callback?error=login_required&state='.SILENT_STATE);
+    // Without prompt=none the person is asked to confirm it, as before.
+    $this->actingAs($user)->withSession(['2fa_verified' => true])->get(silentUrl())->assertRedirect(route('verification.notice'));
+});
+
 test('the target is the registered callback: another return_to is refused, an unknown app is 404', function () {
     $bad = '/sso/filehop?'.http_build_query(['state' => SILENT_STATE, 'prompt' => 'none', 'return_to' => 'https://evil.example/cb']);
     $this->get($bad)->assertStatus(400);

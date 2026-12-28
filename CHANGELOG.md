@@ -115,6 +115,9 @@ Your email address, username and password are better protected, and one API key 
 - **App pages.** The main button, the numbers and the last box on the page of each app have white text you can read: the colour of the app is darker there. The pages also open while the database is down, as the other public pages already did.
 - **install.sh, address in your network.** With an address such as http://hub.home.example:8000 the built-in server now answers other computers too. It listened on this computer only, so the address the installer printed did not open anywhere else. For an address that needs a proxy, install.sh now says so. self-hosting.md has a table of who can reach the server.
 - **Self-hosting, check against bots.** A line TURNSTILE_ENABLED= with nothing behind it counts as on. It switched the check off without a word, also with both keys set. Write false to go without it.
+- **Settings, Two-factor.** The code to turn it on may have a space, as your authenticator app shows it (123 456). Sign-in took it already.
+- **Admin, Accounts on a phone.** A long email address wraps. It pushed the whole list off the side of the screen, and on the page of one account long names in the activity did the same.
+- **Page titles.** Sign-in, sign-up, password reset, two-factor, email confirmation and the welcome page have a title of their own in the browser tab. All eight were called "HOP". The menu in the sidebar has a name for screen readers.
 
 ## [1.7.0] - 2026-12-27 - A hub that lists only its own apps
 

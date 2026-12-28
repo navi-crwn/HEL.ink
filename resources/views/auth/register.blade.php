@@ -1,4 +1,4 @@
-<x-guest-layout>
+<x-guest-layout :title="__('Create your HOP ID').' · HOP'">
     <div class="mb-6">
         @php $ssoApp = \App\Http\Controllers\SsoController::cameFrom(request()); @endphp
         <h1 class="page-title">{{ __('Create your HOP ID') }}</h1>

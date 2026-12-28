@@ -390,7 +390,7 @@
                                     @csrf
                                     <div class="field-short">
                                         <label for="fsettin-8" class="label">{{ __('Enter the 6-digit code from your app') }}</label>
-                                        <input id="fsettin-8" type="text" name="code" maxlength="6" pattern="[0-9]{6}" inputmode="numeric" autocomplete="one-time-code" class="input tabular-nums" required @error('code') aria-invalid="true" aria-describedby="fsettin-8-error" @enderror>
+                                        <input id="fsettin-8" type="text" name="code" inputmode="numeric" autocomplete="one-time-code" class="input tabular-nums" required @error('code') aria-invalid="true" aria-describedby="fsettin-8-error" @enderror>
                                         {{-- The error sits under the field it is about, not at the top of the page. --}}
                                         @error('code')<p id="fsettin-8-error" class="mt-1.5 text-sm text-rose-700 dark:text-rose-400">{{ $message }}</p>@enderror
                                     </div>

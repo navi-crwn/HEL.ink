@@ -67,6 +67,33 @@ test('signed-in page titles read "Section · HOP" like the public pages', functi
     }
 });
 
+test('every page without the sidebar says in its title what it is', function () {
+    $new = User::factory()->unverified()->create();
+    $pages = ['/login' => 'Log in', '/register' => 'Create your HOP ID', '/forgot-password' => 'Reset your HOP ID password', '/reset-password/x' => 'Set a new password', '/suspended' => 'Account suspended'];
+    foreach ($pages as $uri => $name) {
+        expect(hubPage($this, $uri))->toContain("<title>{$name} · HOP</title>");
+    }
+    expect(hubPage($this, '/verify-email', $new))->toContain('<title>Verify your email address · HOP</title>')
+        ->and(hubPage($this, '/confirm-password', $new))->toContain('<title>Confirm your password · HOP</title>');
+    foreach (glob(resource_path('views/auth/*.blade.php')) as $file) {   // the others: two-factor, welcome, terms, undo
+        expect(preg_match('/<x-guest-layout :title=|<x-slot:title>/', file_get_contents($file)))->toBe(1, basename($file));
+    }
+});
+
+test('a long address wraps in the account cards of a phone and in the lists of an account', function () {
+    $user = User::factory()->create(['email' => 'maria.magdalena.lindqvist@example-institution.test', 'username' => 'maria.magdalena.lindqvist']);
+    $owner = User::factory()->owner()->create();
+    preg_match('#<ul[^>]*data-accounts-cards>.*?</ul>#s', hubPage($this, '/admin/users', $owner), $cards);
+    expect($cards[0])->toContain($user->email)->toContain('<li class="glass min-w-0 ')->not->toContain('truncate');
+    expect(substr_count(hubPage($this, '/admin/users/'.$user->id, $owner), 'mt-2 text-sm [overflow-wrap:anywhere]'))->toBe(2);
+});
+
+test('menus of a page can be told apart by their name', function () {
+    preg_match_all('#<nav\b[^>]*>#', hubPage($this, '/settings', User::factory()->create()), $m);
+    $names = array_map(fn ($nav) => preg_match('/aria-label="([^"]+)"/', $nav, $n) ? $n[1] : 'none: '.$nav, $m[0]);
+    expect(count($names))->toBeGreaterThan(2)->and(array_values(array_unique($names)))->toBe($names);
+});
+
 test('the auth pages and the 404 page have a main landmark', function () {
     foreach (['/login', '/register', '/forgot-password'] as $uri) {
         expect(hubPage($this, $uri))->toContain('<main');

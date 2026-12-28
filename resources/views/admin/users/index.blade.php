@@ -75,11 +75,11 @@
     {{-- Phones: one card per account, nothing cut off. From sm up: the table. --}}
     <ul class="grid gap-2 sm:hidden" data-accounts-cards>
         @forelse ($users as $u)
-            <li class="glass rounded-2xl p-3">
+            <li class="glass min-w-0 rounded-2xl p-3">
                 <div class="flex items-start justify-between gap-2">
                     <div class="min-w-0">
                         <a href="{{ route('admin.users.show', $u) }}" class="font-medium text-ink [overflow-wrap:anywhere] hover:underline">{{ $u->name }}</a>
-                        <p class="truncate text-xs text-muted">{{ $u->email }}{{ $u->username ? ' · @'.$u->username : '' }}</p>
+                        <p class="text-xs text-muted [overflow-wrap:anywhere]">{{ $u->email }}{{ $u->username ? ' · @'.$u->username : '' }}</p>
                     </div>
                     {!! $statusChip($u) !!}
                 </div>

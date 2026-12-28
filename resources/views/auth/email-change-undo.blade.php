@@ -7,7 +7,7 @@
             default => __('This link no longer works'),
         };
     @endphp
-    <x-slot:title>{{ $title }} · HOP ID</x-slot:title>
+    <x-slot:title>{{ $title }} · HOP</x-slot:title>
     <h1 class="page-title">{{ $title }}</h1>
     <div class="mt-2 space-y-3 text-sm text-muted">
         @if ($state === 'ask')

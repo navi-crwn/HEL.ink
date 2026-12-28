@@ -71,7 +71,7 @@
 :root[data-ui="clean"] .stat-value { font-variant-numeric: tabular-nums; }
 
 /* Badges: 6 px radius, for real status only. */
-:root[data-ui="clean"] .chip, :root[data-ui="clean"] .chip-green, :root[data-ui="clean"] .chip-gray, :root[data-ui="clean"] .chip-red, :root[data-ui="clean"] .chip-blue, :root[data-ui="clean"] .chip-amber { border-radius: 6px; height: 20px; padding: 0 7px; font-size: 12px; font-weight: 500; }
+:root[data-ui="clean"] .chip, :root[data-ui="clean"] .chip-green, :root[data-ui="clean"] .chip-gray, :root[data-ui="clean"] .chip-red, :root[data-ui="clean"] .chip-blue, :root[data-ui="clean"] .chip-amber { border-radius: 6px; min-height: 20px; padding: 1px 7px; font-size: 12px; font-weight: 500; }
 
 /* Tables: muted head row, row hover. */
 :root[data-ui="clean"] .table-glass thead tr { background-color: var(--coss-frame); }

@@ -41,6 +41,16 @@ test('a value written to .env by any of the scripts comes back the same, in the 
     }
 })->with(installScripts());
 
+test('a sentence about a setting behind a # is not taken for the setting', function (string $script) {
+    preg_match('/^set_env\(\) \{.*?^\}/ms', file_get_contents(base_path($script)), $m);
+    $file = tempnam(sys_get_temp_dir(), 'hop-env-');
+    file_put_contents($file, "# MODE=off goes without it.\nMODE=on\n#OTHER=\n");
+    Process::run(['bash', '-c', $m[0].'
+set_env "$0" MODE off; set_env "$0" OTHER yes; set_env "$0" NEW 1', $file])->throw();
+    expect(file_get_contents($file))->toBe("# MODE=off goes without it.\nMODE=off\nOTHER=yes\nNEW=1\n");
+    unlink($file);
+})->with(installScripts());
+
 test('the installer asks for every PHP extension that composer.lock needs, and names its package', function () {
     $needed = [];
     foreach (json_decode(file_get_contents(base_path('composer.lock')), true)['packages'] as $package) {

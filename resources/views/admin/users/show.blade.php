@@ -7,7 +7,7 @@
         $subject = $user->username ? '@'.$user->username : $user->email;
     @endphp
     <div class="grid gap-4 lg:grid-cols-3">
-        <div class="glass space-y-3 rounded-2xl p-5">
+        <div class="glass min-w-0 space-y-3 rounded-2xl p-5">
             <h2 class="section-title">{{ __('Account') }}</h2>
             <dl class="text-sm">
                 <div class="flex justify-between gap-3 py-1"><dt class="text-muted">{{ __('Status') }}</dt><dd>@if ($user->isSuspended())<span class="chip-red">{{ __('Suspended') }}</span>@elseif (! $user->hasVerifiedEmail())<span class="chip-gray">{{ __('Not verified') }}</span>@else<span class="chip-green">{{ __('Active') }}</span>@endif</dd></div>
@@ -38,7 +38,7 @@
                 @endif
             </div>
         </div>
-        <div class="glass space-y-4 rounded-2xl p-5 lg:col-span-2">
+        <div class="glass min-w-0 space-y-4 rounded-2xl p-5 lg:col-span-2">
             <div>
                 <h2 class="section-title">{{ __('Recent sign-ins') }}</h2>
                 <ul class="divide-glass mt-2 text-sm">

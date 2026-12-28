@@ -6,7 +6,7 @@
     <div class="min-w-0">
         <h1 class="page-title">{{ $title }}</h1>
         @if ($subtitle)
-            <p class="mt-0.5 text-sm text-muted">{{ $subtitle }}</p>
+            <p class="mt-0.5 break-words text-sm text-muted">{{ $subtitle }}</p>
         @endif
     </div>
     @isset($actions)

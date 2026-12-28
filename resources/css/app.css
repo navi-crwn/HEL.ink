@@ -104,7 +104,7 @@
     }
 
     html { -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; }
-    h1, h2, h3 { text-wrap: balance; }
+    h1, h2, h3 { text-wrap: balance; overflow-wrap: break-word; }
     h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.01em; }
     body { @apply font-sans antialiased; color: rgb(var(--ink)); }
 
@@ -152,11 +152,11 @@
 
     /* Typography helpers */
     .eyebrow { @apply text-[11px] font-semibold uppercase tracking-[0.14em]; color: rgb(var(--muted)); }
-    .page-title { @apply text-xl font-semibold tracking-tight sm:text-2xl; color: rgb(var(--ink)); }
+    .page-title { @apply text-xl font-semibold tracking-tight sm:text-2xl; color: rgb(var(--ink)); overflow-wrap: anywhere; } /* a name can be one long word */
     .section-title { @apply text-sm font-semibold; color: rgb(var(--ink)); }
 
     /*
-    | Buttons (HOP control standard). As wide as their text, never wrapping or shrinking; one radius;
+    | Buttons (HOP control standard). As wide as their text, never shrinking, on one line wherever that fits; one radius;
     | 36 px, 32 px (.btn-sm: cards and dense rows) or 40 px (.btn-lg: the main action of a page or an
     | auth form). Variants: primary (one per view), secondary, outline (.btn-soft is its older name),
     | ghost, danger, danger-outline, link. A full-width button is .btn-block, only for the action of
@@ -196,6 +196,14 @@
     .btn-lg { height: var(--hop-ctl-h-lg); padding: 0 16px; }
     .btn-link.btn-sm { padding: 0 6px; }
     .btn-block { width: 100%; }
+    /* A phone narrower than the label (long in German or Russian): two lines instead of a page that scrolls sideways. */
+    @media (max-width: 479px) {
+        :is(.btn, .btn-primary, .btn-secondary, .btn-outline, .btn-soft, .btn-ghost, .btn-danger, .btn-danger-outline, .btn-link) {
+            max-width: 100%; height: auto; min-height: var(--hop-ctl-h); padding-block: 4px; white-space: normal; text-align: center; line-height: 1.15;
+        }
+        .btn-sm { min-height: var(--hop-ctl-h-sm); }
+        .btn-lg { min-height: var(--hop-ctl-h-lg); }
+    }
     .icon-btn, .btn-icon {
         display: inline-flex; flex: none; align-items: center; justify-content: center; width: var(--hop-ctl-h); height: var(--hop-ctl-h); padding: 0;
         border-radius: var(--hop-ctl-radius); color: rgb(var(--muted)); transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
@@ -254,8 +262,8 @@
 
     /* Chips / badges: the only pills, 22 px high, never a button or a link. */
     .chip, .chip-green, .chip-gray, .chip-red, .chip-blue, .chip-amber {
-        display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 9999px;
-        font-size: 11px; font-weight: 600; line-height: 1; white-space: nowrap;
+        display: inline-flex; align-items: center; gap: 4px; min-height: 22px; max-width: 100%; padding: 2px 8px; border-radius: 11px;
+        font-size: 11px; font-weight: 600; line-height: 1.2;
     }
     .chip-green { @apply bg-emerald-500/15 text-emerald-700 dark:text-emerald-300; }
     .chip-gray { @apply bg-slate-500/15 text-slate-600 dark:text-slate-300; }
@@ -286,7 +294,7 @@
     /* Compact metric tiles */
     .stat { @apply rounded-2xl px-4 py-3; }
     .stat-label { @apply text-[11px] font-medium uppercase tracking-wider; color: rgb(var(--muted)); }
-    .stat-value { @apply mt-0.5 text-xl font-semibold tabular-nums tracking-tight sm:text-2xl; color: rgb(var(--ink)); }
+    .stat-value { @apply mt-0.5 text-xl font-semibold tabular-nums tracking-tight sm:text-2xl; color: rgb(var(--ink)); overflow-wrap: anywhere; } /* a name can be one long word */
 
     /* Lists & tables */
     .list-row { @apply flex items-center gap-3 px-4 py-3 transition; }

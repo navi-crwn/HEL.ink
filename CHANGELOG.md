@@ -97,7 +97,7 @@ Your email address, username and password are better protected, and one API key 
 - **Help, FAQ, Contact and the menu on phones.** On a hub of your own they name your addresses, your mail addresses and the apps you have. They used to lead to the apps and the status page on hel.ink. The titles of the app guides are translated.
 - **Verify your e-mail.** The page names the address that sent the mail, also on a hub of your own.
 - **Two-factor codes.** A recovery code sent twice at the same moment opens one session.
-- **Dashboard, on phones.** The button in the setup card no longer makes the page scroll sideways in Russian.
+- **All pages, on phones.** No page scrolls sideways any more, down to a width of 320 pixels and in all nine languages: long button labels, names without a space and long titles of announcements break into a second line.
 - **Admin, Announcements.** The times you type for the start and the end count in your own timezone, and the form names it. They were read as UTC. An end in the past or before the start is refused.
 - **Settings.** A username that is refused stays in the field, next to the reason.
 - **Screen readers.** Settings, the page of an account in Admin, API documentation and the page after an account is deleted have headings in order and a main area, and the page that asks for your password again has a title.

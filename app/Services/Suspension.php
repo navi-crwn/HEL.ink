@@ -25,14 +25,13 @@ final class Suspension
     {
         // One transaction, keys first: a failure cannot leave a suspended account with working keys.
         $ended = DB::transaction(function () use ($user) {
-            $keys = $user->apiTokens()->delete();
+            $keys = ApiKeys::revokeAll($user);
             $sessions = AccountSessions::revoke($user);
             self::setStatus($user, User::STATUS_SUSPENDED);
 
             return ['tokens_deleted' => $keys, 'sessions_deleted' => $sessions];
         });
         AccountSessions::announce($user);
-        ApiKeys::announceAll($user->id, $ended['tokens_deleted']);
 
         return $ended;
     }
@@ -44,11 +43,14 @@ final class Suspension
 
     private static function setStatus(User $user, string $status): void
     {
-        $user->forceFill(['status' => $status]);
-        if ($user->isDirty('status')) {
-            $user->save(); // the model tells the apps
-        } else {
-            $user->announceStatus();
-        }
+        // The status and the message to the apps are saved together.
+        DB::transaction(function () use ($user, $status) {
+            $user->forceFill(['status' => $status]);
+            if ($user->isDirty('status')) {
+                $user->save(); // the model tells the apps
+            } else {
+                $user->announceStatus();
+            }
+        });
     }
 }

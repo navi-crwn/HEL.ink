@@ -79,7 +79,7 @@ final class EventRegistry
         $waiting = UndeliveredEvent::waiting($slug);
         $last = (array) Cache::get(SendHopEvent::failureKey($slug).':last', []);
         if ($waiting > 0) {
-            $row = UndeliveredEvent::where('app_slug', $slug)->latest('id')->first();
+            $row = UndeliveredEvent::outstanding()->where('app_slug', $slug)->latest('id')->first();
             $last = ['at' => $row?->created_at?->toIso8601String(), 'type' => $row?->type];
         }
 

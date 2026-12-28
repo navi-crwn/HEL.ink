@@ -1,7 +1,8 @@
 {
     "20+ themes, or your own colors and CSS": "20+ 主题，或自定义颜色和 CSS",
     "When you change your email address, we keep the old one for 7 days, so you can take the account back if somebody else made the change. A username you leave, or that belonged to a deleted account, stays unavailable to other people for 90 days. For a deleted account we store the name and the date, not whose it was.": "更改邮箱地址后，我们会将原地址保留 7 天，以便在他人擅自更改时你能取回账户。你不再使用的用户名，以及已删除账户的用户名，在 90 天内其他人无法使用。对于已删除的账户，我们为此保存用户名和日期，不记录它属于谁。",
-    "Your account was not deleted, and you are still signed in. Some of what you made in the apps may be gone already. Try again, or write to :email.": "你的账户没有被删除，你仍处于登录状态。你在各应用中创建的部分内容可能已被删除。请重试，或写信至 :email。",
+    "Your account was not deleted. Everything is as it was, here and in the apps, and you are still signed in. Try again, or write to :email.": "你的账户没有被删除。这里和各应用中的一切都保持原样，你仍处于登录状态。请重试，或写信至 :email。",
+    "The account was not deleted. Everything is as it was, here and in the apps. Try again.": "该账户没有被删除。这里和各应用中的一切都保持原样。请重试。",
     "An account with this email already exists. Sign in instead.": "已有使用此邮箱的账户，请直接登录。",
     "We cannot send more emails for this address right now. Try again in :time.": "目前无法再为此地址发送邮件。请在:time后重试。",
     "This address was on another HOP ID until a few days ago and is kept for it. Sign in with the new address of that account, or use the link we sent you to take the account back.": "此地址几天前还属于另一个 HOP ID，目前仍为其保留。请使用该账户的新地址登录，或通过我们发送给你的链接取回账户。",

@@ -17,3 +17,5 @@ Schedule::command('hop:email-blocklist:refresh')->weeklyOn(1, '03:10')->withoutO
 Schedule::command('hop:github-stats')->hourly()->withoutOverlapping(50)->runInBackground();
 // Deletions, suspensions and revoked keys an app did not accept: again every day until it does.
 Schedule::command('hop:events-retry')->dailyAt('04:30')->withoutOverlapping(120)->runInBackground();
+// The same for one that was saved with its change but never reached the queue, because the server stopped in between.
+Schedule::command('hop:events-retry --untried')->everyTenMinutes()->withoutOverlapping(30)->runInBackground();

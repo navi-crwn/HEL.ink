@@ -305,8 +305,8 @@ class HopAdminController extends Controller
                 break;
             case 'delete':
                 $summary = $this->summary($user) + ['deleted' => true];
-                $deletion->delete($user);
-                HopAudit::create($audit + ['params' => ['email' => $summary['email'], 'username' => $summary['username']]]);
+                // Saved together: a deletion that fails leaves no audit row, and none happens without one.
+                $deletion->delete($user, fn () => HopAudit::create($audit + ['params' => ['email' => $summary['email'], 'username' => $summary['username']]]));
 
                 return response()->json(['ok' => true, 'data' => $summary]);
         }

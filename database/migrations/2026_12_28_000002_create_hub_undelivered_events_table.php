@@ -5,9 +5,10 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Deletions, suspensions and revoked keys an app did not accept after the quick tries: kept here and sent again every
- * day (hop:events-retry) until the app accepts them or is deleted from the hub. The name says "hub" because the database
- * is shared with LinkHop and BioHop. There is no foreign key to users: the account is usually gone.
+ * Deletions, suspensions and revoked keys that an app has not accepted yet. The row is written in the transaction that
+ * makes the change and goes when the app accepts it or is deleted from the hub, so a change and its message are saved
+ * together or not at all (UndeliveredEvent). The name says "hub" because the database is shared with LinkHop and BioHop.
+ * There is no foreign key to users: the account is usually gone.
  */
 return new class extends Migration
 {
@@ -25,6 +26,8 @@ return new class extends Migration
             $table->longText('data');
             $table->unsignedInteger('tries')->default(0);
             $table->timestamp('last_tried_at')->nullable();
+            // Until then the queue is still trying: nobody is warned and hop:events-retry leaves the row alone.
+            $table->timestamp('quiet_until')->nullable()->index();
             $table->timestamps();
             $table->unique(['app_slug', 'type', 'event_id']);
         });

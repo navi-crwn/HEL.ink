@@ -97,9 +97,14 @@ class AdminUserController extends Controller
             return back()->withErrors(['user' => __('This account cannot be deleted.')]);
         }
         $id = $user->id;
-        $deletion->delete($user);
-        // The number only: the name and address of a deleted account are gone, here too.
-        ActivityLog::log('deleted', 'User', $id, 'Deleted account '.$id);
+        try {
+            // The number only: the name and address of a deleted account are gone, here too.
+            $deletion->delete($user, fn () => ActivityLog::log('deleted', 'User', $id, 'Deleted account '.$id));
+        } catch (\Throwable $e) {
+            report($e);
+
+            return back()->withErrors(['user' => __('The account was not deleted. Everything is as it was, here and in the apps. Try again.')]);
+        }
 
         return redirect()->route('admin.users.index')->with('status', __('Account deleted.'));
     }

@@ -96,10 +96,9 @@ class NewPasswordController extends Controller
                     EmailChanges::drop($user); // a change somebody else asked for does not outlive the old password
                     AccountSessions::revoke($user);
 
-                    return $endKeys ? $user->apiTokens()->delete() : 0;
+                    return $endKeys ? ApiKeys::revokeAll($user) : 0;
                 });
                 AccountSessions::announce($user);
-                ApiKeys::announceAll($user->id, $keys);
                 RateLimiter::clear(AccountPassword::key($user));
                 // The person is not signed in here, so the row is written directly (ActivityLog::log needs a session).
                 ActivityLog::create([

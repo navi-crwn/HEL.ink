@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\SetLocale;
 use App\Models\User;
+use App\Support\FamilyStory;
 
 function anotherHub(array $apps): void
 {
@@ -20,7 +21,20 @@ test('the public pages of another hub name its own addresses and apps, in every 
         expect(preg_match('#(?:https://|\b)[a-z]+\.hel\.ink[^\s<"]*|hel\.ink/(?:l|b|status)[^\s<"]*|mailto:[a-z]+@hel\.ink#', $html, $found))->toBe(0, $locale.' '.$page.': '.($found[0] ?? ''));
         expect($html)->not->toContain('BioHop User Guide')->not->toContain('BioHop user guide');
     }
-})->with(['/help', '/faq', '/contact', '/signup', '/how-it-works']);
+})->with(['/help', '/faq', '/contact', '/signup', '/how-it-works', '/', '/about', '/products']);
+
+test('the stories of the apps name the addresses of this hub', function () {
+    anotherHub(['linkhop' => 'https://l.example.test', 'biohop' => 'https://example.test/bio', 'pixelhop' => 'https://img.example.test', 'notehop' => 'https://notes.example.test']);
+    foreach (['en', 'de', 'ja', 'zh-CN'] as $locale) {
+        app()->setLocale($locale);
+        $stories = FamilyStory::all();
+        $text = json_encode($stories, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        expect(preg_match('#[a-z]+\.hel\.ink|hel\.ink/[lb]#', $text, $m))->toBe(0, $locale.': '.($m[0] ?? ''));
+        expect($text)->toContain('l.example.test/l/')->toContain('example.test/bio/b/');
+    }
+    app()->setLocale('en');
+    expect(array_column($stories, 'public_prefix'))->toBe(['https://l.example.test/l/', 'https://example.test/bio/b/', 'https://img.example.test/', 'https://notes.example.test/']);
+});
 
 test('the help page leads to the apps of this hub and leaves out the ones it does not have', function () {
     anotherHub(['linkhop' => 'https://l.example.test']);

@@ -118,6 +118,7 @@ Your email address, username and password are better protected, and one API key 
 - **Settings, Two-factor.** The code to turn it on may have a space, as your authenticator app shows it (123 456). Sign-in took it already.
 - **Admin, Accounts on a phone.** A long email address wraps. It pushed the whole list off the side of the screen, and on the page of one account long names in the activity did the same.
 - **Page titles.** Sign-in, sign-up, password reset, two-factor, email confirmation and the welcome page have a title of their own in the browser tab. All eight were called "HOP". The menu in the sidebar has a name for screen readers.
+- **A hub of your own.** The home page, About, Products and the page of each app name the addresses of your apps. They still named hel.ink/l/, hel.ink/b/, p.hel.ink and n.hel.ink.
 
 ## [1.7.0] - 2026-12-27 - A hub that lists only its own apps
 

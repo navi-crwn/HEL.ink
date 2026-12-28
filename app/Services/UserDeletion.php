@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Jobs\PurgeAppAccount;
 use App\Models\FeedbackReport;
+use App\Models\HopApp;
 use App\Models\User;
 use App\Support\Avatar;
 use App\Support\HopApps;
@@ -14,8 +15,9 @@ use Illuminate\Support\Facades\Storage;
 
 /**
  * Removes a HOP ID: the hub's own rows (sessions, sign-ins, activity, API
- * tokens, roles), user files (avatars, link QR codes, bio uploads) and the
- * user row. Calls each configured sibling app's `/internal/accounts/{id}` purge
+ * tokens, roles), user files (avatars, link QR codes) and the user row.
+ * The files of bio pages are BioHop's, on its own disk: the hub only lists them,
+ * all of them, because the rows that name them are gone when a repeat arrives. Calls each configured sibling app's `/internal/accounts/{id}` purge
  * endpoint before cascading rows and broadcasts `account.deleted` with the
  * collected file paths so apps with separate storage clean up their copies too.
  */
@@ -60,7 +62,6 @@ class UserDeletion
         foreach ($qrFiles as $path) {
             Storage::disk('public')->delete($path);
         }
-        $this->deleteUnusedBioFiles($bioFiles);
     }
 
     /** The reports this account sent go with it, each with its screenshot (the model removes the file). */
@@ -89,7 +90,7 @@ class UserDeletion
         return array_values(array_unique($out));
     }
 
-    /** @return list<string> */
+    /** Every file the account's bio pages and blocks refer to (the same columns as BioHop's BioUploads). @return list<string> */
     private function collectBioFiles(int $userId): array
     {
         if (! Schema::hasTable('bio_pages')) {
@@ -101,7 +102,9 @@ class UserDeletion
         foreach ($pages as $page) {
             $pageIds[] = $page->id;
             $rawPaths[] = $page->avatar_url ?? null;
-            $rawPaths[] = $page->background_image ?? null;
+            foreach (['background_image', 'background_value', 'cover_image', 'og_image', 'favicon'] as $column) {
+                $rawPaths[] = $page->{$column} ?? null;
+            }
             if (! empty($page->qr_settings)) {
                 $qr = is_string($page->qr_settings) ? (json_decode($page->qr_settings, true) ?: []) : (array) $page->qr_settings;
                 $rawPaths[] = $qr['image'] ?? null;
@@ -113,12 +116,16 @@ class UserDeletion
                 $rawPaths[] = $link->thumbnail_url ?? null;
                 $rawPaths[] = $link->custom_icon ?? null;
                 $rawPaths[] = $link->content ?? null;
+                $settings = json_decode((string) ($link->settings ?? ''), true);
+                foreach ((array) ($settings['images'] ?? []) as $image) {
+                    $rawPaths[] = is_array($image) ? ($image['url'] ?? null) : null;
+                }
             }
         }
         $out = [];
         foreach ($rawPaths as $raw) {
-            $path = preg_replace('#^/?storage/#', '', trim((string) $raw));
-            if (preg_match('#^(avatars|bio-images|bio-thumbnails|bio-icons|qr-logos)/[A-Za-z0-9._-]+$#', (string) $path)) {
+            $path = preg_replace('#^/?storage/#', '', trim(is_scalar($raw) ? (string) $raw : ''));
+            if (preg_match('#^(avatars|bio-images|bio-thumbnails|bio-icons|qr-logos|bio-audio|bio-files)/[A-Za-z0-9._-]+$#', (string) $path)) {
                 $out[] = $path;
             }
         }
@@ -126,45 +133,24 @@ class UserDeletion
         return array_values(array_unique($out));
     }
 
-    /** @param list<string> $paths */
-    private function deleteUnusedBioFiles(array $paths): void
-    {
-        foreach ($paths as $path) {
-            $like = '%'.$path.'%';
-            $inUse = false;
-            if (Schema::hasTable('bio_pages')) {
-                $inUse = DB::table('bio_pages')->where(function ($q) use ($like) {
-                    $q->where('avatar_url', 'like', $like)
-                        ->orWhere('qr_settings', 'like', $like)
-                        ->orWhere('background_value', 'like', $like)
-                        ->orWhere('background_image', 'like', $like);
-                })->exists();
-            }
-            if (! $inUse && Schema::hasTable('bio_links')) {
-                $inUse = DB::table('bio_links')->where(function ($q) use ($like) {
-                    $q->where('thumbnail_url', 'like', $like)
-                        ->orWhere('custom_icon', 'like', $like)
-                        ->orWhere('content', 'like', $like);
-                })->exists();
-            }
-            if (! $inUse) {
-                Storage::disk('public')->delete($path);
-            }
-        }
-    }
-
     /**
      * Tell configured sibling apps (LinkHop, BioHop) to purge their local files
      * and rows before the user row is deleted. An app that is down or refuses
      * does not block the deletion, but its purge is queued again with backoff
-     * (the endpoint works by user id, so a repeat is safe).
+     * (the endpoint works by user id, so a repeat is safe). One that is switched
+     * off or has no secret gets it when it is back (UndeliveredEvent).
      *
      * @param  array<string, list<string>>  $files
      */
     private function purgeInApps(int $userId, array $files): void
     {
-        foreach (HopApps::configured() as $app) {
-            if (! in_array($app->slug, ['linkhop', 'biohop'], true)) {
+        foreach (PurgeAppAccount::APPS as $slug) {
+            $app = HopApps::find($slug);
+            if (! $app?->isConfigured()) {
+                if ($app || HopApp::where('slug', $slug)->exists()) {
+                    (new PurgeAppAccount($slug, $userId, $files))->keep();
+                }
+
                 continue;
             }
             if (PurgeAppAccount::send($app, $userId, $files)) {
@@ -174,6 +160,7 @@ class UserDeletion
                 PurgeAppAccount::dispatch($app->slug, $userId, $files)->delay(now()->addMinute());
             } catch (\Throwable) {
                 Log::error('App account purge could not be queued', ['app' => $app->slug]);
+                (new PurgeAppAccount($app->slug, $userId, $files))->keep();
             }
         }
     }

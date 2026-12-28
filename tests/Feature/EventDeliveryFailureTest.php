@@ -31,7 +31,7 @@ test('a permanently failed session.revoked is reported for its app, with a count
         ->and($lines[0])->toContain('2 account event(s)')->toContain('session.revoked')->not->toContain('4242');
 });
 
-test('a delivery that works again clears the warning', function () {
+test('a delivery that works again clears the warning about sign-outs, which only matter for a while', function () {
     HopApp::factory()->payhop()->create(['capabilities' => ['events']]);
     Cache::forever(SendHopEvent::failureKey('payhop'), 3);
     Http::fake(['https://pay.example.com/hop/events' => Http::response(['ok' => true])]);

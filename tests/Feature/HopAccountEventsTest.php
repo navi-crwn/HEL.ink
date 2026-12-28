@@ -52,7 +52,8 @@ class HopAccountEventsTest extends TestCase
         $app = HopApp::factory()->notehop(self::SECRET)->create(['capabilities' => ['events']]);
         Http::fake(['https://note.example.com/hop/events' => Http::response(['ok' => true])]);
 
-        (new SendHopEvent($app->id, 'profile.updated', ['sub' => '1', 'hop_id' => '1'], 'evt-1', '2026-01-01T00:00:00Z'))->handle();
+        $id = (string) User::factory()->create()->id;
+        (new SendHopEvent($app->id, 'profile.updated', ['sub' => $id, 'hop_id' => $id], 'evt-1', '2026-01-01T00:00:00Z'))->handle();
 
         Http::assertSent(function ($req) {
             $base = HopSignature::stringToSign('helink', $req->header('X-HOP-Timestamp')[0], $req->header('X-HOP-Nonce')[0], 'POST', '/hop/events', $req->body());
@@ -62,7 +63,7 @@ class HopAccountEventsTest extends TestCase
         });
     }
 
-    public function test_user_deletion_removes_avatar_qr_codes_and_bio_uploads(): void
+    public function test_user_deletion_removes_avatar_and_qr_codes_and_names_every_bio_file_to_the_apps(): void
     {
         Storage::fake('public');
         Queue::fake();
@@ -88,6 +89,9 @@ class HopAccountEventsTest extends TestCase
                 $t->string('avatar_url')->nullable();
                 $t->string('background_image')->nullable();
                 $t->string('background_value')->nullable();
+                $t->string('cover_image')->nullable();
+                $t->string('og_image')->nullable();
+                $t->string('favicon')->nullable();
                 $t->text('qr_settings')->nullable();
             });
         }
@@ -98,6 +102,7 @@ class HopAccountEventsTest extends TestCase
                 $t->string('thumbnail_url')->nullable();
                 $t->string('custom_icon')->nullable();
                 $t->text('content')->nullable();
+                $t->text('settings')->nullable();
             });
         }
 
@@ -105,8 +110,6 @@ class HopAccountEventsTest extends TestCase
         $u = User::factory()->create(['avatar_path' => 'avatars/hub-user.png']);
         Storage::disk('public')->put('avatars/hub-user.png', 'png');
         Storage::disk('public')->put('qrcodes/link1.svg', 'svg');
-        Storage::disk('public')->put('bio-images/bg1.jpg', 'jpg');
-        Storage::disk('public')->put('bio-thumbnails/thumb1.png', 'png');
 
         DB::table('links')->insert([
             'user_id' => $u->id,
@@ -118,22 +121,31 @@ class HopAccountEventsTest extends TestCase
             'user_id' => $u->id,
             'slug' => 'bio1',
             'avatar_url' => '/storage/bio-images/bg1.jpg',
+            'background_value' => '#ffffff',
+            'cover_image' => '/storage/bio-images/cover.webp',
+            'og_image' => 'bio-images/og.webp',
+            'favicon' => '/storage/bio-icons/fav.png',
         ]);
         DB::table('bio_links')->insert([
             'bio_page_id' => $pageId,
             'thumbnail_url' => 'bio-thumbnails/thumb1.png',
+            'content' => '/storage/bio-files/menu.pdf',
+            'settings' => json_encode(['images' => [['url' => '/storage/bio-images/slide.webp'], ['url' => 'https://example.com/x.png']]]),
         ]);
+        DB::table('bio_links')->insert(['bio_page_id' => $pageId, 'content' => 'bio-audio/song.mp3']);
+        $bioFiles = ['bio-images/bg1.jpg', 'bio-images/cover.webp', 'bio-images/og.webp', 'bio-icons/fav.png', 'bio-thumbnails/thumb1.png', 'bio-files/menu.pdf', 'bio-images/slide.webp', 'bio-audio/song.mp3'];
 
         app(UserDeletion::class)->delete($u);
 
         Storage::disk('public')->assertMissing('avatars/hub-user.png');
         Storage::disk('public')->assertMissing('qrcodes/link1.svg');
-        Storage::disk('public')->assertMissing('bio-images/bg1.jpg');
-        Storage::disk('public')->assertMissing('bio-thumbnails/thumb1.png');
 
         Queue::assertPushed(SendHopEvent::class, fn ($j) => $j->type === 'account.deleted'
             && in_array('qrcodes/link1.svg', $j->data['qr_codes'] ?? [], true)
-            && in_array('bio-images/bg1.jpg', $j->data['bio_uploads'] ?? [], true));
+            && array_diff($bioFiles, $j->data['bio_uploads']) === [] && count($j->data['bio_uploads']) === count($bioFiles));
+        // BioHop deletes them on its own disk; the list is complete, for a repeat that arrives after the rows are gone
+        Http::assertSent(fn ($req) => $req->url() === "https://bio.hel.ink/internal/accounts/{$u->id}"
+            && array_diff($bioFiles, json_decode($req->body(), true)['bio_uploads']) === []);
 
         Http::assertSent(fn ($req) => $req->method() === 'DELETE'
             && $req->url() === "https://link.hel.ink/internal/accounts/{$u->id}"

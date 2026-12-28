@@ -1,0 +1,46 @@
+<?php
+
+// What this app calls its form fields in a message (names), and the messages written for one field (messages).
+// tests/Feature/FormMessagesTest.php fails when a validated field has no name here.
+return [
+    'names' => [
+        'accept' => 'Terms of Service',
+        'app_slug' => 'app',
+        'avatar' => 'profile photo',
+        'bio' => 'bio',
+        'body' => 'message',
+        'code' => 'code',
+        'current_password' => 'current password',
+        'email' => 'email',
+        'expires_at' => 'hide after',
+        'expires_in' => 'expiry',
+        'grant' => 'role change',
+        'kind' => 'kind',
+        'level' => 'level',
+        'location' => 'location',
+        'message' => 'message',
+        'name' => 'name',
+        'password' => 'password',
+        'published_at' => 'publication date',
+        'role' => 'role',
+        'scopes' => 'scopes',
+        'scopes.*' => 'scopes',
+        'show_owner' => 'owner display',
+        'slug' => 'app',
+        'status' => 'status',
+        'terms_version' => 'terms version',
+        'title' => 'title',
+        'token' => 'reset link',
+        'tos_accepted' => 'Terms of Service',
+        'url' => 'address',
+        'username' => 'username',
+        'website' => 'website',
+    ],
+    'messages' => [
+        'avatar.required' => 'Choose a picture.',
+        'code.size' => 'Enter the 6 digits from your authenticator app.',
+        'expires_at.after' => 'This must be a date after the publication date.',
+        'tos_accepted.accepted' => 'Tick the box to accept the Terms of Service.',
+        'tos_accepted.required' => 'Tick the box to accept the Terms of Service.',
+    ],
+];

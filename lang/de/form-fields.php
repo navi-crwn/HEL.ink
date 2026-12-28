@@ -1,0 +1,46 @@
+<?php
+
+// What this app calls its form fields in a message (names), and the messages written for one field (messages).
+// tests/Feature/FormMessagesTest.php fails when a validated field has no name here.
+return [
+    'names' => [
+        'accept' => 'Nutzungsbedingungen',
+        'app_slug' => 'App',
+        'avatar' => 'Profilfoto',
+        'bio' => 'Bio',
+        'body' => 'Nachricht',
+        'code' => 'Code',
+        'current_password' => 'Aktuelles Passwort',
+        'email' => 'E-Mail',
+        'expires_at' => 'Ausblenden ab',
+        'expires_in' => 'Ablauf',
+        'grant' => 'Rollenänderung',
+        'kind' => 'Art',
+        'level' => 'Stufe',
+        'location' => 'Ort',
+        'message' => 'Nachricht',
+        'name' => 'Name',
+        'password' => 'Passwort',
+        'published_at' => 'Veröffentlichung',
+        'role' => 'Rolle',
+        'scopes' => 'Scopes',
+        'scopes.*' => 'Scopes',
+        'show_owner' => 'Anzeige des Inhabers',
+        'slug' => 'App',
+        'status' => 'Status',
+        'terms_version' => 'Version der Bedingungen',
+        'title' => 'Titel',
+        'token' => 'Link zum Zurücksetzen',
+        'tos_accepted' => 'Nutzungsbedingungen',
+        'url' => 'Adresse',
+        'username' => 'Benutzername',
+        'website' => 'Website',
+    ],
+    'messages' => [
+        'avatar.required' => 'Wähle ein Bild aus.',
+        'code.size' => 'Gib die 6 Ziffern aus deiner Authenticator-App ein.',
+        'expires_at.after' => 'Dieser Zeitpunkt muss nach der Veröffentlichung liegen.',
+        'tos_accepted.accepted' => 'Setze das Häkchen, um den Nutzungsbedingungen zuzustimmen.',
+        'tos_accepted.required' => 'Setze das Häkchen, um den Nutzungsbedingungen zuzustimmen.',
+    ],
+];

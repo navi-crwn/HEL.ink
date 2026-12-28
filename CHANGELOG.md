@@ -18,6 +18,8 @@ Your email address, username and password are better protected, and one API key 
 - **Settings, API keys: end date.** A key can end after 30 days, 90 days or a year, or have no end date. The list shows the date, and a key that has ended stays in the list, marked, until you revoke it.
 - **Settings, API keys: how many.** An account can have 10 keys and make 10 an hour, so a leaked session cannot create an endless supply. The list shows how many you have. If you already have more, they all keep working; you can add one again when you are below 10.
 - **Self-hosting: checking keys.** An app with its own database can ask the hub whether a key works (POST /api/hop/tokens/introspect), and the hub tells the apps when a key is revoked. The limits can be set in the .env file. The guide api-keys.md in the docs folder has the details.
+- **Forms, every language.** The message under a field you still have to fix is now in your language and calls the field what the page calls it, in sign-up, sign-in, password reset, settings, feedback and the admin pages. These messages were in English in all nine languages. The page numbers under long lists are translated too. Answers of the API stay in English.
+- **A file that is too large.** A form with a file larger than the server takes now opens a page in your language that says nothing was sent and what to do. Before, it was a bare English error page.
 
 ### Changed
 

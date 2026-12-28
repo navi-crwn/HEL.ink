@@ -1,0 +1,46 @@
+<?php
+
+// What this app calls its form fields in a message (names), and the messages written for one field (messages).
+// tests/Feature/FormMessagesTest.php fails when a validated field has no name here.
+return [
+    'names' => [
+        'accept' => 'Ketentuan Layanan',
+        'app_slug' => 'aplikasi',
+        'avatar' => 'foto profil',
+        'bio' => 'bio',
+        'body' => 'pesan',
+        'code' => 'kode',
+        'current_password' => 'kata sandi saat ini',
+        'email' => 'email',
+        'expires_at' => 'tanggal disembunyikan',
+        'expires_in' => 'masa berlaku',
+        'grant' => 'perubahan peran',
+        'kind' => 'jenis',
+        'level' => 'tingkat',
+        'location' => 'lokasi',
+        'message' => 'pesan',
+        'name' => 'nama',
+        'password' => 'kata sandi',
+        'published_at' => 'tanggal terbit',
+        'role' => 'peran',
+        'scopes' => 'scope',
+        'scopes.*' => 'scope',
+        'show_owner' => 'tampilan pemilik',
+        'slug' => 'aplikasi',
+        'status' => 'status',
+        'terms_version' => 'versi ketentuan',
+        'title' => 'judul',
+        'token' => 'tautan reset',
+        'tos_accepted' => 'Ketentuan Layanan',
+        'url' => 'alamat',
+        'username' => 'nama pengguna',
+        'website' => 'situs web',
+    ],
+    'messages' => [
+        'avatar.required' => 'Pilih gambarnya dulu.',
+        'code.size' => 'Masukkan 6 angka dari aplikasi autentikator.',
+        'expires_at.after' => 'Waktu ini harus setelah tanggal terbit.',
+        'tos_accepted.accepted' => 'Centang kotak untuk menyetujui Ketentuan Layanan.',
+        'tos_accepted.required' => 'Centang kotak untuk menyetujui Ketentuan Layanan.',
+    ],
+];

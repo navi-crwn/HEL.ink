@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use Closure;
+use Hop\Auth\SessionRevoker;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -24,7 +25,8 @@ class AutoLogout
 
                 return redirect()->route('login')->with('status', __('You were signed out because you were inactive for a while.'));
             }
-            session(['last_activity_time' => now()]);
+            // The mark says this row is the hub's (see AppServiceProvider); a session from before the mark gets it here.
+            session(['last_activity_time' => now(), SessionRevoker::OWNER_KEY => SessionRevoker::HUB]);
         }
 
         return $next($request);

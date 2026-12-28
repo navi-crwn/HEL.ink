@@ -6,7 +6,9 @@ use App\Http\Controllers\BrandAssetController;
 use App\Models\User;
 use App\Support\HopApps;
 use App\Support\Wait;
+use Hop\Auth\SessionRevoker;
 use Hop\Safety\ClientAddress;
+use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -14,6 +16,7 @@ use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
@@ -30,6 +33,15 @@ class AppServiceProvider extends ServiceProvider
         }
         // The framework's @csrf adds autocomplete="off" to the hidden input, which is not valid HTML.
         Blade::directive('csrf', fn () => '<?php echo \'<input type="hidden" name="_token" value="\'.csrf_token().\'">\'; ?>');
+        // LinkHop and BioHop keep their sessions in the same table and delete an account's rows on session.revoked. The hub
+        // ends its own rows itself (AccountSessions, UserDeletion), so they carry a mark that keeps the apps away from them:
+        // without it the window that changed the password was signed out, and a late event ended a newer sign-in. Every way
+        // in ends here: password, sign-up, Google and the "remember me" cookie.
+        Event::listen(function (Login $event) {
+            if ($event->guard === 'web' && session()->isStarted()) {
+                session()->put(SessionRevoker::OWNER_KEY, SessionRevoker::HUB);
+            }
+        });
         // Both mails follow the language of the account, or of the page that asked for them (User::preferredLocale).
         // An address nobody confirmed may be a stranger's: it gets no text the account holder typed, so no name.
         ResetPassword::toMailUsing(function (User $user, string $token) {

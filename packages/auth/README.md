@@ -175,7 +175,7 @@ The hub tells every app that declares the `events` capability when something hap
 
 | Type | Sent when | Built in here |
 | --- | --- | --- |
-| `session.revoked` | the person signs out at the hub, or an admin ends their sessions | Ends every session of that account here and rotates its `remember_token`. |
+| `session.revoked` | the person signs out at the hub, or an admin ends their sessions | Ends every session of that account here and rotates its `remember_token`. Two kinds stay: a session the hub vouched for after it sent the event (a repeat can arrive hours later), and the hub's own sessions when the app shares its table. |
 | `account.deleted` | the account is deleted | Ends every session of that account here. Delete the app's own data with a handler of yours. |
 | `account.status` | the status changes (`data.status`: `active`, `suspended`) | Nothing. LinkHop and BioHop already sign a suspended account out on its next request; add a handler if your app needs more. |
 | `profile.updated` | the profile changes | Nothing. |

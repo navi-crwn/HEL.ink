@@ -34,6 +34,9 @@
                     {{ __('When you create a HOP ID at hub.hel.ink, we store your email address, username, and a cryptographically hashed password (Argon2id/Bcrypt). If you sign in via Google OAuth, we receive and verify your email address and profile identity from Google.') }}
                 </p>
                 <p class="text-xs leading-relaxed {{ $muted }}">
+                    {{ __('When you change your email address, we keep the old one for 7 days, so you can take the account back if somebody else made the change. A username you leave, or that belonged to a deleted account, stays unavailable to other people for 90 days. After a deletion we keep only that name and the date.') }}
+                </p>
+                <p class="text-xs leading-relaxed {{ $muted }}">
                     {{ __('For your account security, we maintain a rolling log of your last 5 sign-ins (timestamp, IP address, device type, and approximate country/city) so you can audit access and detect unauthorized logins. This sign-in history is automatically purged after 90 days.') }}
                 </p>
             </div>

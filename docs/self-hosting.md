@@ -39,6 +39,8 @@ It installs the hub and the apps you pick, each in its own folder, already conne
 
 LinkHop and BioHop share the hub's database: the hub owns the account tables (`users`, `api_tokens`, …), and each app runs only its own migrations, each with its own migrations table (`DB_MIGRATIONS_TABLE`).
 
+API keys are made at the hub. LinkHop reads them in the shared database and PixelHop asks the hub; [api-keys.md](api-keys.md) has the limits you can set and the protocol.
+
 ### Shared pieces
 
 - **hop/auth, hop/ui, hop/safety.** LinkHop and BioHop list these public GitHub repositories in `composer.json`, so `composer install` fetches them with no token. The hub carries its own copies under `packages/`.

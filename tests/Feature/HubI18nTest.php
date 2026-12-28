@@ -14,7 +14,7 @@ test('settings is translated and the sidebar labels follow the language', functi
     $this->get('/settings?lang=id')->assertOk()
         ->assertSee('Pengaturan')
         ->assertSee('Riwayat masuk')
-        ->assertSee('Token API')
+        ->assertSee('Kunci API')
         ->assertSee('Profil HOP ID')
         ->assertSee('Peluncur')
         ->assertDontSee('Login History')
@@ -25,7 +25,7 @@ test('settings is translated and the sidebar labels follow the language', functi
 
 test('every settings and sign-in string has a translation in the nine catalogs', function () {
     $keys = [
-        'Settings', 'Login history', 'API tokens', 'HOP ID profile', 'Delete my account', 'Two-factor authentication',
+        'Settings', 'Login history', 'API keys', 'HOP ID profile', 'Delete my account', 'Two-factor authentication',
         'Welcome back', 'Continue with Google', 'Create your HOP ID', 'Reset your HOP ID password', 'Sign out', 'Account (HOP ID)',
         'Launcher', 'Announcements', 'Status',
     ];

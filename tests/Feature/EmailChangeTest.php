@@ -8,6 +8,7 @@ use App\Models\EmailChange;
 use App\Models\HopApp;
 use App\Models\User;
 use App\Services\EmailChanges;
+use App\Services\UserDeletion;
 use Hop\Ui\Locales;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
@@ -309,4 +310,41 @@ test('the mails and the undo page are written in every language and show no full
             expect($notice.$confirm)->not->toContain(...$english);
         }
     }
+});
+
+test('an account that is deleted while an address waits: both links stop working and both addresses are free', function () {
+    $user = ecUser();
+    ecAsk($user);
+    $change = EmailChange::sole();
+    [$confirm, $undo] = [EmailChanges::confirmUrl($change), EmailChanges::undoUrl($change)];
+    $this->flushSession();
+    $this->actingAs($user->fresh())->withSession(['2fa_verified' => true])->delete('/profile', ['password' => EC_PASSWORD])->assertRedirect(route('goodbye'));
+    Queue::assertPushed(SendHopEvent::class, fn ($j) => $j->type === 'account.deleted' && $j->data['email'] === 'owner@example.com');
+    Queue::assertNotPushed(SendHopEvent::class, fn ($j) => str_contains(json_encode($j->data), 'new@example.org'));
+    expect(EmailChange::count())->toBe(0);
+    $this->flushSession();
+    $this->get($undo)->assertStatus(410);
+    $this->post($undo)->assertStatus(410);
+    $other = User::factory()->create();
+    $this->actingAs($other)->withSession(['2fa_verified' => true])->get($confirm)->assertSessionHasErrors('email');
+    expect($other->fresh()->email)->toBe($other->email);
+    foreach (['owner@example.com', 'new@example.org'] as $email) {
+        auth()->logout();
+        $this->flushSession();
+        $this->post('/register', ['name' => 'Somebody', 'email' => $email, 'password' => 'password-9', 'password_confirmation' => 'password-9', 'tos_accepted' => '1'])->assertSessionHasNoErrors();
+        expect(User::where('email', $email)->exists())->toBeTrue();
+    }
+});
+
+test('the same when the change was confirmed a moment ago', function () {
+    $user = ecUser();
+    ecAsk($user);
+    $change = EmailChange::sole();
+    EmailChanges::confirm($change);
+    $undo = EmailChanges::undoUrl($change->fresh());
+    app(UserDeletion::class)->delete($user->fresh());
+    auth()->logout();
+    $this->flushSession();
+    $this->post($undo)->assertStatus(410);
+    expect(EmailChange::count())->toBe(0)->and(User::where('email', 'owner@example.com')->exists())->toBeFalse();
 });

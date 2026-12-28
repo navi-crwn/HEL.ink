@@ -62,6 +62,8 @@ test('an app that scans for abuse suspends an account: sessions and keys end and
     // Sent again: no error, the apps hear it again, no second line in the audit.
     seSuspend(['sub' => $user->id])->assertOk()->assertJsonPath('data.changed', false);
     expect(seStatusEvents($user, 'suspended'))->toBe(2)->and(HopAudit::count())->toBe(1);
+    // The keys ended the first time, and the apps heard of that once.
+    expect(Queue::pushed(SendHopEvent::class, fn ($j) => $j->type === 'api_tokens.revoked')->count())->toBe(1);
 });
 
 test('an account the app had to suspend by itself, because the hub was down, still gets its line in the audit', function () {

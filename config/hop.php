@@ -106,12 +106,16 @@ return [
     // Apps that may suspend an account by themselves (POST /api/hop/accounts/suspend): the ones with an abuse scan.
     // Comma-separated slugs in HOP_SUSPEND_APPS; empty turns it off.
     'suspend_apps' => array_values(array_filter(array_map('trim', explode(',', (string) env('HOP_SUSPEND_APPS', 'linkhop,biohop'))))),
-    // Where an app's bearer-token API and its documentation live, for the API page and the token
-    // form. `scopes` is the prefix of that app's token scopes (ApiToken::SCOPES). An app that is
-    // not listed has no such API: the page says so and its scopes are not offered.
-    // `own_keys` marks an app that does not check hub tokens (hlk_…): it issues its own keys, made at
-    // `path` in that app (prefix `prefix`). The hub does not offer that app's scopes for new tokens and
-    // points to the app instead; a token that already carries such a scope is left alone.
+    // What an app uses the key for that it made for itself, shown beside it in Settings (English, translated on render).
+    'service_keys' => [
+        'biohop' => 'BioHop uses this key to make and find your short links while you edit a bio page. If you revoke it, BioHop makes a new one the next time you do that.',
+    ],
+    // Where an app's API and its documentation live, for the API page and the key form. `scopes` is the
+    // prefix of that app's scopes (ApiToken::SCOPES). An app that is not listed has no such API: the page
+    // says so and its scopes are not offered. LinkHop reads the keys (hlk_…) in the shared table; PixelHop
+    // asks the hub (POST /api/hop/tokens/introspect).
+    // `own_keys`: the app made keys of its own before (prefix `prefix`). They keep working and are managed
+    // at `path` in that app; new keys are made here.
     'api_docs' => [
         'linkhop' => ['base' => '/api', 'docs' => '/api-docs', 'scopes' => 'link'],
         'pixelhop' => ['base' => '/api/v1', 'docs' => '/docs', 'scopes' => 'pixel', 'own_keys' => ['path' => '/settings#api', 'prefix' => 'ph_']],

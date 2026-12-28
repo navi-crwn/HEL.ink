@@ -86,7 +86,7 @@
         <li><strong>严格的安全防护</strong><p>Argon2id 哈希、TOTP 双重认证、Cloudflare Turnstile 防护与邮箱验证。</p></li>
         <li><strong>应用健康检查</strong><p>hub 会检查每个已连接应用的健康状态和响应时间，不会泄露其密钥。所有者可在“管理 → 应用”中查看结果。</p></li>
         <li><strong>共享的家族资源</strong><p>品牌标识、Inter、Instrument Serif 和 JetBrains Mono 字体以及 3D 图块均附带 SRI 校验。自建的 hub 从自己的 /hop-assets/ 提供这些资源，而不是从 hel.ink。</p></li>
-        <li><strong>细粒度 API 令牌</strong><p>生成带权限范围的令牌，用于应用间通信与开发者自动化。</p></li>
+        <li><strong>API 密钥</strong><p>在中心为 LinkHop 和 PixelHop 创建密钥，选择每个密钥的权限和有效期，并在同一列表中撤销。</p></li>
         <li><strong>可自建部署</strong><p>免费开源。install-family.sh 会列出可与 hub 一起安装的应用清单；之后可用 php artisan hop:app-add、hop:app-remove 和 hop:apps 添加、移除和列出应用。整个家族可以部署在一台 VPS 上。</p></li>
       </ul>
     </section>

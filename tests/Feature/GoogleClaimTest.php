@@ -1,5 +1,6 @@
 <?php
 
+use App\Jobs\SendHopEvent;
 use App\Mail\EmailChangedNotice;
 use App\Models\ApiToken;
 use App\Models\EmailChange;
@@ -79,6 +80,7 @@ test('(1) when the real owner then comes with Google, the account is claimed and
         ->and(Hash::check('attacker-pass-123', $account->password))->toBeFalse()
         ->and($account->two_factor_secret)->toBeNull()->and($account->apiTokens()->count())->toBe(0)
         ->and(DB::table('sessions')->where('user_id', $account->id)->count())->toBe(0);
+    Queue::assertPushed(SendHopEvent::class, fn ($job) => $job->type === 'api_tokens.revoked' && $job->data === ['sub' => (string) $account->id, 'hop_id' => (string) $account->id, 'token_hashes' => []]);
 
     // The attacker's Google no longer opens it.
     $this->post('/logout');
@@ -184,6 +186,7 @@ test('(3) a password reset of an unverified account that has a Google link also 
     $acct = $acct->fresh();
     expect($acct->google_id)->toBeNull()->and($acct->two_factor_secret)->toBeNull()->and($acct->apiTokens()->count())->toBe(0)
         ->and($acct->hasVerifiedEmail())->toBeTrue()->and(DB::table('sessions')->where('user_id', $acct->id)->count())->toBe(0);
+    Queue::assertPushed(SendHopEvent::class, fn ($job) => $job->type === 'api_tokens.revoked' && $job->data === ['sub' => (string) $acct->id, 'hop_id' => (string) $acct->id, 'token_hashes' => []]);
 });
 
 // ---- row 4 -------------------------------------------------------------------------

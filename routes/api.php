@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\HopAnnouncementController;
 use App\Http\Controllers\Api\HopController;
 use App\Http\Controllers\Api\HopFeedbackController;
 use App\Http\Controllers\Api\HopMatchEmailsController;
+use App\Http\Controllers\Api\HopTokenController;
 use App\Http\Controllers\LegalArtifactController;
 use Illuminate\Support\Facades\Route;
 
@@ -40,6 +41,9 @@ Route::middleware('throttle:300,1,app-account')->group(function () {
 // HOP ID (signed by that app; it learns nothing else). See docs/adding-an-app.md.
 Route::middleware(['hop.signed', 'throttle:60,1,hop-match'])->post('/apps/{app}/match-emails', HopMatchEmailsController::class)
     ->where(['app' => '[a-z0-9-]{1,32}']);
+
+// Does this API key work in the calling app (PixelHop)? It counts its calls per app itself (600 a minute).
+Route::post('/hop/tokens/introspect', [HopTokenController::class, 'introspect'])->middleware('hop.signed');
 
 Route::middleware(['hop.signed', 'throttle:600,1,hop'])->prefix('hop')->group(function () {
     Route::get('/profile/{user}', [HopController::class, 'profile']);

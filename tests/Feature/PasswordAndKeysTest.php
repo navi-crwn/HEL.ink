@@ -5,7 +5,9 @@ use App\Models\ApiToken;
 use App\Models\HopApp;
 use App\Models\User;
 use App\Rules\AccountPassword;
+use App\Services\Suspension;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Queue;
@@ -166,3 +168,26 @@ test('wrong passwords for a suspended account are counted like any other', funct
     }
     expect(RateLimiter::attempts('gone@example.com|203.0.113.7'))->toBe(5);
 });
+
+test('every way of ending all keys tells the apps once, not twice', function (string $way) {
+    HopApp::factory()->payhop()->create();
+    $user = pkUser();
+    ApiToken::generate($user->id, 'one');
+    ApiToken::generate($user->id, 'two');
+    if ($way === 'reset') {
+        $this->post('/reset-password', ['token' => Password::createToken($user), 'email' => $user->email, 'password' => 'Brand-new-pass-1', 'password_confirmation' => 'Brand-new-pass-1', 'end_api_keys' => '1'])->assertSessionHasNoErrors();
+    } elseif ($way === 'reset of an unconfirmed account') {
+        $user->forceFill(['email_verified_at' => null])->save();
+        $this->post('/reset-password', ['token' => Password::createToken($user), 'email' => $user->email, 'password' => 'Brand-new-pass-1', 'password_confirmation' => 'Brand-new-pass-1', 'end_api_keys' => '1'])->assertSessionHasNoErrors();
+    } elseif ($way === 'change') {
+        pkAs($user)->put('/password', ['current_password' => PK_PASSWORD, 'password' => 'Brand-new-pass-1', 'password_confirmation' => 'Brand-new-pass-1', 'end_api_keys' => '1'])->assertSessionHasNoErrors();
+    } elseif ($way === 'suspend') {
+        Suspension::suspend($user);
+        Suspension::suspend($user); // the second time there is no key left to tell about
+    } else {
+        pkAs($user)->delete('/profile', ['password' => PK_PASSWORD])->assertRedirect(route('goodbye'));
+    }
+    expect(DB::table('api_tokens')->where('user_id', $user->id)->count())->toBe(0);
+    Queue::assertPushed(SendHopEvent::class, fn ($j) => $j->type === 'api_tokens.revoked');
+    expect(Queue::pushed(SendHopEvent::class, fn ($j) => $j->type === 'api_tokens.revoked' && $j->data['sub'] === (string) $user->id)->count())->toBe(1);
+})->with(['reset', 'reset of an unconfirmed account', 'change', 'suspend', 'delete']);

@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
-use App\Models\ApiToken;
 use App\Models\User;
 use App\Rules\AccountPassword;
 use App\Services\AccountSessions;
@@ -47,7 +46,7 @@ class NewPasswordController extends Controller
             return 0;
         }
 
-        return ApiToken::working($user->id);
+        return ApiKeys::active($user);
     }
 
     public function store(Request $request): RedirectResponse

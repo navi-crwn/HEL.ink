@@ -8,6 +8,7 @@ use App\Models\ActivityLog;
 use App\Models\EmailChange;
 use App\Models\User;
 use App\Services\AccountSessions;
+use App\Services\ApiKeys;
 use App\Services\LoginRecorder;
 use App\Services\NotificationService;
 use App\Support\AfterLogin;
@@ -154,13 +155,13 @@ class GoogleAuthController extends Controller
                         // they could still use: password, sessions, remember-me cookies, API tokens, two-factor, any Google
                         // link they added, pending reset links, and the apps' sessions. Two-factor stays on an account that had
                         // a confirmed address before: it is the owner's, and the sign-in below asks for the code.
-                        DB::transaction(function () use ($user, $googleUser, $gid) {
+                        $keys = DB::transaction(function () use ($user, $googleUser, $gid) {
                             $user->usePlaceholderPassword()->forceFill([
                                 'google_id' => $gid, 'avatar' => $googleUser->avatar,
                             ] + ($user->provedAnAddress() ? [] : [
                                 'two_factor_secret' => null, 'two_factor_recovery_codes' => null, 'two_factor_confirmed_at' => null,
                             ]));
-                            $user->apiTokens()->delete();
+                            $deleted = $user->apiTokens()->delete();
                             DB::table('password_reset_tokens')->where('email', $user->email)->delete();
                             AccountSessions::revoke($user);
                             $user->markEmailAsVerified();
@@ -169,8 +170,11 @@ class GoogleAuthController extends Controller
                                 'description' => 'Claimed through Google: the password, sessions, API tokens, two-factor and Google link of the earlier unverified sign-up were removed',
                                 'ip_address' => request()->ip(), 'user_agent' => request()->userAgent(),
                             ]);
+
+                            return $deleted;
                         });
                         AccountSessions::announce($user);
+                        ApiKeys::announceAll($user->id, $keys);
                     } else {
                         $user->update(['google_id' => $gid, 'avatar' => $googleUser->avatar]);
                     }

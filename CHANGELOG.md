@@ -12,6 +12,10 @@ All notable changes to HEL.ink (the HOP hub and HOP ID) are listed here, written
 - **Account deletion.** If an app cannot be reached when you delete your account, the hub sends the deletion again every day until the app accepts it. It used to give up after about eight hours, sixteen for LinkHop and BioHop, and your data could stay in that app. Suspensions and revoked keys are repeated the same way.
 - **Accounts page.** Admins see which apps still have to accept a deletion, a suspension or a revoked key. This includes apps that are switched off or not connected, which were skipped without a word before. The notice stays until the app has accepted; until now, any later message that arrived cleared it.
 - **Commands for self-hosters.** php artisan hop:events-retry sends the waiting account changes at once instead of at 04:30. With --forget and the name of an app it drops what waits for that app, for when you removed its data by hand.
+- **Settings, API keys: PixelHop.** One key can now work for LinkHop and PixelHop. You choose per app what the key may do, including a scope that can only upload images. Keys you made in PixelHop itself (ph_…) keep working and are still managed there.
+- **Settings, API keys: end date.** A key can end after 30 days, 90 days or a year, or have no end date. The list shows the date, and a key that has ended stays in the list, marked, until you revoke it.
+- **Settings, API keys: how many.** An account can have 10 keys and make 10 an hour, so a leaked session cannot create an endless supply. The list shows how many you have. If you already have more, they all keep working; you can add one again when you are below 10.
+- **Self-hosting: checking keys.** An app with its own database can ask the hub whether a key works (POST /api/hop/tokens/introspect), and the hub tells the apps when a key is revoked. The limits can be set in the .env file. The guide api-keys.md in the docs folder has the details.
 
 ### Changed
 
@@ -25,6 +29,9 @@ All notable changes to HEL.ink (the HOP hub and HOP ID) are listed here, written
 - **Privacy.** The page gives the real periods for backup copies. It promised that copies are deleted after 14 days, but some are kept longer. It also no longer calls the account file a complete archive of every app. Help, FAQ and the home page say the same.
 - **Status.** When an app has not been checked for five minutes, the page says "not checked" and when the last check was. It went on showing the old result as operational. The launcher, Admin → Apps, the product pages and status.json follow the same rule.
 - **Failed background jobs.** Records of failed jobs are deleted after 30 days, because they can hold a visitor's address. They were kept for ever. A deletion that an app has not accepted is never thrown away.
+- **Settings, API keys.** What was called a token is now called a key everywhere. A key says in words what it may do, and keys an app made for itself (BioHop makes one to work with LinkHop) are listed apart, with what happens if you revoke them.
+- **Settings, API keys: choose what a key may do.** A new key needs at least one permission. Leaving every box empty used to give the key all of them, which was easy to do by accident. Older keys without permissions still work in LinkHop.
+- **API limits.** The limit now belongs to your account instead of each key: 60 requests a minute and 600 an hour in each app, of which 30 a minute and 300 an hour may create, change or delete something. It was 100 an hour per key. The API page lists the limits and the headers that tell you what is left.
 
 ### Fixed
 
@@ -47,6 +54,9 @@ All notable changes to HEL.ink (the HOP hub and HOP ID) are listed here, written
 - **Home page.** The GitHub numbers load on a hub without a GitHub token. The hub asked for more in one go than GitHub allows without one, so numbers stayed empty or old. It now takes a few repositories an hour, and the total shows once all are in.
 - **Sign-up.** The weekly update of the list of throwaway e-mail addresses tries three times and logs why it failed. The last good list stays in use.
 - **Background jobs.** A job that was cut off by a crash or a restart runs again after a few minutes, two hours at most. It could stay blocked for a day, and the app checks with it.
+- **Settings, API keys: a new key can be revoked at once.** A key you just made appears in the list with its Revoke button right away. The page used to reload after ten seconds to show it, which could take the key away before you had copied it; now it stays until you close its box. Revoking no longer reloads the page either.
+- **Suspended and deleted accounts.** Every app now hears at once when the keys of an account stop working, also when an admin revokes them.
+- **FAQ.** The answer about the API gave an address that does not exist. It now shows the address of the LinkHop API.
 
 ## [1.7.0] - 2026-12-27 - A hub that lists only its own apps
 

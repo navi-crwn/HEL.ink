@@ -104,7 +104,7 @@
                 </details>
                 <details class="{{ $card }}">
                     <summary class="cursor-pointer font-semibold text-slate-900 dark:text-white">{{ __('Can I use LinkHop via API or ShareX?') }}</summary>
-                    <p class="mt-3 text-sm leading-relaxed {{ $muted }}">{{ __('Yes. Scoped API tokens generated in your HOP ID settings can be used with our REST API (link.hel.ink/api/v1) and with popular automation tools like ShareX.') }}</p>
+                    <p class="mt-3 text-sm leading-relaxed {{ $muted }}">{{ __('Yes. Make an API key in your HOP ID settings and use it with the LinkHop API (:url) or in ShareX. The LinkHop API page has the calls and a ready-made ShareX file.', ['url' => preg_replace('#^https?://#', '', (string) config('hop.apps.linkhop.url')).config('hop.api_docs.linkhop.base')]) }}</p>
                 </details>
             </div>
         </section>

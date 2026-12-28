@@ -52,6 +52,8 @@ A deployed version folder never changes (browsers and Cloudflare keep it a year)
 - [ ] `app/Support/FamilyStory.php`: `APPS` and the app's story, features, steps, FAQs and
       call to action (this feeds the home page section and `/apps/newhop`).
 - [ ] `app/Support/EventRegistry.php`, if the app receives account events.
+- [ ] If the app has an API: its row in `hop.api_docs` (`config/hop.php`) and its scopes in `hop/auth`
+      (`ApiToken::SCOPES`). The app checks keys as [api-keys.md](api-keys.md) describes.
 - [ ] `public/images/apps/newhop.webp` (the `/apps/newhop` preview image).
 - [ ] Home page: `partials/home-mini-demo.blade.php`; the HOP ID diagram
       (`partials/home-account.blade.php`) places every app on a ring by itself, check it at

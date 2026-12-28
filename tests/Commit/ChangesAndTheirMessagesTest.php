@@ -391,3 +391,18 @@ test('another change that is saved reaches the apps although the process stopped
     $this->artisan('hop:events-retry', ['--untried' => true])->assertSuccessful();
     expect(array_values(array_intersect($this->sent, UndeliveredEvent::KEPT)))->toEqualCanonicalizing($types)->and(UndeliveredEvent::count())->toBe(0);
 })->with('changes')->with('queues');
+
+test('a job that was queued before an update still works after it', function () {
+    $app = HopApp::where('slug', 'payhop')->first();
+    $old = [
+        serialize(new SendHopEvent($app->id, 'account.deleted', ['sub' => '77'], 'before', now()->toIso8601String())),
+        serialize(new PurgeAppAccount('linkhop', 77, [])),
+    ];
+    foreach ($old as $payload) {
+        // The jobs of the version before had no such property.
+        $payload = preg_replace_callback('/^O:(\d+):"([^"]+)":(\d+):/', fn ($m) => "O:{$m[1]}:\"{$m[2]}\":".($m[3] - 1).':', str_replace('s:6:"hasRow";b:0;', '', $payload));
+        expect($payload)->not->toContain('hasRow');
+        unserialize($payload)->handle();
+    }
+    expect($this->sent)->toBe(['account.deleted', 'purge link.example.test']);
+});

@@ -1,0 +1,46 @@
+<?php
+
+// What this app calls its form fields in a message (names), and the messages written for one field (messages).
+// tests/Feature/FormMessagesTest.php fails when a validated field has no name here.
+return [
+    'names' => [
+        'accept' => 'Условия использования',
+        'app_slug' => 'Приложение',
+        'avatar' => 'Фото профиля',
+        'bio' => 'О себе',
+        'body' => 'Текст',
+        'code' => 'Код',
+        'current_password' => 'Текущий пароль',
+        'email' => 'Электронная почта',
+        'expires_at' => 'Скрыть после',
+        'expires_in' => 'Срок действия',
+        'grant' => 'Изменение роли',
+        'kind' => 'Тип',
+        'level' => 'Уровень',
+        'location' => 'Местоположение',
+        'message' => 'Текст',
+        'name' => 'Имя',
+        'password' => 'Пароль',
+        'published_at' => 'Дата публикации',
+        'role' => 'Роль',
+        'scopes' => 'Области',
+        'scopes.*' => 'Области',
+        'show_owner' => 'Показ владельца',
+        'slug' => 'Приложение',
+        'status' => 'Статус',
+        'terms_version' => 'Версия условий',
+        'title' => 'Заголовок',
+        'token' => 'Ссылка для сброса',
+        'tos_accepted' => 'Условия использования',
+        'url' => 'Адрес',
+        'username' => 'Имя пользователя',
+        'website' => 'Сайт',
+    ],
+    'messages' => [
+        'avatar.required' => 'Выберите картинку.',
+        'code.size' => 'Введите 6 цифр из приложения-аутентификатора.',
+        'expires_at.after' => 'Это время должно быть позже даты публикации.',
+        'tos_accepted.accepted' => 'Поставьте галочку, чтобы принять Условия использования.',
+        'tos_accepted.required' => 'Поставьте галочку, чтобы принять Условия использования.',
+    ],
+];

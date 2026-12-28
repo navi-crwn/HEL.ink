@@ -1,0 +1,46 @@
+<?php
+
+// What this app calls its form fields in a message (names), and the messages written for one field (messages).
+// tests/Feature/FormMessagesTest.php fails when a validated field has no name here.
+return [
+    'names' => [
+        'accept' => '服务条款',
+        'app_slug' => '应用',
+        'avatar' => '头像',
+        'bio' => '简介',
+        'body' => '内容',
+        'code' => '验证码',
+        'current_password' => '当前密码',
+        'email' => '邮箱',
+        'expires_at' => '此时间后隐藏',
+        'expires_in' => '有效期',
+        'grant' => '角色更改',
+        'kind' => '类型',
+        'level' => '级别',
+        'location' => '位置',
+        'message' => '内容',
+        'name' => '名称',
+        'password' => '密码',
+        'published_at' => '发布时间',
+        'role' => '角色',
+        'scopes' => '权限范围',
+        'scopes.*' => '权限范围',
+        'show_owner' => '显示所有者',
+        'slug' => '应用',
+        'status' => '状态',
+        'terms_version' => '条款版本',
+        'title' => '标题',
+        'token' => '重置链接',
+        'tos_accepted' => '服务条款',
+        'url' => '地址',
+        'username' => '用户名',
+        'website' => '网站',
+    ],
+    'messages' => [
+        'avatar.required' => '请选择一张图片。',
+        'code.size' => '请输入身份验证器应用中的 6 位数字。',
+        'expires_at.after' => '此时间必须晚于发布时间。',
+        'tos_accepted.accepted' => '请勾选以同意服务条款。',
+        'tos_accepted.required' => '请勾选以同意服务条款。',
+    ],
+];

@@ -25,6 +25,9 @@ class HopIdProviderTest extends TestCase
 
     private const STATE = 'abcdefghijklmnop1234';
 
+    /** Who Imperium says presses the button: the admin a test made. MariaDB does not start its ids at 1 again. */
+    private int $actor = 1;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -44,6 +47,7 @@ class HopIdProviderTest extends TestCase
     {
         $user = User::factory()->create();
         $user->roles()->create(['role' => Role::ADMIN, 'app_slug' => null]);
+        $this->actor = $user->id;
 
         return $user;
     }
@@ -56,7 +60,7 @@ class HopIdProviderTest extends TestCase
         $base = implode('|', ['hop1', $app, $ts, $nonce, strtoupper($method), $path, hash('sha256', $body)]);
 
         return [
-            'X-HOP-App' => $app, 'X-HOP-Timestamp' => $ts, 'X-HOP-Nonce' => $nonce, 'X-HOP-Actor' => '1',
+            'X-HOP-App' => $app, 'X-HOP-Timestamp' => $ts, 'X-HOP-Nonce' => $nonce, 'X-HOP-Actor' => (string) $this->actor,
             'X-HOP-Signature' => $b64(hash_hmac('sha256', $base, $secret, true)),
         ];
     }

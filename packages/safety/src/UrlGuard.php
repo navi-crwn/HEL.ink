@@ -139,8 +139,18 @@ class UrlGuard
             return false;
         }
         $inside = self::embeddedIpv4($ip);
+        if ($inside !== null) {
+            return $this->isPublicIp($inside);
+        }
+        // What PHP's flags leave open: multicast (224.0.0.0/4, ff00::/8), the old site-local and IPv4-compatible forms
+        // (fec0::/10, ::a.b.c.d) and ranges nobody has handed out. Public IPv6 is 2000::/3 without the examples in 3fff::/20.
+        $bytes = (string) inet_pton($ip);
+        $first = ord($bytes[0]);
+        if (strlen($bytes) === 4) {
+            return $first >> 4 !== 14;
+        }
 
-        return $inside === null || $this->isPublicIp($inside);
+        return $first >> 5 === 1 && ! (str_starts_with($bytes, "\x3F\xFF") && ord($bytes[2]) >> 4 === 0);
     }
 
     /**

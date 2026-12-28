@@ -99,7 +99,7 @@ test('a host that changes its answer after resolve cannot change the pinned addr
 
 test('resolve refuses carrier-grade NAT and the other ranges that are not global', function (string $ip) {
     expect(fakeGuard(['tailnet.example' => [$ip]])->resolve('https://tailnet.example/'))->toBeNull();
-})->with(['100.64.0.1', '100.100.100.100', '198.18.0.1', '192.0.0.8', '0.0.0.0', '240.0.0.1', '255.255.255.255']);
+})->with(['100.64.0.1', '100.100.100.100', '198.18.0.1', '192.0.0.8', '0.0.0.0', '240.0.0.1', '255.255.255.255', '224.0.0.1', '239.255.255.250']);
 
 test('an ipv6 address that carries a private ipv4 one is refused', function (string $ip) {
     expect(fakeGuard(['inside.example' => [$ip]])->resolve('https://inside.example/'))->toBeNull();
@@ -115,6 +115,17 @@ test('an ipv6 address that carries a private ipv4 one is refused', function (str
     'unspecified' => '::',
 ]);
 
+test('an ipv6 address outside the public range is refused', function (string $ip) {
+    expect(fakeGuard(['odd.example' => [$ip]])->resolve('https://odd.example/'))->toBeNull();
+})->with([
+    'multicast' => 'ff02::1',
+    'multicast for everybody' => 'ff0e::1',
+    'site-local' => 'fec0::1',
+    'IPv4 in the old form' => '::7f00:1',
+    'documentation' => '3fff::1',
+    'not handed out' => '4000::1',
+]);
+
 test('public addresses still pass', function (string $ip) {
     expect(fakeGuard(['public.example' => [$ip]])->resolve('https://public.example/'))->not->toBeNull();
-})->with(['8.8.8.8', '100.63.255.255', '100.128.0.1', '172.217.0.1', '2606:4700:4700::1111', '2a00:1450:4001:80b::200e', 'NAT64 to a public address' => '64:ff9b::808:808']);
+})->with(['8.8.8.8', '100.63.255.255', '100.128.0.1', '172.217.0.1', '223.255.255.1', '2606:4700:4700::1111', '3ffe::1', '2a00:1450:4001:80b::200e', 'NAT64 to a public address' => '64:ff9b::808:808']);

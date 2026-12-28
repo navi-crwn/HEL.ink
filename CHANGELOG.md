@@ -4,6 +4,8 @@ All notable changes to HEL.ink (the HOP hub and HOP ID) are listed here, written
 
 ## [Unreleased]
 
+Your email address, username and password are better protected, and one API key can now work for LinkHop and PixelHop.
+
 ### Added
 
 - **Settings, email.** The old address gets a link that stops a change, and that takes the account back for 7 days after it. The link signs everybody out and sends a mail to choose a new password. Until those 7 days are over, nobody else can sign up with the old address.

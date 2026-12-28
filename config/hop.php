@@ -103,6 +103,10 @@ return [
             'sort_order' => 60,
         ],
     ],
+    // What an app uses the key for that it made for itself, shown beside it in Settings (English, translated on render).
+    'service_keys' => [
+        'biohop' => 'BioHop uses this key to make and find your short links while you edit a bio page. If you revoke it, BioHop makes a new one the next time you do that.',
+    ],
     // Where an app's API and its documentation live, for the API page and the key form. `scopes` is the
     // prefix of that app's scopes (ApiToken::SCOPES). An app that is not listed has no such API: the page
     // says so and its scopes are not offered. LinkHop reads the keys (hlk_…) in the shared table; PixelHop
@@ -112,10 +116,6 @@ return [
     'api_docs' => [
         'linkhop' => ['base' => '/api', 'docs' => '/api-docs', 'scopes' => 'link'],
         'pixelhop' => ['base' => '/api/v1', 'docs' => '/docs', 'scopes' => 'pixel', 'own_keys' => ['path' => '/settings#api', 'prefix' => 'ph_']],
-    ],
-    // What an app uses the key for that it made for itself, shown beside it in Settings (English, translated on render).
-    'service_keys' => [
-        'biohop' => 'BioHop uses this key to make and find your short links while you edit a bio page. If you revoke it, BioHop makes a new one the next time you do that.',
     ],
     // Why an app has no export link on the Export tab (English, translated on render).
     'export_notes' => [

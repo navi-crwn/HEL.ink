@@ -1,3 +1,10 @@
+@import './focus.css';
+
+/* The 3D picture is transparent until it moves, so its frame is drawn on the figure around it. */
+.hop-home :is(a, button, input, textarea, canvas):focus-visible { outline: 2px solid var(--hop-focus); outline-offset: 2px; }
+.hop-home .h-art canvas:focus-visible { outline: none; }
+.hop-home .h-art:has(canvas:focus-visible) { outline: 2px solid var(--hop-focus); outline-offset: 2px; border-radius: 16px; }
+
 /* The hub home beyond the hero: running line, numbers, "one account" scene, question cards, closing call.
    Tokens come from hop-assets/v4/hop-home.css (--home-*, --h-*). Everything shows its finished state without
    script; resources/js/home.js adds the motion (class hx-motion on <html>). */

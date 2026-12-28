@@ -89,6 +89,7 @@ Your email address, username and password are better protected, and one API key 
 - **Settings and launcher.** Dates of sign-ins and activity are written in your language and in your timezone, and the lines of the activity log are translated. The date filter counts the days of your timezone.
 - **Announcements and home page.** Dates in Japanese, Chinese and the other languages have the order that language uses.
 - **All pages, colours.** Grey text, small coloured labels and links are darker in the light theme and lighter in the dark one, so they can be read everywhere. Some of them, such as the line above an announcement, were very faint.
+- **All pages, keyboard.** The element you are on with the Tab key has a solid line around it in every theme. It was a pale shadow that was hard to see.
 
 ## [1.7.0] - 2026-12-27 - A hub that lists only its own apps
 

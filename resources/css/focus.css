@@ -1,0 +1,17 @@
+/*
+| The frame around the element that has the keyboard: one solid line of 2 px, the same on every page. Its colour stands
+| out at 3:1 or more from every background of the theme; it is an outline, so it also shows in forced-colours mode.
+| Fields show the line on their own border. Only :focus-visible, so nothing changes for the mouse.
+*/
+:root { --hop-focus: #5457e5; }
+:root.dark, .dark { --hop-focus: #a5b4fc; }
+:root[data-palette="mist"] { --hop-focus: #4f5bd5; }
+:root[data-palette="sand"] { --hop-focus: #b4532a; }
+:root.dark[data-palette="mist"] { --hop-focus: #9aaeff; }
+:root.dark[data-palette="sand"] { --hop-focus: #f3b48c; }
+
+:focus-visible { outline: 2px solid var(--hop-focus); outline-offset: 2px; }
+:is(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"], [type="color"]), select, textarea):focus-visible { outline-offset: -1px; border-color: var(--hop-focus); box-shadow: none; }
+:is([type="checkbox"], [type="radio"]):focus-visible { box-shadow: none; }
+/* In a row that scrolls sideways or a list that is cut off at its edge, the line is drawn inside. */
+.focus-inside:focus-visible, .focus-inside :focus-visible { outline-offset: -2px; }

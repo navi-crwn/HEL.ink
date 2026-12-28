@@ -82,7 +82,7 @@
             this.$watch('tab', value => { history.replaceState(null, '', '#' + value); this.reveal(); });
         }
     }" @tab-changed.window="tab = $event.detail" @hashchange.window="fromHash()">
-        <nav x-ref="tabs" role="tablist" class="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 lg:sticky lg:top-24 lg:mx-0 lg:flex-col lg:self-start lg:overflow-visible lg:px-0" aria-label="{{ __('Settings sections') }}">
+        <nav x-ref="tabs" role="tablist" class="focus-inside -mx-1 flex gap-1 overflow-x-auto px-1 pb-1 lg:sticky lg:top-24 lg:mx-0 lg:flex-col lg:self-start lg:overflow-visible lg:px-0" aria-label="{{ __('Settings sections') }}">
             @foreach ($settingsTabs as $key => [$label, $icon])
                 <button type="button" role="tab" @click="tab = '{{ $key }}'" class="nav-item min-h-11 shrink-0 whitespace-nowrap" :class="tab === '{{ $key }}' && 'nav-item-active'" :aria-selected="tab === '{{ $key }}' ? 'true' : 'false'" :tabindex="tab === '{{ $key }}' ? 0 : -1">
                     <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $icon }}"/></svg>

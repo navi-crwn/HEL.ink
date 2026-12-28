@@ -11,7 +11,6 @@
 :root[data-ui="clean"] .hop-home .h-chip { padding: 0; border: 0; border-radius: 0; font: 500 14px var(--h-sans); color: var(--home-muted); }
 :root[data-ui="clean"] .hop-home .h-lead { font-size: 18px; line-height: 1.6; color: var(--home-muted); max-width: 34rem; }
 :root[data-ui="clean"] .hop-home .h-pill { min-height: 40px; padding: 0 16px; border-radius: 8px; font-size: 14px; font-weight: 500; box-shadow: 0 1px 1px rgb(0 0 0 / 0.04); }
-:root[data-ui="clean"] .hop-home .h-pill:focus-visible { outline: none; box-shadow: 0 0 0 3px rgb(99 102 241 / 0.35); }
 :root[data-ui="clean"] .hop-home .h-pill.dark { box-shadow: none; }
 @media (pointer: coarse) { :root[data-ui="clean"] .hop-home .h-pill { min-height: 44px; } }
 

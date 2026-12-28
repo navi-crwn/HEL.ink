@@ -399,7 +399,9 @@ if [ "$DRY" = 0 ]; then   # the answers above, in a new .env and in one that is 
   if [ "$DB" = sqlite ]; then
     [ -n "$DB_PATH" ] || DB_PATH="$DIR/database/database.sqlite"
     mkdir -p "$(dirname "$DB_PATH")"; [ -f "$DB_PATH" ] || ( umask 077; : >"$DB_PATH" )
-    chmod o-rwx "$DB_PATH" 2>/dev/null || true   # it holds everybody's e-mail address
+    # It holds everybody's e-mail address: no reading for other users of the computer. A file that others may also write
+    # to was opened on purpose (a web server under another name) and stays as it is.
+    [ -n "$(find "$DB_PATH" -perm -002 2>/dev/null)" ] || chmod o-rwx "$DB_PATH" 2>/dev/null || true
     put DB_CONNECTION sqlite
     put DB_DATABASE "$DB_PATH"
   else

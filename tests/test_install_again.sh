@@ -45,6 +45,8 @@ check "--url changes the address and what depends on it" "$(all APP_URL=https://
 sed -i.bak 's#^HUB_PUBLIC_URL=.*#HUB_PUBLIC_URL=https://home.example.test#' "$tmp/app/.env"; inst --url https://id.example.test
 check "another address for the home page stays" "$(all APP_URL=https://id.example.test HUB_PUBLIC_URL=https://home.example.test)"
 
+chmod 666 "$tmp/app/database/database.sqlite"; inst
+check "a database file opened for the web server stays open" "$([ "$(mode "$tmp/app/database/database.sqlite")" = 666 ] && echo 1 || echo 0)"
 cp "$tmp/app/.env" "$tmp/before"; inst --db-path "$tmp/app/database/other.sqlite"
 check "another database file: stops, nothing is made or changed" "$([ "$rc" = 1 ] && [ ! -e "$tmp/app/database/other.sqlite" ] && cmp -s "$tmp/before" "$tmp/app/.env" && grep -q 'nobody would find their account' "$tmp/log" && echo 1 || echo 0)"
 inst --db mysql

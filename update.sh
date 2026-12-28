@@ -317,6 +317,14 @@ NEW_QUEUE=0
 if [ "$DRY" = 0 ] && [ -z "$(get_env .env DB_QUEUE)" ]; then
   set_env .env DB_QUEUE hub && NEW_QUEUE=1 && ok "Set DB_QUEUE=hub in .env"
 fi
+# Older installs made the SQLite file readable for every user of the computer, and it holds everybody's e-mail address. A file
+# that others may also write to was opened on purpose (a web server under another name) and stays as it is.
+if [ "$DRY" = 0 ] && [ "$(get_env .env DB_CONNECTION)" = sqlite ]; then
+  DBF="$(get_env .env DB_DATABASE)"; [ -n "$DBF" ] || DBF="$SELF_DIR/database/database.sqlite"
+  for f in "$DBF" "$DBF-wal" "$DBF-shm"; do
+    if [ -f "$f" ] && [ -z "$(find "$f" -perm -002 2>/dev/null)" ]; then chmod o-rwx "$f" 2>/dev/null || true; fi
+  done
+fi
 begin 5 "running the migrations";     step "Updating the database tables" "$PHP_BIN" artisan migrate --force
 begin 5 "registering the apps";       step "Registering the apps at the hub" "$PHP_BIN" artisan db:seed --class='Database\Seeders\HopAppsSeeder' --force
 begin 6 "linking the storage folder"; step "Linking the storage folder" "$PHP_BIN" artisan storage:link --force

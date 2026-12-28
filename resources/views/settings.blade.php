@@ -383,13 +383,17 @@
                                     {{ __('Keep these codes somewhere safe. Each one signs you in once if you lose your phone.') }}
                                 </p>
                                 @php
-                                    $recoveryCodes = json_decode(decrypt($u->two_factor_recovery_codes), true);
+                                    $recoveryCodes = $u->recoveryCodes();
                                 @endphp
+                                @if ($recoveryCodes === [])
+                                    <p class="mt-4 text-sm font-medium text-ink">{{ trans_choice('{0} You have no recovery codes left|{1} You have :count recovery code left|[2,*] You have :count recovery codes left', 0) }}</p>
+                                @else
                                 <div class="glass-inset mt-4 grid grid-cols-2 gap-2 rounded-xl p-3">
                                     @foreach($recoveryCodes as $code)
                                         <div class="font-mono text-sm tabular-nums text-ink">{{ $code }}</div>
                                     @endforeach
                                 </div>
+                                @endif
                                 <form method="POST" action="{{ route('settings.2fa.recovery-codes') }}" class="mt-4" data-confirm="{{ __('Make new recovery codes? The old ones stop working.') }}">
                                     @csrf
                                     <input type="hidden" name="password" value="">

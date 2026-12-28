@@ -90,16 +90,7 @@ final class HubDashboard
     /** Recovery codes still unused (0 when two-factor is off or the codes cannot be read). */
     public function recoveryCodesLeft(): int
     {
-        if (! $this->user->hasTwoFactor() || ! $this->user->two_factor_recovery_codes) {
-            return 0;
-        }
-        try {
-            $codes = json_decode(decrypt($this->user->two_factor_recovery_codes), true);
-        } catch (\Throwable) {
-            return 0;
-        }
-
-        return is_array($codes) ? count($codes) : 0;
+        return $this->user->hasTwoFactor() ? count($this->user->recoveryCodes()) : 0;
     }
 
     /**

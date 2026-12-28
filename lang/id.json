@@ -1310,5 +1310,11 @@
     "Rate limits on sign-in, sign-up and password reset.": "Batas percobaan untuk masuk, daftar, dan atur ulang kata sandi.",
     ":app user guide": "Panduan :app",
     "The end has to be in the future and after the start.": "Waktu berakhir harus di masa depan dan setelah waktu mulai.",
-    "Times are in your timezone, :zone.": "Waktu memakai zona waktumu, :zone."
+    "Times are in your timezone, :zone.": "Waktu memakai zona waktumu, :zone.",
+    "Time zone": "Zona waktu",
+    "Change": "Ubah",
+    "Time zone saved.": "Zona waktu disimpan.",
+    "Choose a time zone from the list.": "Pilih zona waktu dari daftar.",
+    "Your sign-ins, activity and announcements show their times in this zone. The first time, the hub takes it from your browser.": "Waktu login, aktivitas, dan pengumuman ditampilkan dalam zona ini. Pertama kali, hub mengambilnya dari browser kamu.",
+    "We also store your time zone, so the hub can show your sign-ins and activity in your local time. Your browser tells us the zone, and you can change it in Settings.": "Kami juga menyimpan zona waktu Anda, agar hub dapat menampilkan login dan aktivitas Anda dalam waktu setempat. Zona itu diberitahukan oleh browser Anda, dan dapat diubah di Pengaturan."
 }

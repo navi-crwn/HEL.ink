@@ -5,6 +5,10 @@
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <meta name="csrf-token" content="{{ csrf_token() }}">
         <meta name="robots" content="noindex, nofollow">
+        @if (auth()->user() && \App\Support\LocalDate::knownZone((string) auth()->user()->timezone) === null)
+            {{-- No timezone saved yet: resources/js/time-zone.js sends the browser's here. --}}
+            <meta name="hop-timezone-save" content="{{ route('settings.timezone', [], false) }}">
+        @endif
         <title>{{ trim(($pageTitle ?? '') ?: config('app.name').' - HEL.ink') }}</title>
         <meta name="description" content="{{ __('Your HOP ID: one account for LinkHop, BioHop, PixelHop and every HOP app.') }}">
         <link rel="icon" href="{{ route('brand.favicon') }}">

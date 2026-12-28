@@ -1310,5 +1310,11 @@
     "Rate limits on sign-in, sign-up and password reset.": "对登录、注册和重置密码的尝试次数进行限制。",
     ":app user guide": ":app 使用指南",
     "The end has to be in the future and after the start.": "结束时间必须晚于当前时间和开始时间。",
-    "Times are in your timezone, :zone.": "时间使用你的时区：:zone。"
+    "Times are in your timezone, :zone.": "时间使用你的时区：:zone。",
+    "Time zone": "时区",
+    "Change": "更改",
+    "Time zone saved.": "时区已保存。",
+    "Choose a time zone from the list.": "请从列表中选择时区。",
+    "Your sign-ins, activity and announcements show their times in this zone. The first time, the hub takes it from your browser.": "登录、活动和公告的时间都按此时区显示。第一次会采用你浏览器的时区。",
+    "We also store your time zone, so the hub can show your sign-ins and activity in your local time. Your browser tells us the zone, and you can change it in Settings.": "我们还会保存你的时区，以便 hub 按你的当地时间显示登录和活动。时区由你的浏览器提供，你可以在设置中更改。"
 }

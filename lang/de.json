@@ -1310,5 +1310,11 @@
     "Rate limits on sign-in, sign-up and password reset.": "Begrenzte Zahl von Versuchen bei Anmeldung, Registrierung und Passwort-Reset.",
     ":app user guide": ":app-Anleitung",
     "The end has to be in the future and after the start.": "Das Ende muss in der Zukunft und nach dem Beginn liegen.",
-    "Times are in your timezone, :zone.": "Die Zeiten gelten in deiner Zeitzone, :zone."
+    "Times are in your timezone, :zone.": "Die Zeiten gelten in deiner Zeitzone, :zone.",
+    "Time zone": "Zeitzone",
+    "Change": "Ändern",
+    "Time zone saved.": "Zeitzone gespeichert.",
+    "Choose a time zone from the list.": "Wähle eine Zeitzone aus der Liste.",
+    "Your sign-ins, activity and announcements show their times in this zone. The first time, the hub takes it from your browser.": "Anmeldungen, Aktivität und Ankündigungen zeigen ihre Zeiten in dieser Zone. Beim ersten Mal übernimmt der Hub sie von deinem Browser.",
+    "We also store your time zone, so the hub can show your sign-ins and activity in your local time. Your browser tells us the zone, and you can change it in Settings.": "Wir speichern auch deine Zeitzone, damit der Hub Anmeldungen und Aktivität in deiner Ortszeit zeigen kann. Dein Browser nennt uns die Zone, und du kannst sie in den Einstellungen ändern."
 }

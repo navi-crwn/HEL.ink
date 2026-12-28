@@ -37,6 +37,9 @@
                     {{ __('When you change your email address, we keep the old one for 7 days, so you can take the account back if somebody else made the change. A username you leave, or that belonged to a deleted account, stays unavailable to other people for 90 days. For a deleted account we store the name and the date, not whose it was.') }}
                 </p>
                 <p class="text-xs leading-relaxed {{ $muted }}">
+                    {{ __('We also store your time zone, so the hub can show your sign-ins and activity in your local time. Your browser tells us the zone, and you can change it in Settings.') }}
+                </p>
+                <p class="text-xs leading-relaxed {{ $muted }}">
                     {{ __('For your account security, we maintain a rolling log of your last 5 sign-ins (timestamp, IP address, device type, and approximate country/city) so you can audit access and detect unauthorized logins. This sign-in history is automatically purged after 90 days.') }}
                 </p>
                 {{-- The services an operator switched on by name in .env (config/services.php): the page says so by itself. --}}

@@ -1310,5 +1310,11 @@
     "Rate limits on sign-in, sign-up and password reset.": "ログイン、登録、パスワード再設定の試行回数を制限しています。",
     ":app user guide": ":app の使い方",
     "The end has to be in the future and after the start.": "終了日時は、開始日時より後の未来の日時にしてください。",
-    "Times are in your timezone, :zone.": "時刻はあなたのタイムゾーン（:zone）です。"
+    "Times are in your timezone, :zone.": "時刻はあなたのタイムゾーン（:zone）です。",
+    "Time zone": "タイムゾーン",
+    "Change": "変更",
+    "Time zone saved.": "タイムゾーンを保存しました。",
+    "Choose a time zone from the list.": "一覧からタイムゾーンを選んでください。",
+    "Your sign-ins, activity and announcements show their times in this zone. The first time, the hub takes it from your browser.": "ログイン、アクティビティ、お知らせの時刻はこのタイムゾーンで表示されます。最初はブラウザの設定を使います。",
+    "We also store your time zone, so the hub can show your sign-ins and activity in your local time. Your browser tells us the zone, and you can change it in Settings.": "ハブがログインやアクティビティを現地時間で表示できるように、タイムゾーンも保存します。タイムゾーンはブラウザから伝えられ、設定で変更できます。"
 }

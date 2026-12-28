@@ -100,6 +100,7 @@
                     @if ($u->isSuperAdmin())
                         <p class="p-5" role="status">{{ __('Superadmin accounts are permanent and read-only, including for the account itself.') }}</p>
                         <dl class="p-5"><dt>{{ __('Name') }}</dt><dd>{{ $u->name }}</dd><dt>{{ __('Email') }}</dt><dd>{{ $u->email }}</dd></dl>
+                        @include('settings.time-zone')
                     @else
                     {{-- Each setting is a row: what it is on the left, the fields on the right. --}}
                     <section class="grid gap-4 p-5 md:grid-cols-3 md:gap-8">
@@ -263,6 +264,7 @@
                             </div>
                         </form>
                     </section>
+                    @include('settings.time-zone')
                     <section class="grid gap-4 p-5 md:grid-cols-3 md:gap-8">
                         <div>
                             <h2 class="section-title">{{ __('Interface style') }}</h2>

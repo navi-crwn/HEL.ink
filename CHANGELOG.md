@@ -21,6 +21,7 @@ Your email address, username and password are better protected, and one API key 
 - **Forms, every language.** The message under a field you still have to fix is now in your language and calls the field what the page calls it, in sign-up, sign-in, password reset, settings, feedback and the admin pages. These messages were in English in all nine languages. The page numbers under long lists are translated too. Answers of the API stay in English.
 - **A file that is too large.** A form with a file larger than the server takes now opens a page in your language that says nothing was sent and what to do. Before, it was a bare English error page.
 - **For app operators: restoring an account.** When an admin restores a finding in LinkHop or BioHop, the app can ask the hub to lift the suspension its scan caused, and every app is told. A suspension that an admin decided stays until an admin lifts it. The request is described in self-hosting.md.
+- **Settings, Time zone.** The hub now keeps your time zone: it takes the one of your browser when none is saved, and you can pick another in Settings, Account. Sign-ins, activity and announcements are shown in it. Before, nothing ever saved a zone and every time was in UTC.
 
 ### Changed
 

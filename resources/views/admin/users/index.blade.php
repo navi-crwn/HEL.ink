@@ -17,7 +17,7 @@
                                 {{ trans_choice('{1} :app missed 1 account change (:what, :when).|[0,*] :app missed :count account changes (last: :what, :when).', $p['count'], [
                                     'app' => $p['app'], 'count' => \Hop\Ui\Format::number($p['count']),
                                     'what' => $types[$p['type']] ?? __('an account change'),
-                                    'when' => $p['at'] ? \Hop\Ui\Format::date($p['at']->timezone(auth()->user()->timezone ?: config('app.timezone')), true) : __('time unknown'),
+                                    'when' => $p['at'] ? \Hop\Ui\Format::date($p['at']->timezone(\App\Support\LocalDate::zone(auth()->user())), true) : __('time unknown'),
                                 ]) }}
                                 {{ __('Check that :app is running and has the right secret.', ['app' => $p['app']]) }}
                                 @if (($p['waiting'] ?? 0) > 0)
@@ -27,7 +27,7 @@
                             @case('waiting')
                                 {{ __('Account changes that wait for :app: :count (last: :what, :when). The app is switched off or not fully connected. They are sent within a day after it is back.', [
                                     'app' => $p['app'], 'count' => \Hop\Ui\Format::number($p['count']), 'what' => $types[$p['type']] ?? __('an account change'),
-                                    'when' => $p['at'] ? \Hop\Ui\Format::date($p['at']->timezone(auth()->user()->timezone ?: config('app.timezone')), true) : __('time unknown'),
+                                    'when' => $p['at'] ? \Hop\Ui\Format::date($p['at']->timezone(\App\Support\LocalDate::zone(auth()->user())), true) : __('time unknown'),
                                 ]) }}
                                 @break
                             @case('not_registered')

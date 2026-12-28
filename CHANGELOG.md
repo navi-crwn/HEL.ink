@@ -111,6 +111,7 @@ Your email address, username and password are better protected, and one API key 
 - **Self-hosting, the scripts.** The commands they print can be copied when the folder has a space in its name, and install-family.sh finds apps in such a folder. start.sh and start-all.sh say so when an older copy still runs, where they used to start a second worker next to it. install-family.sh no longer picks a port that a program of another user, such as Docker, already has.
 - **Email addresses and formatted text.** The libraries that check email addresses and clean formatted text are updated. Faults in the old versions were reported on 28 December.
 - **Home page of a new hub.** A hub without apps no longer shows "0 apps", an empty list and a grey section about signing in to apps. A script error on that page is gone too.
+- **Dashboard, Account health.** The words of the × button no longer lie over the title when you point at it or reach it with the keyboard. The keyboard line in dialogs, on the × and around the first item of the sidebar is complete and clear.
 
 ## [1.7.0] - 2026-12-27 - A hub that lists only its own apps
 

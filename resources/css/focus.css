@@ -14,5 +14,9 @@
 :focus-visible { outline: 2px solid var(--hop-focus); outline-offset: 2px; }
 :is(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"], [type="color"]), select, textarea):focus-visible { outline-offset: -1px; border-color: var(--hop-focus); box-shadow: none; }
 :is([type="checkbox"], [type="radio"]):focus-visible { box-shadow: none; }
+/* The shared dialogs and reminder cards (hop-ui.css) take the line away and draw a pale glow in its place. */
+:root :is(.hop-btn, .hop-remind__hide):focus-visible { outline: 2px solid var(--hop-focus); outline-offset: 2px; box-shadow: none; }
+:root .hop-remind__hide:focus-visible { outline-offset: -2px; }
+:root .hop-dialog__input:focus-visible { border-color: var(--hop-focus); box-shadow: none; }
 /* In a row that scrolls sideways or a list that is cut off at its edge, the line is drawn inside. */
 .focus-inside:focus-visible, .focus-inside :focus-visible { outline-offset: -2px; }

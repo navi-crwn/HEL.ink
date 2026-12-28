@@ -39,7 +39,7 @@
     "Too many wrong passwords. Try again in :time, or set a new one with \"Forgot your password\".": "Too many wrong passwords. Try again in :time, or set a new one with \"Forgot your password\".",
     "That password is not correct.": "That password is not correct.",
     "Keep your old email address?": "Keep your old email address?",
-    "Your account is back on this address": "Your account is back on this address",
+    "Your account keeps this address": "Your account keeps this address",
     "This address is on another account": "This address is on another account",
     "This link no longer works": "This link no longer works",
     "Your HOP ID was moved away from :email.": "Your HOP ID was moved away from :email.",

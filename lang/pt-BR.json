@@ -39,7 +39,7 @@
     "Too many wrong passwords. Try again in :time, or set a new one with \"Forgot your password\".": "Senhas erradas demais. Tente de novo em :time ou crie uma nova com \"Esqueci minha senha\".",
     "That password is not correct.": "Essa senha não está correta.",
     "Keep your old email address?": "Manter seu e-mail antigo?",
-    "Your account is back on this address": "Sua conta voltou a usar este endereço",
+    "Your account keeps this address": "Sua conta mantém este endereço",
     "This address is on another account": "Este endereço está em outra conta",
     "This link no longer works": "Este link não funciona mais",
     "Your HOP ID was moved away from :email.": "Seu HOP ID deixou de usar :email.",

@@ -2,7 +2,7 @@
     @php
         $title = match ($state) {
             'ask' => __('Keep your old email address?'),
-            'done' => __('Your account is back on this address'),
+            'done' => __('Your account keeps this address'),
             'taken' => __('This address is on another account'),
             default => __('This link no longer works'),
         };

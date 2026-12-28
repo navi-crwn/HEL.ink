@@ -165,7 +165,7 @@ test('the old mailbox stops a change that waits: opening the page does nothing, 
 
     $this->get($url)->assertOk()->assertSee('Keep your old email address?')->assertHeader('X-Robots-Tag');
     expect(EmailChange::count())->toBe(1);
-    $this->post($url)->assertOk()->assertSee('Your account is back on this address');
+    $this->post($url)->assertOk()->assertSee('Your account keeps this address');
     app(DeferredCallbackCollection::class)->invoke();
     expect(EmailChange::count())->toBe(0)->and($user->fresh()->email)->toBe('owner@example.com')
         ->and(DB::table('sessions')->where('user_id', $user->id)->count())->toBe(0);

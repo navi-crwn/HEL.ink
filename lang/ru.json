@@ -39,7 +39,7 @@
     "Too many wrong passwords. Try again in :time, or set a new one with \"Forgot your password\".": "Слишком много неверных паролей. Подождите (:time) или задайте новый через «Забыли пароль».",
     "That password is not correct.": "Неверный пароль.",
     "Keep your old email address?": "Оставить прежний адрес?",
-    "Your account is back on this address": "Аккаунт снова привязан к этому адресу",
+    "Your account keeps this address": "Аккаунт остаётся на этом адресе",
     "This address is on another account": "Этот адрес занят другим аккаунтом",
     "This link no longer works": "Эта ссылка больше не действует",
     "Your HOP ID was moved away from :email.": "Ваш HOP ID перевели с :email на другой адрес.",

@@ -39,7 +39,7 @@
     "Too many wrong passwords. Try again in :time, or set a new one with \"Forgot your password\".": "错误密码次数过多。请在:time后重试，或通过“忘记密码”设置新密码。",
     "That password is not correct.": "密码不正确。",
     "Keep your old email address?": "保留原来的邮箱地址？",
-    "Your account is back on this address": "你的账户已恢复使用此地址",
+    "Your account keeps this address": "你的账户将继续使用此地址",
     "This address is on another account": "此地址已属于另一个账户",
     "This link no longer works": "此链接已失效",
     "Your HOP ID was moved away from :email.": "你的 HOP ID 已不再使用 :email。",

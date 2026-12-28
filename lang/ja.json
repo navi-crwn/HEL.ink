@@ -39,7 +39,7 @@
     "Too many wrong passwords. Try again in :time, or set a new one with \"Forgot your password\".": "パスワードの間違いが多すぎます。:time後にもう一度試すか、「パスワードを忘れた場合」から新しいパスワードを設定してください。",
     "That password is not correct.": "パスワードが正しくありません。",
     "Keep your old email address?": "元のメールアドレスのままにしますか？",
-    "Your account is back on this address": "アカウントのアドレスを元に戻しました",
+    "Your account keeps this address": "アカウントはこのアドレスのままです",
     "This address is on another account": "このアドレスは別のアカウントで使われています",
     "This link no longer works": "このリンクは無効になりました",
     "Your HOP ID was moved away from :email.": "HOP ID のアドレスが :email から別のものに変更されました。",

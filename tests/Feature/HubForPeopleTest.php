@@ -89,7 +89,7 @@ test('"Open" on the FileHop card goes to the app dashboard through SSO, not to t
 test('the FileHop card carries a fixed honest line in the number area', function () {
     HopApp::factory()->filehop()->create();
     $html = dashboardFor(hubUser());
-    expect($html)->toContain('Uploads')->toContain('Never')->toContain('Stored')->toContain('0 B')->not->toContain('Languages');
+    expect($html)->toContain('Converting')->toContain('On your device')->toContain('Stored')->toContain('0 B')->not->toContain('Languages');
 });
 
 test('the dashboard cards get a token frame, also in the bare bento grids and in the Clean style', function () {

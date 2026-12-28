@@ -1097,7 +1097,6 @@
     "Applies to every HOP app on this browser.": "このブラウザーのすべての HOP アプリに適用されます。",
     "Two-factor stays on for this account. If the authenticator is lost, the server owner can reset it with the hop:reset-2fa command.": "このアカウントでは2段階認証は有効のままです。認証アプリを紛失した場合は、サーバーの管理者が hop:reset-2fa コマンドでリセットできます。",
     "Open Imperium": "Imperium を開く",
-    "Uploads": "アップロード",
     "Never": "なし",
     "Two-factor is already on for this account.": "このアカウントでは2段階認証はすでに有効です。",
     "Stored": "保存済み",
@@ -1418,5 +1417,7 @@
     "Your :app account is ready.": ":app のアカウントができました。",
     "We recommend two-factor codes. You turn them on in Settings, under Two-factor.": "二要素認証コードの利用をおすすめします。設定の「二要素認証」で有効にできます。",
     "Open your dashboard": "ダッシュボードを開く",
-    "Questions? The <a href=\":url\">Help Center</a> has a short guide for every app.": "ご不明な点は、<a href=\":url\">ヘルプセンター</a>の各アプリの短いガイドをご覧ください。"
+    "Questions? The <a href=\":url\">Help Center</a> has a short guide for every app.": "ご不明な点は、<a href=\":url\">ヘルプセンター</a>の各アプリの短いガイドをご覧ください。",
+    "Converting": "変換",
+    "On your device": "お使いの端末で"
 }

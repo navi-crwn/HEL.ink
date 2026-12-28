@@ -1097,7 +1097,6 @@
     "Applies to every HOP app on this browser.": "Berlaku untuk semua aplikasi HOP di peramban ini.",
     "Two-factor stays on for this account. If the authenticator is lost, the server owner can reset it with the hop:reset-2fa command.": "Verifikasi dua langkah tetap aktif untuk akun ini. Jika aplikasi authenticator hilang, pemilik server dapat meresetnya dengan perintah hop:reset-2fa.",
     "Open Imperium": "Buka Imperium",
-    "Uploads": "Unggahan",
     "Never": "Tidak pernah",
     "Two-factor is already on for this account.": "Verifikasi dua langkah sudah aktif untuk akun ini.",
     "Stored": "Tersimpan",
@@ -1418,5 +1417,7 @@
     "Your :app account is ready.": "Akun :app Anda sudah siap.",
     "We recommend two-factor codes. You turn them on in Settings, under Two-factor.": "Kami menyarankan kode dua langkah. Aktifkan di Pengaturan, pada “Dua langkah”.",
     "Open your dashboard": "Buka dasbor Anda",
-    "Questions? The <a href=\":url\">Help Center</a> has a short guide for every app.": "Ada pertanyaan? <a href=\":url\">Pusat Bantuan</a> punya panduan singkat untuk setiap aplikasi."
+    "Questions? The <a href=\":url\">Help Center</a> has a short guide for every app.": "Ada pertanyaan? <a href=\":url\">Pusat Bantuan</a> punya panduan singkat untuk setiap aplikasi.",
+    "Converting": "Konversi",
+    "On your device": "Di perangkat Anda"
 }

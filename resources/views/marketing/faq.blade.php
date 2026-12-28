@@ -19,12 +19,24 @@
         {{-- Table of Contents Quick Links --}}
         <div class="flex flex-wrap gap-2 text-xs">
             <a href="#general" class="rounded-xl border border-slate-200 bg-white/80 px-3 py-1.5 font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-white/10 dark:bg-white/5 dark:text-white/80">{{ __('General & HOP ID') }}</a>
+            @if (\Hop\Ui\Apps::installed('linkhop'))
             <a href="#linkhop" class="rounded-xl border border-slate-200 bg-white/80 px-3 py-1.5 font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-white/10 dark:bg-white/5 dark:text-white/80">LinkHop</a>
+            @endif
+            @if (\Hop\Ui\Apps::installed('biohop'))
             <a href="#biohop" class="rounded-xl border border-slate-200 bg-white/80 px-3 py-1.5 font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-white/10 dark:bg-white/5 dark:text-white/80">BioHop</a>
+            @endif
+            @if (\Hop\Ui\Apps::installed('pixelhop'))
             <a href="#pixelhop" class="rounded-xl border border-slate-200 bg-white/80 px-3 py-1.5 font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-white/10 dark:bg-white/5 dark:text-white/80">PixelHop</a>
+            @endif
+            @if (\Hop\Ui\Apps::installed('notehop'))
             <a href="#notehop" class="rounded-xl border border-slate-200 bg-white/80 px-3 py-1.5 font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-white/10 dark:bg-white/5 dark:text-white/80">NoteHop</a>
+            @endif
+            @if (\Hop\Ui\Apps::installed('filehop'))
             <a href="#filehop" class="rounded-xl border border-slate-200 bg-white/80 px-3 py-1.5 font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-white/10 dark:bg-white/5 dark:text-white/80">FileHop</a>
+            @endif
+            @if (\Hop\Ui\Apps::installed('payhop'))
             <a href="#payhop" class="rounded-xl border border-slate-200 bg-white/80 px-3 py-1.5 font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-white/10 dark:bg-white/5 dark:text-white/80">PayHop</a>
+            @endif
         </div>
 
         {{-- Section 1: General & HOP ID --}}
@@ -66,7 +78,7 @@
 
                 <details class="{{ $card }}">
                     <summary class="cursor-pointer font-semibold text-slate-900 dark:text-white">{{ __('What languages does HOP support?') }}</summary>
-                    <p class="mt-3 text-sm leading-relaxed {{ $muted }}">{{ __('hel.ink and HOP ID are available in nine languages: English (default), Chinese (简体中文), German (Deutsch), Bahasa Indonesia, Japanese (日本語), Portuguese (Português do Brasil), Spanish (Español), French (Français), and Russian (Русский). Each app shows the languages it offers in its own language menu.') }}</p>
+                    <p class="mt-3 text-sm leading-relaxed {{ $muted }}">{{ hop_own_hosts(__('hel.ink and HOP ID are available in nine languages: English (default), Chinese (简体中文), German (Deutsch), Bahasa Indonesia, Japanese (日本語), Portuguese (Português do Brasil), Spanish (Español), French (Français), and Russian (Русский). Each app shows the languages it offers in its own language menu.')) }}</p>
                 </details>
 
                 <details class="{{ $card }}">
@@ -77,17 +89,18 @@
         </section>
 
         {{-- Section 2: LinkHop --}}
+        @if (\Hop\Ui\Apps::installed('linkhop'))
         <section id="linkhop" class="space-y-4 scroll-mt-24">
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-3">
                     <span class="h-3 w-3 rounded-full bg-indigo-500"></span>
                     <h2 class="text-xl font-bold text-slate-900 dark:text-white">LinkHop</h2>
                 </div>
-                <a href="https://link.hel.ink/faq" class="text-xs font-semibold text-indigo-600 underline underline-offset-2 dark:text-indigo-400">{{ __('Full LinkHop FAQ') }} &rarr;</a>
+                <a href="{{ hop_app_address('linkhop') }}/faq" class="text-xs font-semibold text-indigo-600 underline underline-offset-2 dark:text-indigo-400">{{ __('Full LinkHop FAQ') }} &rarr;</a>
             </div>
             <div class="space-y-3">
                 <details class="{{ $card }}">
-                    <summary class="cursor-pointer font-semibold text-slate-900 dark:text-white">{{ __('Why do short links live at hel.ink/l/{slug}?') }}</summary>
+                    <summary class="cursor-pointer font-semibold text-slate-900 dark:text-white">{{ hop_own_hosts(__('Why do short links live at hel.ink/l/{slug}?')) }}</summary>
                     <p class="mt-3 text-sm leading-relaxed {{ $muted }}">{{ __('LinkHop uses the /l/ prefix to cleanly isolate short links from bio pages (/b/) and hub marketing pages. Legacy short links without /l/ automatically redirect during the transition period.') }}</p>
                 </details>
                 <details class="{{ $card }}">
@@ -112,20 +125,22 @@
                 </details>
             </div>
         </section>
+        @endif
 
         {{-- Section 3: BioHop --}}
+        @if (\Hop\Ui\Apps::installed('biohop'))
         <section id="biohop" class="space-y-4 scroll-mt-24">
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-3">
                     <span class="h-3 w-3 rounded-full bg-purple-500"></span>
                     <h2 class="text-xl font-bold text-slate-900 dark:text-white">BioHop</h2>
                 </div>
-                <a href="https://bio.hel.ink/faq" class="text-xs font-semibold text-purple-700 underline underline-offset-2 dark:text-purple-400">{{ __('Full BioHop FAQ') }} &rarr;</a>
+                <a href="{{ hop_app_address('biohop') }}/faq" class="text-xs font-semibold text-purple-700 underline underline-offset-2 dark:text-purple-400">{{ __('Full BioHop FAQ') }} &rarr;</a>
             </div>
             <div class="space-y-3">
                 <details class="{{ $card }}">
-                    <summary class="cursor-pointer font-semibold text-slate-900 dark:text-white">{{ __('How do bio pages work at hel.ink/b/{slug}?') }}</summary>
-                    <p class="mt-3 text-sm leading-relaxed {{ $muted }}">{{ __('BioHop lets you build a personalized profile page under hel.ink/b/yourname to aggregate your links, social media handles, portfolio, media embeds, and contact details.') }}</p>
+                    <summary class="cursor-pointer font-semibold text-slate-900 dark:text-white">{{ hop_own_hosts(__('How do bio pages work at hel.ink/b/{slug}?')) }}</summary>
+                    <p class="mt-3 text-sm leading-relaxed {{ $muted }}">{{ hop_own_hosts(__('BioHop lets you build a personalized profile page under hel.ink/b/yourname to aggregate your links, social media handles, portfolio, media embeds, and contact details.')) }}</p>
                 </details>
                 <details class="{{ $card }}">
                     <summary class="cursor-pointer font-semibold text-slate-900 dark:text-white">{{ __('What types of blocks can I add to my bio page?') }}</summary>
@@ -145,25 +160,29 @@
                 </details>
             </div>
         </section>
+        @endif
 
         {{-- Section 4: PixelHop --}}
+        @if (\Hop\Ui\Apps::installed('pixelhop'))
         <section id="pixelhop" class="space-y-4 scroll-mt-24">
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-3">
                     <span class="h-3 w-3 rounded-full bg-cyan-500"></span>
                     <h2 class="text-xl font-bold text-slate-900 dark:text-white">PixelHop</h2>
                 </div>
-                <a href="https://pixel.hel.ink/faq" class="text-xs font-semibold text-cyan-700 underline underline-offset-2 dark:text-cyan-400">{{ __('Full PixelHop FAQ') }} &rarr;</a>
+                <a href="{{ hop_app_address('pixelhop') }}/faq" class="text-xs font-semibold text-cyan-700 underline underline-offset-2 dark:text-cyan-400">{{ __('Full PixelHop FAQ') }} &rarr;</a>
             </div>
             <div class="space-y-3">
                 <details class="{{ $card }}">
                     <summary class="cursor-pointer font-semibold text-slate-900 dark:text-white">{{ __('What media files can I host on PixelHop?') }}</summary>
                     <p class="mt-3 text-sm leading-relaxed {{ $muted }}">{{ __('PixelHop takes photos (JPG, PNG, WebP and GIF), videos (MP4, WebM and MOV) and PDF documents.') }}</p>
                 </details>
+                @if (\Hop\Ui\Apps::isProduction()) {{-- two hosts only on hel.ink --}}
                 <details class="{{ $card }}">
-                    <summary class="cursor-pointer font-semibold text-slate-900 dark:text-white">{{ __('What is the difference between pixel.hel.ink and p.hel.ink?') }}</summary>
-                    <p class="mt-3 text-sm leading-relaxed {{ $muted }}">{{ __('pixel.hel.ink is the application interface where you log in, upload, manage albums, and edit photos. p.hel.ink is the dedicated public content domain serving raw media and shared views (p.hel.ink/{slug}).') }}</p>
+                    <summary class="cursor-pointer font-semibold text-slate-900 dark:text-white">{{ hop_own_hosts(__('What is the difference between pixel.hel.ink and p.hel.ink?')) }}</summary>
+                    <p class="mt-3 text-sm leading-relaxed {{ $muted }}">{{ hop_own_hosts(__('pixel.hel.ink is the application interface where you log in, upload, manage albums, and edit photos. p.hel.ink is the dedicated public content domain serving raw media and shared views (p.hel.ink/{slug}).')) }}</p>
                 </details>
+                @endif
                 <details class="{{ $card }}">
                     <summary class="cursor-pointer font-semibold text-slate-900 dark:text-white">{{ __('Does PixelHop strip GPS location and EXIF metadata?') }}</summary>
                     <p class="mt-3 text-sm leading-relaxed {{ $muted }}">{{ __('Yes, from JPEG, PNG and WebP photos and from videos: the GPS location, the camera and its serial number, and details of the device are removed when you upload. GIFs are stored as they are, and a PDF keeps its document properties, so remove personal details from those yourself first.') }}</p>
@@ -178,15 +197,17 @@
                 </details>
             </div>
         </section>
+        @endif
 
         {{-- Section 5: NoteHop --}}
+        @if (\Hop\Ui\Apps::installed('notehop'))
         <section id="notehop" class="space-y-4 scroll-mt-24">
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-3">
                     <span class="h-3 w-3 rounded-full bg-emerald-500"></span>
                     <h2 class="text-xl font-bold text-slate-900 dark:text-white">NoteHop</h2>
                 </div>
-                <a href="https://note.hel.ink/faq" class="text-xs font-semibold text-emerald-700 underline underline-offset-2 dark:text-emerald-400">{{ __('Full NoteHop FAQ') }} &rarr;</a>
+                <a href="{{ hop_app_address('notehop') }}/faq" class="text-xs font-semibold text-emerald-700 underline underline-offset-2 dark:text-emerald-400">{{ __('Full NoteHop FAQ') }} &rarr;</a>
             </div>
             <div class="space-y-3">
                 <details class="{{ $card }}">
@@ -205,21 +226,25 @@
                     <summary class="cursor-pointer font-semibold text-slate-900 dark:text-white">{{ __('What are self-destructing and burn-after-reading notes?') }}</summary>
                     <p class="mt-3 text-sm leading-relaxed {{ $muted }}">{{ __('A note can delete itself after it was opened once, 3 times or 10 times, or after a time you choose, from 10 minutes to 30 days. Its text is gone at once after the last opening, its attachments within about ten minutes.') }}</p>
                 </details>
+                @if (\Hop\Ui\Apps::isProduction()) {{-- two hosts only on hel.ink --}}
                 <details class="{{ $card }}">
-                    <summary class="cursor-pointer font-semibold text-slate-900 dark:text-white">{{ __('What is the difference between note.hel.ink and n.hel.ink?') }}</summary>
-                    <p class="mt-3 text-sm leading-relaxed {{ $muted }}">{{ __('note.hel.ink is the web application where you write, view, and collaborate on notes. n.hel.ink is the lightweight short redirect domain that keeps URLs compact while preserving the cryptographic fragment (n.hel.ink/slug#k=...).') }}</p>
+                    <summary class="cursor-pointer font-semibold text-slate-900 dark:text-white">{{ hop_own_hosts(__('What is the difference between note.hel.ink and n.hel.ink?')) }}</summary>
+                    <p class="mt-3 text-sm leading-relaxed {{ $muted }}">{{ hop_own_hosts(__('note.hel.ink is the web application where you write, view, and collaborate on notes. n.hel.ink is the lightweight short redirect domain that keeps URLs compact while preserving the cryptographic fragment (n.hel.ink/slug#k=...).')) }}</p>
                 </details>
+                @endif
             </div>
         </section>
+        @endif
 
         {{-- Section 6: FileHop --}}
+        @if (\Hop\Ui\Apps::installed('filehop'))
         <section id="filehop" class="space-y-4 scroll-mt-24">
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-3">
                     <span class="h-3 w-3 rounded-full bg-amber-500"></span>
                     <h2 class="text-xl font-bold text-slate-900 dark:text-white">FileHop</h2>
                 </div>
-                <a href="https://file.hel.ink" class="text-xs font-semibold text-amber-700 underline underline-offset-2 dark:text-amber-400">{{ __('Open FileHop') }} &rarr;</a>
+                <a href="{{ hop_app_address('filehop') }}" class="text-xs font-semibold text-amber-700 underline underline-offset-2 dark:text-amber-400">{{ __('Open FileHop') }} &rarr;</a>
             </div>
             <div class="space-y-3">
                 <details class="{{ $card }}">
@@ -236,15 +261,17 @@
                 </details>
             </div>
         </section>
+        @endif
 
         {{-- Section 7: PayHop --}}
+        @if (\Hop\Ui\Apps::installed('payhop'))
         <section id="payhop" class="space-y-4 scroll-mt-24">
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-3">
                     <span class="h-3 w-3 rounded-full bg-teal-500"></span>
                     <h2 class="text-xl font-bold text-slate-900 dark:text-white">PayHop</h2>
                 </div>
-                <a href="https://pay.hel.ink" class="text-xs font-semibold text-teal-700 underline underline-offset-2 dark:text-teal-400">{{ __('Open PayHop') }} &rarr;</a>
+                <a href="{{ hop_app_address('payhop') }}" class="text-xs font-semibold text-teal-700 underline underline-offset-2 dark:text-teal-400">{{ __('Open PayHop') }} &rarr;</a>
             </div>
             <div class="space-y-3">
                 <details class="{{ $card }}">
@@ -265,6 +292,7 @@
                 </details>
             </div>
         </section>
+        @endif
 
         {{-- Footer Help Link --}}
         <div class="rounded-2xl border border-slate-200/80 bg-slate-100/50 p-6 text-center text-sm dark:border-white/10 dark:bg-white/5">

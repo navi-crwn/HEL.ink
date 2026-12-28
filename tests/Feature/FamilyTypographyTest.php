@@ -15,6 +15,7 @@ test('hub pages load the HOP family fonts from hel.ink, not a font CDN', functio
 });
 
 test('the home page shows each app with its official mark and the interactive identity', function () {
+    wholeFamilyInstalled();
     $html = $this->get('/')->assertOk()->getContent();
 
     expect($html)->toContain('https://hel.ink/hop-assets/v9/apps/biohop/mark.svg')

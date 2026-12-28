@@ -49,6 +49,6 @@
         </form>
     </div>
     <div class="mt-6 text-xs text-center text-gray-600 dark:text-gray-400">
-        <p>{!! __('Check your inbox and spam folder for the verification email from :sender.', ['sender' => '<strong>no-reply@hel.ink</strong>']) !!}</p>
+        <p>{!! __('Check your inbox and spam folder for the verification email from :sender.', ['sender' => '<strong>'.e(config('mail.from.address')).'</strong>']) !!}</p>
     </div>
 </x-guest-layout>

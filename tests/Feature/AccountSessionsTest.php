@@ -244,3 +244,15 @@ test('ending sessions can keep one: the session of the request that asked', func
     expect($deleted)->toBe(2)->and(DB::table('sessions')->where('user_id', $user->id)->pluck('id')->all())->toBe([$keep]);
     expect(revokedEvents())->toBe(2);
 });
+
+test('a recovery code opens one session, also when a second request read the account before it was used', function () {
+    $user = User::factory()->create();
+    $user->forceFill(['two_factor_secret' => encrypt('ABCDEFGHIJKLMNOP'), 'two_factor_recovery_codes' => encrypt(json_encode(['AAAAAAAAAA', 'BBBBBBBBBB'])), 'two_factor_confirmed_at' => now()])->save();
+    $early = User::find($user->id); // what a request holds that began at the same moment
+    $this->actingAs($user)->post('/two-factor-challenge', ['code' => 'AAAAAAAAAA'])->assertSessionHasNoErrors();
+    expect(User::find($user->id)->recoveryCodes())->toBe(['BBBBBBBBBB']);
+
+    $this->flushSession();
+    $this->actingAs($early)->post('/two-factor-challenge', ['code' => 'AAAAAAAAAA'])->assertSessionHasErrors('code');
+    expect(session('2fa_verified'))->toBeNull()->and(User::find($user->id)->recoveryCodes())->toBe(['BBBBBBBBBB']);
+});

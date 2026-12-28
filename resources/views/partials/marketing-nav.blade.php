@@ -16,7 +16,7 @@
         ['label' => __('Privacy'), 'href' => route('privacy')],
         ['label' => 'GitHub', 'href' => 'https://github.com/navi-crwn/HEL.ink'],
     ];
-    $family = \Hop\Ui\Assets::family('hub');
+    $family = \Hop\Ui\Apps::family('hub'); // the apps of this install, at its own addresses
     $loginUrl = hub_url('login');
     $registerUrl = hub_url('register');
     $dashboardUrl = hub_url('dashboard');

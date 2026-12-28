@@ -9,6 +9,7 @@ use App\Http\Middleware\EnsureTwoFactorAuthenticated;
 use App\Http\Middleware\KeepSettingsTab;
 use App\Http\Middleware\NoStoreWhenSignedIn;
 use App\Http\Middleware\ProtectPermanentSuperadmin;
+use App\Http\Middleware\PublicPagesWithoutDatabase;
 use App\Http\Middleware\RemoveWwwPrefix;
 use App\Http\Middleware\RequireHopAdminClient;
 use App\Http\Middleware\SetLocale;
@@ -34,7 +35,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->prepend(RemoveWwwPrefix::class);
         // First in the group: CSRF, throttle and route-binding failures must render in the visitor's language.
-        $middleware->prependToGroup('web', SetLocale::class);
+        // PublicPagesWithoutDatabase has to come before the session.
+        $middleware->prependToGroup('web', [SetLocale::class, PublicPagesWithoutDatabase::class]);
         $middleware->appendToGroup('web', [
             AutoLogout::class,
             CheckSuspended::class,

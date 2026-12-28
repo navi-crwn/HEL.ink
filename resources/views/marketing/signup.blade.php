@@ -4,7 +4,7 @@
         <div class="mt-6 space-y-4 text-slate-700 dark:text-white/80">
             <p>{{ __('One free HOP ID opens every app. It takes a minute.') }}</p>
             <ol class="list-decimal space-y-2 ps-5">
-                <li>{!! __('Open <a class="underline" href=":url">hub.hel.ink/register</a>.', ['url' => hub_url('register')]) !!}</li>
+                <li>{!! hop_own_hosts(__('Open <a class="underline" href=":url">hub.hel.ink/register</a>.', ['url' => hub_url('register')])) !!}</li>
                 <li>{{ __('Sign up with your email and a password, or continue with Google.') }}</li>
                 <li>{{ __('Confirm your email address with the link we send.') }}</li>
                 <li>{!! __('Recommended: turn on two-factor codes in <strong>Settings → Two-factor</strong>.') !!}</li>

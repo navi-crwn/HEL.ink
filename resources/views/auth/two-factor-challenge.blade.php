@@ -5,10 +5,11 @@
     </div>
     <form method="POST" action="{{ route('two-factor.verify') }}">
         @csrf
-        {{-- A code is short: the field is too (the recovery codes are ten characters). --}}
+        {{-- A code is short: the field is too (the recovery codes are ten characters). Recovery codes have letters, so no
+             number pad (inputmode="numeric"): on a phone they could not be typed. --}}
         <div class="field-short">
             <x-input-label for="code" :value="__('Code')" />
-            <x-text-input id="code" type="text" name="code" required autofocus autocomplete="one-time-code" inputmode="numeric" />
+            <x-text-input id="code" type="text" name="code" required autofocus autocomplete="one-time-code" autocapitalize="characters" autocorrect="off" spellcheck="false" />
             <x-input-error :messages="$errors->get('code')" class="mt-2" />
         </div>
         <div class="mt-4 flex flex-wrap items-center justify-between gap-2">

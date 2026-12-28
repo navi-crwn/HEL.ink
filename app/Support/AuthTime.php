@@ -19,10 +19,11 @@ final class AuthTime
     /**
      * A real sign-in (password, Google) that still has the second factor to go: the stamp is set when the code is
      * accepted, and only then. A session that was restored by a "remember me" cookie has no such mark, so a code
-     * alone never gives a fresh stamp.
+     * alone never gives a fresh stamp. A code given earlier in this session, for another account, does not count.
      */
     public static function awaitSecondFactor(): void
     {
+        session()->forget('2fa_verified');
         session()->put('auth_time_pending', true);
     }
 

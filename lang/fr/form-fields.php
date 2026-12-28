@@ -1,0 +1,46 @@
+<?php
+
+// What this app calls its form fields in a message (names), and the messages written for one field (messages).
+// tests/Feature/FormMessagesTest.php fails when a validated field has no name here.
+return [
+    'names' => [
+        'accept' => 'Conditions d’utilisation',
+        'app_slug' => 'Application',
+        'avatar' => 'Photo de profil',
+        'bio' => 'Bio',
+        'body' => 'Message',
+        'code' => 'Code',
+        'current_password' => 'Mot de passe actuel',
+        'email' => 'E-mail',
+        'expires_at' => 'Masquer après',
+        'expires_in' => 'Expiration',
+        'grant' => 'Changement de rôle',
+        'kind' => 'Type',
+        'level' => 'Niveau',
+        'location' => 'Lieu',
+        'message' => 'Message',
+        'name' => 'Nom',
+        'password' => 'Mot de passe',
+        'published_at' => 'Date de publication',
+        'role' => 'Rôle',
+        'scopes' => 'Portées',
+        'scopes.*' => 'Portées',
+        'show_owner' => 'Affichage du propriétaire',
+        'slug' => 'Application',
+        'status' => 'État',
+        'terms_version' => 'Version des conditions',
+        'title' => 'Titre',
+        'token' => 'Lien de réinitialisation',
+        'tos_accepted' => 'Conditions d’utilisation',
+        'url' => 'Adresse',
+        'username' => 'Nom d’utilisateur',
+        'website' => 'Site web',
+    ],
+    'messages' => [
+        'avatar.required' => 'Choisissez une image.',
+        'code.size' => 'Saisissez les 6 chiffres de votre application d’authentification.',
+        'expires_at.after' => 'Cette date doit être postérieure à la publication.',
+        'tos_accepted.accepted' => 'Cochez la case pour accepter les Conditions d’utilisation.',
+        'tos_accepted.required' => 'Cochez la case pour accepter les Conditions d’utilisation.',
+    ],
+];

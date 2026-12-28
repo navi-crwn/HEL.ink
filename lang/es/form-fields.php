@@ -1,0 +1,46 @@
+<?php
+
+// What this app calls its form fields in a message (names), and the messages written for one field (messages).
+// tests/Feature/FormMessagesTest.php fails when a validated field has no name here.
+return [
+    'names' => [
+        'accept' => 'Términos del servicio',
+        'app_slug' => 'App',
+        'avatar' => 'Foto de perfil',
+        'bio' => 'Biografía',
+        'body' => 'Mensaje',
+        'code' => 'Código',
+        'current_password' => 'Contraseña actual',
+        'email' => 'Correo electrónico',
+        'expires_at' => 'Ocultar después de',
+        'expires_in' => 'Caducidad',
+        'grant' => 'Cambio de rol',
+        'kind' => 'Tipo',
+        'level' => 'Nivel',
+        'location' => 'Ubicación',
+        'message' => 'Mensaje',
+        'name' => 'Nombre',
+        'password' => 'Contraseña',
+        'published_at' => 'Fecha de publicación',
+        'role' => 'Rol',
+        'scopes' => 'Ámbitos',
+        'scopes.*' => 'Ámbitos',
+        'show_owner' => 'Mostrar propietario',
+        'slug' => 'App',
+        'status' => 'Estado',
+        'terms_version' => 'Versión de los términos',
+        'title' => 'Título',
+        'token' => 'Enlace de restablecimiento',
+        'tos_accepted' => 'Términos del servicio',
+        'url' => 'Dirección',
+        'username' => 'Nombre de usuario',
+        'website' => 'Sitio web',
+    ],
+    'messages' => [
+        'avatar.required' => 'Elige una imagen.',
+        'code.size' => 'Introduce los 6 dígitos de tu app de autenticación.',
+        'expires_at.after' => 'Esta fecha debe ser posterior a la de publicación.',
+        'tos_accepted.accepted' => 'Marca la casilla para aceptar los Términos del servicio.',
+        'tos_accepted.required' => 'Marca la casilla para aceptar los Términos del servicio.',
+    ],
+];

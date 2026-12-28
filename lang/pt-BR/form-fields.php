@@ -1,0 +1,46 @@
+<?php
+
+// What this app calls its form fields in a message (names), and the messages written for one field (messages).
+// tests/Feature/FormMessagesTest.php fails when a validated field has no name here.
+return [
+    'names' => [
+        'accept' => 'Termos de Serviço',
+        'app_slug' => 'App',
+        'avatar' => 'Foto do perfil',
+        'bio' => 'Bio',
+        'body' => 'Mensagem',
+        'code' => 'Código',
+        'current_password' => 'Senha atual',
+        'email' => 'E-mail',
+        'expires_at' => 'Ocultar depois de',
+        'expires_in' => 'Validade',
+        'grant' => 'Mudança de função',
+        'kind' => 'Tipo',
+        'level' => 'Nível',
+        'location' => 'Localização',
+        'message' => 'Mensagem',
+        'name' => 'Nome',
+        'password' => 'Senha',
+        'published_at' => 'Data de publicação',
+        'role' => 'Função',
+        'scopes' => 'Escopos',
+        'scopes.*' => 'Escopos',
+        'show_owner' => 'Exibição do proprietário',
+        'slug' => 'App',
+        'status' => 'Status',
+        'terms_version' => 'Versão dos termos',
+        'title' => 'Título',
+        'token' => 'Link de redefinição',
+        'tos_accepted' => 'Termos de Serviço',
+        'url' => 'Endereço',
+        'username' => 'Nome de usuário',
+        'website' => 'Site',
+    ],
+    'messages' => [
+        'avatar.required' => 'Escolha uma imagem.',
+        'code.size' => 'Digite os 6 números do seu app autenticador.',
+        'expires_at.after' => 'Esta data precisa ser depois da publicação.',
+        'tos_accepted.accepted' => 'Marque a caixa para aceitar os Termos de Serviço.',
+        'tos_accepted.required' => 'Marque a caixa para aceitar os Termos de Serviço.',
+    ],
+];

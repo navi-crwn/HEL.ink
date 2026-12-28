@@ -32,7 +32,7 @@ test('an unknown zone in the account counts as none, also on the pages of an adm
         $this->get($page)->assertOk()->assertSee('hop-timezone-save');
     }
     $this->putJson('/settings/timezone', ['timezone' => 'asia/calcutta', 'detected' => true])->assertNoContent();
-    expect($owner->refresh()->timezone)->toBe('Asia/Calcutta')->and(LocalDate::zones('Asia/Calcutta')['Asia/Calcutta'])->toBe('Asia/Calcutta (UTC+05:30)');
+    expect($owner->refresh()->timezone)->toBe('Asia/Kolkata')->and(LocalDate::zones('Asia/Kolkata')['Asia/Kolkata'])->toBe('Asia/Kolkata (UTC+05:30)');
 });
 
 test('a permanent superadmin can set the zone too, though the rest of the account is read-only', function () {

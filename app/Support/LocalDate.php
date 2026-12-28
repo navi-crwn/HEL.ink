@@ -27,9 +27,22 @@ final class LocalDate
         return $at?->copy()->setTimezone($reader ? self::zone($reader) : (string) config('app.timezone'));
     }
 
-    /** The name of a zone as the list of zones writes it (older names such as Asia/Calcutta count), or null. */
+    /** Older names that browsers still send, and that PHP on Ubuntu and Debian does not know without the package tzdata-legacy. */
+    private const RENAMED_ZONES = [
+        'africa/asmera' => 'Africa/Asmara', 'america/buenos_aires' => 'America/Argentina/Buenos_Aires',
+        'america/catamarca' => 'America/Argentina/Catamarca', 'america/coral_harbour' => 'America/Atikokan',
+        'america/cordoba' => 'America/Argentina/Cordoba', 'america/godthab' => 'America/Nuuk',
+        'america/indianapolis' => 'America/Indiana/Indianapolis', 'america/jujuy' => 'America/Argentina/Jujuy',
+        'america/louisville' => 'America/Kentucky/Louisville', 'america/mendoza' => 'America/Argentina/Mendoza',
+        'asia/calcutta' => 'Asia/Kolkata', 'asia/katmandu' => 'Asia/Kathmandu', 'asia/rangoon' => 'Asia/Yangon',
+        'asia/saigon' => 'Asia/Ho_Chi_Minh', 'atlantic/faeroe' => 'Atlantic/Faroe', 'europe/kiev' => 'Europe/Kyiv',
+        'pacific/enderbury' => 'Pacific/Kanton', 'pacific/ponape' => 'Pacific/Pohnpei', 'pacific/truk' => 'Pacific/Chuuk',
+    ];
+
+    /** The name of a zone as the list of zones writes it, today's name for an older one (Asia/Calcutta), or null. */
     public static function knownZone(string $name): ?string
     {
+        $name = self::RENAMED_ZONES[strtolower($name)] ?? $name;
         foreach (\DateTimeZone::listIdentifiers(\DateTimeZone::ALL_WITH_BC) as $zone) {
             if (strcasecmp($zone, $name) === 0) {
                 return $zone;

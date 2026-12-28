@@ -84,6 +84,7 @@ Your email address, username and password are better protected, and one API key 
 - **Password and email changes.** The window in which you change your password, email address or two-factor stays signed in. When LinkHop or BioHop runs beside the hub, it was signed out a moment later, and a sign-in made after signing out could end by itself.
 - **Sign in and sign-up.** The Show buttons beside the password fields can be reached with the keyboard.
 - **Self-hosting on a plain http address.** A hub at home that you open by its name or IP address over http shows its styles, and its menus work. The page asked for them over https, where nothing answered.
+- **Self-hosting, one database for several apps.** A suspension, a deletion or a sign-out reaches every app within seconds again. The hub, LinkHop and BioHop took jobs from the same queue, so one app often picked up a message it could not read. The hub has its own queue now ("hub", DB_QUEUE), and update.sh moves what was waiting. If your worker runs with --queue=default, change that to --queue=hub.
 
 ## [1.7.0] - 2026-12-27 - A hub that lists only its own apps
 

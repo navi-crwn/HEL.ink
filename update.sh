@@ -296,12 +296,19 @@ begin 1 "fetching the new version";   step "Fetching the new version" git pull -
 begin 2 "installing PHP packages";    step "PHP packages (composer)" composer_run install --no-dev --optimize-autoloader --no-interaction --no-progress
 begin 3 "installing front-end packages"; step "Front end (npm)" npm ci --no-audit --no-fund --loglevel=error
 begin 4 "building the front end";     step "Building the front end" npm run build --silent
+# The hub, LinkHop and BioHop share one jobs table. Older installs all used the queue "default", so one app's worker took
+# the jobs of another; now each app has its own.
+NEW_QUEUE=0
+if [ "$DRY" = 0 ] && [ -z "$(get_env .env DB_QUEUE)" ]; then
+  set_env .env DB_QUEUE hub && NEW_QUEUE=1 && ok "Set DB_QUEUE=hub in .env"
+fi
 begin 5 "running the migrations";     step "Updating the database tables" "$PHP_BIN" artisan migrate --force
 begin 5 "registering the apps";       step "Registering the apps at the hub" "$PHP_BIN" artisan db:seed --class='Database\Seeders\HopAppsSeeder' --force
 begin 6 "linking the storage folder"; step "Linking the storage folder" "$PHP_BIN" artisan storage:link --force
 begin 7 "refreshing caches";          step "Clearing and warming caches" "$PHP_BIN" artisan optimize:clear
                                       step "Warming caches" "$PHP_BIN" artisan optimize
 begin 8 "restarting queue workers";   step "Telling queue workers to restart" "$PHP_BIN" artisan queue:restart
+begin 8 "moving waiting jobs";        step "Taking over jobs that wait in the old queue" "$PHP_BIN" artisan queue:claim
 begin 8 "bringing the site up"
 [ "$DRY" = 1 ] || "$PHP_BIN" artisan up || die "The update itself worked, but the site could not leave maintenance mode. Run:  $PHP_BIN artisan up"
 STAGE=9
@@ -310,6 +317,7 @@ hdr "Done"
 ok "HEL.ink updated: $BEFORE → $AFTER"
 [ "$DRY" = 1 ] || "$PHP_BIN" artisan hop:apps 2>/dev/null || true
 say "  If it runs as a service (systemd, supervisor), restart it. With ./start.sh, stop it (Ctrl+C) and start it again."
+if [ "$NEW_QUEUE" = 1 ]; then say "  The hub's jobs are now in the queue \"hub\". If your service runs queue:work with --queue=default, change that to --queue=hub."; fi
 
 }
 main "$@"; exit $?

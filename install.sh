@@ -325,6 +325,7 @@ if [ "$KEEP_ENV" = 0 ] && [ "$DRY" = 0 ]; then
   [ -n "$MAIL_HOST" ] || set_env .env MAIL_FROM_ADDRESS "${ADMIN:-hello@example.com}"
   set_env .env WATCH_ALERT_EMAIL "${ADMIN:-}"
   set_env .env DB_MIGRATIONS_TABLE migrations_hub
+  set_env .env DB_QUEUE hub   # its own queue: LinkHop and BioHop use the same jobs table
 
   if [ "$DB" = sqlite ]; then
     [ -n "$DB_PATH" ] || DB_PATH="$DIR/database/database.sqlite"

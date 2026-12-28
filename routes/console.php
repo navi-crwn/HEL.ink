@@ -7,6 +7,8 @@ use Illuminate\Support\Facades\Schedule;
 // The watchdog: every app's /up each minute, alerts after three failures in a row.
 Schedule::command('hop:watch')->everyMinute()->withoutOverlapping(5)->runInBackground();
 Schedule::job(new QueueHeartbeat)->everyTwoMinutes();
+// Jobs that were waiting in the queue all HOP apps used to share, after an update from a version that still used it.
+Schedule::command('queue:claim')->everyTenMinutes()->withoutOverlapping(10);
 // Laravel housekeeping on the shared tables the hub owns.
 Schedule::command('auth:clear-resets')->daily()->withoutOverlapping(30);
 // Activity and sign-in records are deleted after 90 days (the privacy page says so), failed background jobs after 30.

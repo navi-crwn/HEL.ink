@@ -16,11 +16,49 @@ final class LocalDate
     /** The person's timezone, or the hub's when none or an unknown one is saved. */
     public static function zone(User $user): string
     {
-        try {
-            return (new \DateTimeZone((string) $user->timezone))->getName();
-        } catch (\Throwable) {
-            return (string) config('app.timezone');
+        return self::knownZone((string) $user->timezone) ?? (string) config('app.timezone');
+    }
+
+    /** The name of a zone as the list of zones writes it (older names such as Asia/Calcutta count), or null. */
+    public static function knownZone(string $name): ?string
+    {
+        foreach (\DateTimeZone::listIdentifiers(\DateTimeZone::ALL_WITH_BC) as $zone) {
+            if (strcasecmp($zone, $name) === 0) {
+                return $zone;
+            }
         }
+
+        return null;
+    }
+
+    /** Keep the zone of the person's browser, as long as the account has none. A zone the person chose stays. */
+    public static function rememberZone(User $user, ?string $zone): void
+    {
+        if ($zone !== null && self::knownZone((string) $user->timezone) === null) {
+            $user->forceFill(['timezone' => $zone])->save();
+        }
+    }
+
+    /**
+     * The zones to choose from, with their distance to UTC today: "Asia/Jakarta (UTC+07:00)".
+     *
+     * @return array<string, string>
+     */
+    public static function zones(string $current): array
+    {
+        $names = \DateTimeZone::listIdentifiers();
+        if (! in_array($current, $names, true)) {
+            $names[] = $current;
+            sort($names);
+        }
+
+        return array_combine($names, array_map(fn (string $name) => str_replace('_', ' ', $name).' ('.self::offset($name).')', $names));
+    }
+
+    /** "UTC+07:00": how far a zone is from UTC now. */
+    public static function offset(string $zone): string
+    {
+        return 'UTC'.now($zone)->format('P');
     }
 
     /** The day alone: "January 4, 2027". */

@@ -11,7 +11,9 @@
         <div class="field-narrow"><label class="label" for="a-app">{{ __('App') }}</label><select id="a-app" name="app_slug" class="input"><option value="">{{ __('All apps') }}</option>@foreach ($apps as $app)<option value="{{ $app->slug }}" @selected(old('app_slug') === $app->slug)>{{ $app->name }}</option>@endforeach</select></div>
         <div class="field-datetime"><label class="label" for="a-pub">{{ __('When to publish (leave empty to keep as draft)') }}</label><input id="a-pub" type="datetime-local" name="published_at" class="input" value="{{ \App\Support\Input::text(old('published_at')) }}"></div>
         <div class="field-datetime"><label class="label" for="a-exp">{{ __('Hide after') }}</label><input id="a-exp" type="datetime-local" name="expires_at" class="input" value="{{ \App\Support\Input::text(old('expires_at')) }}" @error('expires_at') aria-invalid="true" @enderror></div>
-        <p class="help md:col-span-2">{{ __('Times are in your timezone, :zone.', ['zone' => $tz.' (UTC'.now($tz)->format('P').')']) }}</p>
+        {{-- The form sends the zone it names. Without a saved one that is the browser's (resources/js/time-zone.js). --}}
+        <input type="hidden" name="timezone" value="{{ $tz }}" data-browser-zone>
+        <p class="help md:col-span-2" data-browser-zone="{{ __('Times are in your timezone, :zone.', ['zone' => '{zone}']) }}">{{ __('Times are in your timezone, :zone.', ['zone' => $tz.' ('.\App\Support\LocalDate::offset($tz).')']) }} <a href="{{ route('settings') }}#account" class="underline">{{ __('Change') }}</a></p>
         <div class="flex items-center gap-3 md:col-span-2"><label class="flex items-center gap-2 text-sm text-muted"><input type="checkbox" name="publish_now" value="1" @checked(old('publish_now'))> {{ __('Publish now') }}</label><button class="btn-primary ml-auto">{{ __('Save') }}</button></div>
     </form>
     <div class="glass divide-glass rounded-2xl">

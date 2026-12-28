@@ -1310,5 +1310,11 @@
     "Rate limits on sign-in, sign-up and password reset.": "Rate limits on sign-in, sign-up and password reset.",
     ":app user guide": ":app user guide",
     "The end has to be in the future and after the start.": "The end has to be in the future and after the start.",
-    "Times are in your timezone, :zone.": "Times are in your timezone, :zone."
+    "Times are in your timezone, :zone.": "Times are in your timezone, :zone.",
+    "Time zone": "Time zone",
+    "Change": "Change",
+    "Time zone saved.": "Time zone saved.",
+    "Choose a time zone from the list.": "Choose a time zone from the list.",
+    "Your sign-ins, activity and announcements show their times in this zone. The first time, the hub takes it from your browser.": "Your sign-ins, activity and announcements show their times in this zone. The first time, the hub takes it from your browser.",
+    "We also store your time zone, so the hub can show your sign-ins and activity in your local time. Your browser tells us the zone, and you can change it in Settings.": "We also store your time zone, so the hub can show your sign-ins and activity in your local time. Your browser tells us the zone, and you can change it in Settings."
 }

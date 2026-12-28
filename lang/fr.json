@@ -1310,5 +1310,11 @@
     "Rate limits on sign-in, sign-up and password reset.": "Un nombre limité d’essais pour la connexion, l’inscription et la réinitialisation du mot de passe.",
     ":app user guide": "Guide de :app",
     "The end has to be in the future and after the start.": "La fin doit être dans le futur et après le début.",
-    "Times are in your timezone, :zone.": "Les heures sont dans votre fuseau horaire, :zone."
+    "Times are in your timezone, :zone.": "Les heures sont dans votre fuseau horaire, :zone.",
+    "Time zone": "Fuseau horaire",
+    "Change": "Modifier",
+    "Time zone saved.": "Fuseau horaire enregistré.",
+    "Choose a time zone from the list.": "Choisissez un fuseau horaire dans la liste.",
+    "Your sign-ins, activity and announcements show their times in this zone. The first time, the hub takes it from your browser.": "Les heures de vos connexions, de votre activité et des annonces sont affichées dans ce fuseau. La première fois, le hub reprend celui de votre navigateur.",
+    "We also store your time zone, so the hub can show your sign-ins and activity in your local time. Your browser tells us the zone, and you can change it in Settings.": "Nous enregistrons aussi votre fuseau horaire, pour que le hub puisse afficher vos connexions et votre activité à votre heure locale. Votre navigateur nous l’indique, et vous pouvez le modifier dans les Paramètres."
 }

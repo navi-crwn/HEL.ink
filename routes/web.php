@@ -20,6 +20,7 @@ use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\SsoController;
 use App\Http\Controllers\StatsController;
 use App\Http\Controllers\StatusController;
+use App\Http\Controllers\TimeZoneController;
 use App\Http\Controllers\TwoFactorController;
 use App\Http\Middleware\AutoLogout;
 use App\Http\Middleware\CheckSuspended;
@@ -156,6 +157,7 @@ Route::domain(config('hop.hub_host'))->group(function () use ($marketing) {
         Route::delete('/profile/avatar', [ProfileController::class, 'destroyAvatar'])->name('profile.avatar.destroy');
         Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
         Route::get('/settings', [SettingsController::class, 'index'])->name('settings');
+        Route::put('/settings/timezone', [TimeZoneController::class, 'update'])->middleware('throttle:30,1,timezone')->name('settings.timezone');
         Route::post('/settings/export-account', [SettingsController::class, 'exportAccount'])->middleware('throttle:5,1,export-account')->name('settings.export.account');
         Route::post('/settings/2fa/enable', [TwoFactorController::class, 'enable'])->middleware('settings.tab:2fa')->name('settings.2fa.enable');
         Route::post('/settings/2fa/confirm', [TwoFactorController::class, 'confirm'])->middleware('settings.tab:2fa')->name('settings.2fa.confirm');

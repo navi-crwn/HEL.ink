@@ -1310,5 +1310,11 @@
     "Rate limits on sign-in, sign-up and password reset.": "Ограничение числа попыток входа, регистрации и сброса пароля.",
     ":app user guide": "Руководство по :app",
     "The end has to be in the future and after the start.": "Окончание должно быть в будущем и позже начала.",
-    "Times are in your timezone, :zone.": "Время указано в вашем часовом поясе, :zone."
+    "Times are in your timezone, :zone.": "Время указано в вашем часовом поясе, :zone.",
+    "Time zone": "Часовой пояс",
+    "Change": "Изменить",
+    "Time zone saved.": "Часовой пояс сохранён.",
+    "Choose a time zone from the list.": "Выберите часовой пояс из списка.",
+    "Your sign-ins, activity and announcements show their times in this zone. The first time, the hub takes it from your browser.": "Время входов, действий и объявлений показывается в этом часовом поясе. В первый раз хаб берёт его из вашего браузера.",
+    "We also store your time zone, so the hub can show your sign-ins and activity in your local time. Your browser tells us the zone, and you can change it in Settings.": "Мы также храним ваш часовой пояс, чтобы хаб показывал входы и действия по вашему местному времени. Его сообщает браузер, а изменить его можно в настройках."
 }

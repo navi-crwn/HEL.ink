@@ -642,6 +642,10 @@
                     @empty
                         <p class="text-sm text-muted">{{ __('No sign-ins recorded yet.') }}</p>
                     @endforelse
+                    {{-- The licence of the DB-IP Lite file asks for this link where its places are shown. --}}
+                    @if ($loginHistories->contains(fn ($h) => $h->country !== null) && is_file((string) config('services.geolite.city_db')))
+                        <p class="text-xs text-muted"><a href="https://db-ip.com" target="_blank" rel="noopener" class="underline">IP Geolocation by DB-IP</a></p>
+                    @endif
                     {{-- Opening an app through the hub is a hand-off, not a new sign-in: kept in its own folded list so it never hides the sign-ins above. --}}
                     @if ($appSignIns->isNotEmpty())
                         <details class="glass-inset rounded-xl">

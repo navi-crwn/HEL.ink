@@ -38,7 +38,7 @@ class ProxyDetectionService
 
     public function detect(string $ip): array
     {
-        $cacheKey = "proxy:detection:{$ip}";
+        $cacheKey = 'proxy:detection:'.hash_hmac('sha256', $ip, (string) config('app.key'));
         $cached = Cache::get($cacheKey);
         if ($cached !== null) {
             return $cached;

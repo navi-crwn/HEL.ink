@@ -6,8 +6,8 @@ use GeoIp2\Database\Reader;
 
 /**
  * Offline lookups from local .mmdb files (DB-IP Lite or MaxMind GeoLite2).
- * No quota, no latency, visitor IPs never leave the server.
- * Files are downloaded by `php artisan geolite:update`.
+ * No quota, no latency, and the address never leaves the server. LinkHop downloads such files every week
+ * (`php artisan geolite:update`); the hub reads its own copy or LinkHop's (GEOLITE_CITY_DB, or a symbolic link).
  */
 class LocalMmdbProvider extends BaseGeoIpProvider
 {

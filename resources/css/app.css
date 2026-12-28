@@ -563,6 +563,8 @@ html.drawer-open { overflow: hidden; }
 .dash-grid { --hb-gap: 16px; gap: 16px; }
 /* From 1100 px the grid has 60 columns, so 59 gaps: 16 px each need 944 px, more than the 788 px beside the sidebar. */
 @media (min-width: 1100px) and (max-width: 1279px) { .dash-grid { column-gap: 12px; } }
+/* The same 59 gaps in a text column of 720 px (Usage tiers): 12 px need 708 px, the shared 14 px need 826 px. */
+.hop-bento.bento-narrow { column-gap: 12px; }
 /* The app cards: equal columns (three on a wide screen), so five apps are 3 + 2 of the same width. */
 .dash-apps { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17.5rem), 1fr)); }
 .dash-apps > * { min-width: 0; }

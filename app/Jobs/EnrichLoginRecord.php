@@ -13,9 +13,10 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Adds the place and the proxy check to a sign-in that LoginRecorder already wrote. The GeoIP and
- * proxy lookups call outside services, so they run on the queue and never hold up a sign-in. If
- * they all fail the row stays as it was: who, from which address, with which browser, and how.
+ * Adds the place and the proxy check to a sign-in that LoginRecorder already wrote. The place
+ * comes from a file on this server; outside services are asked only when the operator switched them
+ * on (OutsideLookups), so this runs on the queue and never holds up a sign-in. Without the file the
+ * row stays as it was: who, from which address, with which browser, and how.
  */
 class EnrichLoginRecord implements ShouldQueue
 {

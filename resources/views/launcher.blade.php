@@ -50,7 +50,7 @@
         <section class="glass flex flex-wrap items-start gap-x-3 gap-y-1 rounded-2xl py-3 pl-4 {{ $hideable ? 'pr-14' : 'pr-4' }} {{ $announcement->level === 'critical' ? 'border-rose-400/40' : ($announcement->level === 'warning' ? 'border-amber-400/40' : '') }}" aria-labelledby="announcement-title" @if ($hideable) data-hop-remind="{{ \App\Support\Reminders::announcementKey($announcement) }}" {!! $remindAttrs !!} @endif>
             <span class="mt-0.5 chip-blue">{{ $annApp }}</span>
             <div class="min-w-0 flex-1 basis-56">
-                <h2 id="announcement-title" class="text-sm font-semibold text-ink"><a href="{{ route('announcements.show', $announcement) }}" class="hover:underline">{{ $announcement->title }}</a></h2>
+                <h2 id="announcement-title" class="break-words text-sm font-semibold text-ink"><a href="{{ route('announcements.show', $announcement) }}" class="hover:underline">{{ $announcement->title }}</a></h2>
                 <p class="text-xs text-muted">{{ $announcement->published_at->diffForHumans() }}@if ($announcementsMore > 0) · <a href="{{ route('announcements.index') }}" class="underline decoration-dotted underline-offset-2 hover:text-ink">{{ __('All announcements') }}</a>@endif</p>
             </div>
         </section>

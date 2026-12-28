@@ -6,8 +6,8 @@
             @forelse ($announcements as $a)
                 <a href="{{ route('announcements.show', $a) }}" class="block rounded-2xl border border-slate-200/80 bg-white/70 p-5 transition hover:shadow-md dark:border-white/10 dark:bg-white/3">
                     <p class="text-xs font-semibold uppercase tracking-wider {{ $a->level === 'critical' ? 'text-rose-500' : ($a->level === 'warning' ? 'text-amber-500' : 'text-indigo-500') }}">{{ $a->app_slug ? (\App\Support\HopApps::find($a->app_slug)?->name ?? ucfirst($a->app_slug)) : 'HOP' }} · {{ $a->published_at->translatedFormat('j M Y') }}</p>
-                    <h2 class="mt-1 text-lg font-semibold text-slate-900 dark:text-white">{{ $a->title }}</h2>
-                    <p class="mt-1 line-clamp-2 text-sm text-slate-600 dark:text-white/70">{{ \Illuminate\Support\Str::limit(strip_tags($a->body), 200) }}</p>
+                    <h2 class="mt-1 break-words text-lg font-semibold text-slate-900 dark:text-white">{{ $a->title }}</h2>
+                    <p class="mt-1 line-clamp-2 break-words text-sm text-slate-600 dark:text-white/70">{{ \Illuminate\Support\Str::limit(strip_tags($a->body), 200) }}</p>
                 </a>
             @empty
                 <p class="text-sm text-slate-600 dark:text-white/70">{{ __('Nothing announced right now.') }}</p>

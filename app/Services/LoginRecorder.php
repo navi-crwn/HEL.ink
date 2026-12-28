@@ -11,7 +11,7 @@ use function Illuminate\Support\defer;
 /**
  * Records a sign-in (password, Google, or into one of the HOP apps) on the user and in
  * login_histories. The row is written at once with what the request already knows (account,
- * address, browser, how). The place and proxy lookups call outside services, so they are queued
+ * address, browser, how). The place and proxy lookups can be slow, so they are queued
  * (EnrichLoginRecord, the database queue served by hub-queue) and fill the row in afterwards;
  * if the queue cannot take the job they run after the response instead.
  */

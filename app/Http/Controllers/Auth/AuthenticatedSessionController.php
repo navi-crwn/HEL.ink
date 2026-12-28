@@ -31,17 +31,15 @@ class AuthenticatedSessionController extends Controller
     {
         if (! $this->turnstile->verify($request->input('cf-turnstile-response'), $request->ip())) {
             return back()
-                ->withErrors(['turnstile' => 'Security verification failed, please try again.'])
+                ->withErrors(['turnstile' => TurnstileService::message()])
                 ->onlyInput('email');
         }
-        $user = User::where('email', $request->email)->first();
-        if ($user && $user->status === User::STATUS_SUSPENDED) {
-            \Log::warning('Login attempt by suspended user', ['email' => $user->email, 'ip' => $request->ip()]);
+        // Only the right password learns that the account is suspended; everybody else gets the usual "wrong" answer.
+        if ($request->authenticate() === User::STATUS_SUSPENDED) {
+            \Log::warning('Login attempt by suspended user', ['email' => $request->email, 'ip' => $request->ip()]);
 
-            return redirect()->route('suspended')
-                ->with('email', $request->email);
+            return redirect()->route('suspended');
         }
-        $request->authenticate();
         $request->session()->regenerate();
         $user = $request->user();
         if ($user) {

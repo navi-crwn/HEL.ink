@@ -87,6 +87,9 @@ return [
         'cache_hours' => 12,
     ],
 
-    // Registrations allowed per IP per hour.
+    // Accounts one IP address may make per hour on the sign-up page. A form with a mistake in it does not count.
     'register_per_ip_per_hour' => (int) env('ABUSE_REGISTER_PER_HOUR', 3),
+
+    // How often one IP address may send the sign-up form per hour, mistakes included.
+    'register_attempts_per_ip_per_hour' => (int) env('ABUSE_REGISTER_ATTEMPTS_PER_HOUR', 30),
 ];

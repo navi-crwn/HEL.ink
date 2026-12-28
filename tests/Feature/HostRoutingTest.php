@@ -1,21 +1,9 @@
 <?php
 
 use App\Models\User;
-use Illuminate\Routing\RouteCollection;
-use Illuminate\Support\Facades\Route;
 
 /** One app, two hosts: hel.ink (public) and hub.hel.ink (accounts). */
-beforeEach(function () {
-    wholeFamilyInstalled();
-    config()->set('hop.public_host', 'hel.test');
-    config()->set('hop.hub_host', 'hub.hel.test');
-    config()->set('hop.hub_url', 'https://hub.hel.test');
-    config()->set('hop.public_url', 'https://hel.test');
-    // Routes were built with the test hosts (localhost); rebuild them for this test.
-    $this->app['router']->setRoutes(new RouteCollection);
-    Route::middleware('web')->group(base_path('routes/web.php'));
-    $this->app['router']->getRoutes()->refreshNameLookups();
-});
+beforeEach(fn () => twoHosts());
 
 test('the public host serves the home page and marketing pages', function () {
     $this->withoutVite()->get('https://hel.test/')->assertOk()->assertSee('One account. Every HOP app.');

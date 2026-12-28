@@ -80,13 +80,13 @@
     <section id="features" aria-labelledby="features-h">
       <span class="section-number" aria-hidden="true">01</span><h2 id="features-h">Funktionen</h2>
       <ul class="features">
-        <li><strong>Single Sign-on (HOP ID)</strong><p>Eine Anmeldung gilt für alle HOP-Apps. Signierte Tickets und verkettete Abmeldung halten jede Sitzung konsistent.</p></li>
+        <li><strong>Single Sign-on (HOP ID)</strong><p>Ein Konto gilt für alle HOP-Apps, mit E-Mail oder Google. Jede App bekommt ein signiertes Ticket, das einmal und zwei Minuten lang gilt. Wer sich am Hub abmeldet, beendet auch die Sitzungen in den Apps.</p></li>
         <li><strong>App-Starter</strong><p>Starter, Seitenleiste und Fußzeile zeigen nur die Apps, die auf diesem Hub laufen, jeweils unter ihrer eigenen Adresse. Der Wechsel dauert einen Klick.</p></li>
-        <li><strong>Gemeinsame Datenbank-Architektur</strong><p>Eine MySQL- oder SQLite-Datenbank speichert alle Zugangsdaten, mit eigenen Migrationstabellen für jede App.</p></li>
-        <li><strong>Robuste Kontosicherheit</strong><p>Argon2id-Hashing, Zwei-Faktor-Authentifizierung per TOTP, Bot-Schutz durch Cloudflare Turnstile und E-Mail-Bestätigung.</p></li>
+        <li><strong>Gemeinsame Datenbank</strong><p>Hub, LinkHop und BioHop teilen sich eine MySQL-, MariaDB- oder SQLite-Datenbank, jeweils mit eigener Migrationstabelle. Jede andere App hat ihre eigene SQLite-Datei.</p></li>
+        <li><strong>Kontosicherheit</strong><p>Passwörter werden als langsame Hashes gespeichert (bcrypt). Dazu Zwei-Faktor-Codes mit Wiederherstellungscodes, Cloudflare Turnstile, sobald du die Schlüssel einträgst, und bestätigte E-Mail-Adressen. Die alte Adresse kann eine Änderung 7 Tage lang rückgängig machen.</p></li>
         <li><strong>Statusprüfung der Apps</strong><p>Der Hub prüft Zustand und Antwortzeit jeder verbundenen App, ohne ihre Geheimnisse preiszugeben. Der Inhaber sieht die Ergebnisse unter Admin → Apps.</p></li>
         <li><strong>Gemeinsame Familien-Assets</strong><p>Markenzeichen, die Schriften Inter, Instrument Serif und JetBrains Mono und die 3D-Kacheln kommen mit SRI-Hashes. Ein selbst gehosteter Hub liefert sie aus seinem eigenen /hop-assets/ statt von hel.ink aus.</p></li>
-        <li><strong>Fein abgestufte API-Tokens</strong><p>Erzeuge Dienst-Tokens mit eingeschränktem Umfang für die Kommunikation zwischen Apps und für Automatisierung.</p></li>
+        <li><strong>API-Schlüssel</strong><p>Schlüssel für LinkHop und PixelHop entstehen am Hub; einer kann für beide gelten. Jeder Schlüssel darf nur, was du erlaubst, kann ein Enddatum haben und wird in derselben Liste widerrufen.</p></li>
         <li><strong>Selbst hostbar</strong><p>Kostenlos und Open Source. install-family.sh zeigt eine Liste der Apps, die mit dem Hub installiert werden können, und mit php artisan hop:app-add, hop:app-remove und hop:apps fügst du später Apps hinzu, entfernst sie oder listest sie auf. Die ganze Familie passt auf einen VPS.</p></li>
       </ul>
     </section>
@@ -113,7 +113,7 @@
       </details>
       <details>
         <summary>Wie funktioniert die gemeinsame Abmeldung?</summary>
-        <p>Wenn du dich im Hub abmeldest, endet deine lokale Sitzung, und verkettete Abmeldesignale gehen an die verbundenen Apps.</p>
+        <p>Wenn du dich am Hub abmeldest, endet deine Sitzung dort, und der Hub sagt jeder verbundenen App, dass sie deine Sitzung ebenfalls beenden soll.</p>
       </details>
       <details>
         <summary>Ist HEL.ink Open Source?</summary>

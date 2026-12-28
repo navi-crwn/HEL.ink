@@ -31,10 +31,25 @@
             <h2 class="text-xl font-bold text-slate-900 dark:text-white">{{ __('1. Account & Authentication Data') }}</h2>
             <div class="{{ $card }} space-y-3">
                 <p class="text-xs leading-relaxed {{ $muted }}">
-                    {{ __('When you create a HOP ID at hub.hel.ink, we store your email address, username, and a cryptographically hashed password (Argon2id/Bcrypt). If you sign in via Google OAuth, we receive and verify your email address and profile identity from Google.') }}
+                    {{ __('When you create a HOP ID at hub.hel.ink, we store your email address, username, and a slow hash of your password, never the password itself. If you sign in via Google OAuth, we receive and verify your email address and profile identity from Google.') }}
+                </p>
+                <p class="text-xs leading-relaxed {{ $muted }}">
+                    {{ __('When you change your email address, we keep the old one for 7 days, so you can take the account back if somebody else made the change. A username you leave, or that belonged to a deleted account, stays unavailable to other people for 90 days. For a deleted account we store the name and the date, not whose it was.') }}
+                </p>
+                <p class="text-xs leading-relaxed {{ $muted }}">
+                    {{ __('We also store your time zone, so the hub can show your sign-ins and activity in your local time. Your browser tells us the zone, and you can change it in Settings.') }}
                 </p>
                 <p class="text-xs leading-relaxed {{ $muted }}">
                     {{ __('For your account security, we maintain a rolling log of your last 5 sign-ins (timestamp, IP address, device type, and approximate country/city) so you can audit access and detect unauthorized logins. This sign-in history is automatically purged after 90 days.') }}
+                </p>
+                {{-- The services an operator switched on by name in .env (config/services.php): the page says so by itself. --}}
+                @php($asked = array_keys(array_filter((array) config('services.visitor_lookups'))))
+                <p class="text-xs leading-relaxed {{ $muted }}">
+                    @if ($asked === [])
+                        {{ __('The place and the network of a sign-in come from a file on this hub\'s own server. We do not send the IP address of a sign-in to outside lookup services. When the file has no answer, the place stays unknown. Whether a sign-in looks like a VPN or proxy is judged by the name of its network, so some are missed.') }}
+                    @else
+                        {{ __('This hub sends the IP address of a sign-in, and nothing else about you, to these lookup services, to find the place or to see whether it uses a VPN or proxy: :services.', ['services' => implode(', ', array_map(fn ($service) => \App\Support\OutsideLookups::NAMES[$service] ?? $service, $asked))]) }}
+                    @endif
                 </p>
             </div>
         </div>
@@ -47,7 +62,7 @@
                 <div class="{{ $card }}">
                     <h3 class="font-bold text-slate-900 dark:text-white">LinkHop</h3>
                     <p class="mt-2 text-xs leading-relaxed {{ $muted }}">
-                        {{ __('We store short-link slugs, destination URLs, and optional link protection passwords. Click analytics record the time, country and city, network provider, device and browser type, and the referring site. We keep a keyed hash of each visitor\'s IP address, never the address itself, plus a daily visitor hash that changes every day at 00:00 UTC, so a visitor cannot be followed from one day to the next. Link creators never see visitor IP addresses.') }}
+                        {{ __('We store short-link slugs, destination URLs, and optional link protection passwords. Click analytics record the time, country and city, network provider, device and browser type, and the referring site. We keep a keyed hash of each visitor\'s IP address, never the address itself. The hash changes every day at 00:00 UTC, so a visitor cannot be followed from one day to the next. The country comes from Cloudflare, the city and the network from a file on our own server. Link creators never see visitor IP addresses.') }}
                     </p>
                 </div>
 
@@ -63,7 +78,7 @@
                 <div class="{{ $card }}">
                     <h3 class="font-bold text-slate-900 dark:text-white">PixelHop</h3>
                     <p class="mt-2 text-xs leading-relaxed {{ $muted }}">
-                        {{ __('PixelHop stores the files you upload. When you upload them, photos (JPEG, PNG and WebP) and videos lose their embedded metadata, including GPS location, camera make, model and serial number, and device details. PDFs are compressed, but their document properties are kept, so remove personal details from a PDF before you upload it.') }}
+                        {{ __('PixelHop stores the files you upload. When you upload them, photos (JPEG, PNG and WebP) and videos lose their embedded metadata, including GPS location, camera make, model and serial number, and device details. GIFs are stored as you uploaded them. PDFs are compressed, but their document properties are kept, so remove personal details from a PDF before you upload it.') }}
                     </p>
                 </div>
 
@@ -79,7 +94,7 @@
                 <div class="{{ $card }}">
                     <h3 class="font-bold text-slate-900 dark:text-white">FileHop</h3>
                     <p class="mt-2 text-xs leading-relaxed {{ $muted }}">
-                        {{ __('FileHop converts files inside your browser tab. Your files, their names and the results never reach the server, so there is nothing of yours to store, scan or share. If you sign in with HOP ID, FileHop keeps your HOP ID number, name and email and a session cookie; signing out, or being signed out by the hub, deletes the session.') }}
+                        {{ __('FileHop converts files inside your browser tab. A conversion sends neither the file nor its name or result to the server. Two things send a file, and only when you press them. Save to PixelHop passes that one result through the FileHop server to your PixelHop library, and FileHop does not keep it. Send to another device moves a file straight between the two devices; the server only sees the code, the connection details and the two IP addresses while they connect. If you sign in with HOP ID, FileHop keeps your HOP ID number, name and email and a session cookie; signing out, or being signed out by the hub, deletes the session.') }}
                     </p>
                 </div>
 
@@ -109,9 +124,10 @@
                 <p>&bull; <strong>{{ __('Authentication & Activity logs:') }}</strong> {{ __('Sign-in history and account activity records are deleted after 90 days.') }}</p>
                 <p>&bull; <strong>{{ __('Abuse reports:') }}</strong> {{ __('IP addresses attached to abuse reports are purged after 30 days; closed report records after 180 days.') }}</p>
                 <p>&bull; <strong>{{ __('Feedback:') }}</strong> {{ __('The IP address on a feedback report is deleted after 30 days; a finished report after 180 days; any other report after 12 months.') }}</p>
-                <p>&bull; <strong>{{ __('FileHop:') }}</strong> {{ __('Files are never stored. A FileHop session is deleted when you sign out or when the hub signs you out.') }}</p>
+                <p>&bull; <strong>{{ __('FileHop:') }}</strong> {{ __('FileHop stores no files. A FileHop session is deleted when you sign out or when the hub signs you out.') }}</p>
                 <p>&bull; <strong>{{ __('PayHop:') }}</strong> {{ __('Nothing is stored unless you save it. A saved payment method stays until you delete it, history keeps the 200 most recent bills, and a PayHop session is deleted when you sign out or when the hub signs you out.') }}</p>
-                <p>&bull; <strong>{{ __('Expired & Ephemeral Notes:') }}</strong> {{ __('Notes configured with self-destruct timers or read-burn limits are permanently deleted immediately upon expiration.') }}</p>
+                <p>&bull; <strong>{{ __('Names of deleted links and bio pages:') }}</strong> {{ __('When you delete or rename a short link or a bio page, its old name is held for you for 90 days, so nobody else can take it over. For that we keep the name, the date and your account number. If you delete your account, only the names and the date stay for those 90 days, not whose they were.') }}</p>
+                <p>&bull; <strong>{{ __('Expired & Ephemeral Notes:') }}</strong> {{ __('A note with a time limit is deleted within minutes after the time is up. A note with a limit on openings is deleted at once after the last one, its attachments within about ten minutes.') }}</p>
             </div>
         </div>
 
@@ -120,10 +136,13 @@
             <h2 class="text-xl font-bold text-slate-900 dark:text-white">{{ __('4. Your Rights: Export & Deletion') }}</h2>
             <div class="{{ $card }} space-y-3 text-xs leading-relaxed {{ $muted }}">
                 <p>
-                    {{ __('You hold full control over your data. In your HOP ID Settings under "Backup & Export", you can download a complete JSON archive of your account records across all member apps.') }}
+                    {{ __('In your HOP ID Settings under "Export data" you can download your account records as JSON. The same page links to the exports of LinkHop, BioHop, PixelHop and NoteHop. Encrypted notes are in the NoteHop export only when your vault is unlocked. PayHop has no export yet, so copy your saved payment methods and bills yourself before you delete your account. FileHop stores no files.') }}
                 </p>
                 <p>
-                    {{ __('You may delete your account at any time. Deleting it immediately removes your profile, credentials, short links, bio pages, uploaded media and notes from every HOP service. Backup copies are not edited: copies kept on our own server are deleted automatically after 14 days.') }}
+                    {{ __('You may delete your account at any time. Deleting it removes your profile, credentials, short links, bio pages, uploaded media and notes from every HOP service. The names of your links and bio pages stay closed to everybody for 90 days (see section 3). If an app cannot be reached at that moment, the hub sends the deletion again every day until the app accepts it.') }}
+                </p>
+                <p>
+                    {{ __('Backup copies are not edited, so deleted data stays in them until the copy itself is deleted. Daily copies on our own server are deleted after 14 to 23 days. Some weekly, monthly and yearly copies of the shared database are kept longer, up to about two and a half years. Copies stored in another place are thinned out in the same way and deleted after about a year. Copies made before an update have no fixed end date yet.') }}
                 </p>
             </div>
         </div>

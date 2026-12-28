@@ -3,10 +3,12 @@
 use App\Jobs\SendHopEvent;
 use App\Models\ActivityLog;
 use App\Models\ApiToken;
+use App\Models\EmailChange;
 use App\Models\HopApp;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\AccountSessions;
+use App\Services\EmailChanges;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -179,6 +181,8 @@ test('changing the e-mail address ends the other sessions', function () {
 
     $this->actingAs($user)->withSession(['2fa_verified' => true])->patch('/profile', ['name' => $user->name, 'email' => 'after@example.com', 'username' => $user->username, 'current_password' => 'password'])
         ->assertSessionHasNoErrors();
+    expect(sessionCount($user))->toBe(1);
+    EmailChanges::confirm(EmailChange::sole());
 
     expect($user->fresh()->email)->toBe('after@example.com')
         ->and(sessionCount($user))->toBe(0);
@@ -202,7 +206,7 @@ test('suspending through the old admin page ends the sessions and tokens and tel
 
     $res = $this->actingAs($admin)->withSession(['2fa_verified' => true])->post('/admin/users/'.$target->id.'/suspend');
 
-    $res->assertSessionHas('status', fn ($m) => str_contains($m, 'sessions and API tokens are ended'));
+    $res->assertSessionHas('status', fn ($m) => str_contains($m, 'sessions and API keys are ended'));
     expect($target->fresh()->status)->toBe(User::STATUS_SUSPENDED)->and(sessionCount($target))->toBe(0)->and($target->apiTokens()->count())->toBe(0);
     expect(revokedEvents())->toBe(2);
 });
@@ -239,4 +243,16 @@ test('ending sessions can keep one: the session of the request that asked', func
 
     expect($deleted)->toBe(2)->and(DB::table('sessions')->where('user_id', $user->id)->pluck('id')->all())->toBe([$keep]);
     expect(revokedEvents())->toBe(2);
+});
+
+test('a recovery code opens one session, also when a second request read the account before it was used', function () {
+    $user = User::factory()->create();
+    $user->forceFill(['two_factor_secret' => encrypt('ABCDEFGHIJKLMNOP'), 'two_factor_recovery_codes' => encrypt(json_encode(['AAAAAAAAAA', 'BBBBBBBBBB'])), 'two_factor_confirmed_at' => now()])->save();
+    $early = User::find($user->id); // what a request holds that began at the same moment
+    $this->actingAs($user)->post('/two-factor-challenge', ['code' => 'AAAAAAAAAA'])->assertSessionHasNoErrors();
+    expect(User::find($user->id)->recoveryCodes())->toBe(['BBBBBBBBBB']);
+
+    $this->flushSession();
+    $this->actingAs($early)->post('/two-factor-challenge', ['code' => 'AAAAAAAAAA'])->assertSessionHasErrors('code');
+    expect(session('2fa_verified'))->toBeNull()->and(User::find($user->id)->recoveryCodes())->toBe(['BBBBBBBBBB']);
 });

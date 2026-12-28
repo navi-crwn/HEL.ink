@@ -3,22 +3,26 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
-use App\Mail\EmailChangedNotice;
 use App\Models\ActivityLog;
+use App\Models\User;
+use App\Rules\AccountPassword;
 use App\Services\AccountSessions;
+use App\Services\EmailChanges;
+use App\Services\MailAllowance;
 use App\Services\UserDeletion;
 use App\Support\Avatar;
 use App\Support\Input;
 use App\Support\Username;
+use App\Support\Wait;
 use Hop\Auth\Http\Controllers\SsoController as HopSsoController;
-use Hop\Ui\Locales;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Validation\ValidationException;
 
 use function Illuminate\Support\defer;
 
@@ -41,39 +45,46 @@ class ProfileController extends Controller
         $data = $request->validated();
         unset($data['current_password']);
         // The same comparison as the request's: capitals do not make a change. An unchanged address is left as stored.
-        $emailChanged = mb_strtolower((string) ($data['email'] ?? $originalEmail)) !== mb_strtolower((string) $originalEmail);
-        if (! $emailChanged) {
-            unset($data['email']);
+        $newEmail = mb_strtolower((string) ($data['email'] ?? $originalEmail)) !== mb_strtolower((string) $originalEmail) ? $data['email'] : null;
+        unset($data['email']);
+        $username = $data['username'] ?? null;
+        unset($data['username']);
+        // A confirmed address stays until the new one is confirmed too. An address nobody confirmed (a typing mistake at
+        // sign-up) has nothing to protect: it is replaced at once.
+        $waits = $newEmail !== null && $user->hasVerifiedEmail();
+        if ($newEmail !== null && ($wait = MailAllowance::toAddress($user, $newEmail)) !== null) {
+            throw ValidationException::withMessages(['email' => __('We cannot send more emails for this address right now. Try again in :time.', ['time' => Wait::words($wait)])]);
         }
-        if (array_key_exists('username', $data)) {
-            $user->changeUsername($data['username']);
-            unset($data['username']);
-        }
-        $user->fill($data);
-        if ($emailChanged) {
-            $user->email_verified_at = null;
-            $user->google_id = null; // a Google link proved the old address, not this one
-        }
-        $user->save();
-        if ($emailChanged) {
-            // The address is how the account is recovered: whoever held a session under the old one is out.
-            AccountSessions::end($user, $request->session()->getId());
-            // Tell the address the account used to have, after the response (mail can take seconds).
-            $notice = new EmailChangedNotice($user->name, $user->email, Locales::resolve($user->locale) ?? app()->getLocale());
-            defer(function () use ($originalEmail, $notice) {
-                try {
-                    Mail::to($originalEmail)->send($notice);
-                } catch (\Throwable $e) {
-                    Log::warning('Email-change notice not sent', ['error' => class_basename($e)]);
+        DB::transaction(function () use ($user, $data, $username, $newEmail, $waits) {
+            if ($username !== null && $username !== $user->username) {
+                // One at a time per account: two forms sent together must not both use the last change.
+                User::whereKey($user->id)->lockForUpdate()->first();
+                if ($user->username !== null && ($why = Username::tooManyChanges($user))) {
+                    throw ValidationException::withMessages(['username' => $why]);
                 }
-            });
+                $user->changeUsername($username);
+            }
+            $user->fill($data);
+            if ($newEmail !== null && ! $waits) {
+                $user->email = $newEmail;
+                $user->google_id = null; // a Google link proved the old address, not this one
+            }
+            $user->save();
+        });
+        if ($waits) {
+            EmailChanges::start($user, $newEmail);
+        } elseif ($newEmail !== null) {
+            AccountSessions::end($user, $request->session()->getId());
+            defer(fn () => $user->notify(new VerifyEmail));
         }
         $changes = [];
         if ($originalName !== $user->name) {
             $changes[] = "name: {$originalName} → {$user->name}";
         }
-        if ($emailChanged) {
-            $changes[] = "email: {$originalEmail} → {$user->email}";
+        if ($waits) {
+            $changes[] = "email: asked to change {$originalEmail} → {$newEmail}, not confirmed yet";
+        } elseif ($newEmail !== null) {
+            $changes[] = "email: {$originalEmail} → {$newEmail}";
         }
         if ($originalUsername !== $user->username) {
             $changes[] = "username: @{$originalUsername} → @{$user->username}";
@@ -86,16 +97,20 @@ class ProfileController extends Controller
         $safeBack = $rawBack !== '' ? HopSsoController::safePath($rawBack) : '';
         $back = ($safeBack !== '' && ($safeBack !== '/' || $rawBack === '/')) ? $safeBack : route('settings').'#account';
 
-        return Redirect::to($back)->with('status', 'profile-updated');
+        return Redirect::to($back)->with('status', $newEmail === null ? 'profile-updated'
+            : __('Profile saved. We sent a link to :email.', ['email' => $newEmail]));
     }
 
     /** GET /profile/username-check?u=: live availability for the settings form. */
     public function usernameCheck(Request $request): JsonResponse
     {
         $name = Username::normalize(Input::text($request->query('u')));
-        $why = Username::problem($name, $request->user());
+        $user = $request->user();
+        $why = Username::problem($name, $user) ?? ($user->username !== null && $name !== $user->username ? Username::tooManyChanges($user) : null);
 
-        return response()->json(['username' => $name, 'ok' => $why === null, 'message' => $why ?? 'Available.']);
+        return response()->json(['username' => $name, 'ok' => $why === null, 'message' => $why ?? ($user->username === null || $name === $user->username
+            ? __(':username is available.', ['username' => '@'.$name])
+            : __(':username is available. Saving uses one of your changes; left after that: :left.', ['username' => '@'.$name, 'left' => Username::changesLeft($user) - 1]))]);
     }
 
     /** POST /profile/avatar: a new profile photo (shared with every HOP app). */
@@ -134,25 +149,27 @@ class ProfileController extends Controller
         $user = $request->user();
         // Check if user is superadmin
         if ($user->isSuperAdmin()) {
-            return back()->withErrors(['delete' => 'The superadmin account cannot be deleted.']);
+            return back()->withErrors(['delete' => __('The superadmin account cannot be deleted.')]);
         }
+        $wrong = __('The password is not correct. If you signed up with Google and never set a password, use "Forgot your password" first.');
         // Always require password for all users
         $request->validateWithBag('userDeletion', [
-            'password' => ['bail', 'required', 'string', 'current_password'],
-        ]);
+            'password' => ['bail', 'required', 'string', new AccountPassword($request->user(), $wrong)],
+        ], array_fill_keys(['password.required', 'password.string'], $wrong));
         try {
-            // Sign out first: logout() cycles the remember token with save(), which would re-insert a deleted row.
-            Auth::logout();
             $this->deletion->delete($user);
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
+        } catch (\Throwable $e) {
+            report($e);
 
-            return redirect()->route('goodbye');
-        } catch (\Exception $e) {
-            \Log::error('Failed to delete user account: '.$e->getMessage());
-            \Log::error('Stack trace: '.$e->getTraceAsString());
-
-            return back()->withErrors(['delete' => 'Failed to delete account. Please contact support.']);
+            // The apps hear of a deletion only after it is saved, so nothing is lost anywhere.
+            return redirect()->to(route('settings').'#account')->withErrors(['delete' => __('Your account was not deleted. Everything is as it was, here and in the apps, and you are still signed in. Try again, or write to :email.',
+                ['email' => config('mail.addresses.support', 'support@hel.ink')])]);
         }
+        // Not logout(): it saves a new remember token, which would write the deleted row back.
+        Auth::guard('web')->logoutCurrentDevice();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('goodbye');
     }
 }

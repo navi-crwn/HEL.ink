@@ -7,22 +7,23 @@
             <ul class="list-disc space-y-1 ps-5">
                 <li>{{ __('Passwords are stored as slow hashes, never in plain text.') }}</li>
                 <li>{{ __('Two-factor codes (TOTP) and a login history with country and device.') }}</li>
+                <li>{{ __('A change of your email address has to be confirmed from the new address, and the old one can undo it for 7 days.') }}</li>
                 <li>{!! __('Sign-in to each app with short-lived, single-use tickets (see <a class="underline" href=":url">how it works</a>).', ['url' => route('how-it-works')]) !!}</li>
-                <li>{{ __('Rate limits on sign-in, sign-up and password reset, and Cloudflare Turnstile against bots.') }}</li>
+                <li>{{ \App\Services\TurnstileService::siteKey() ? __('Rate limits on sign-in, sign-up and password reset, and Cloudflare Turnstile against bots.') : __('Rate limits on sign-in, sign-up and password reset.') }}</li>
             </ul>
             <h2 class="pt-4 text-xl font-semibold text-slate-900 dark:text-white">{{ __('Pages and links') }}</h2>
             <ul class="list-disc space-y-1 ps-5">
                 <li>{{ __('A Content Security Policy on every app, limiting where scripts, styles and frames may come from.') }}</li>
-                <li>{{ __('Links are checked against known phishing and malware lists when they are added; short links are scanned again every hour.') }}</li>
+                <li>{{ __('Links are checked against known phishing and malware lists when they are added; new and changed short links are checked again every hour, and all of them every night.') }}</li>
                 <li>{{ __('Anyone can report a link, a page or an image.') }}</li>
             </ul>
             <h2 class="pt-4 text-xl font-semibold text-slate-900 dark:text-white">{{ __('Visitors') }}</h2>
             <ul class="list-disc space-y-1 ps-5">
                 <li>{{ __('No ad networks and no third-party analytics on HOP\'s own pages.') }}</li>
-                <li>{{ __('Visitor counts use a keyed hash of the IP address, never the address itself.') }}</li>
+                <li>{{ __('LinkHop and BioHop count visitors with a keyed hash of the IP address that changes every day, never with the address itself.') }}</li>
                 <li>{{ __('NoteHop’s encrypted notes are end-to-end encrypted in the browser.') }}</li>
-                <li>{{ __('FileHop converts files in the browser; they are never uploaded.') }}</li>
-                <li>{{ __('PayHop makes payment QR codes in the browser; what you type is not sent to a server.') }}</li>
+                <li>{{ __('FileHop converts files in the browser; they are not uploaded unless you save a result to PixelHop yourself.') }}</li>
+                <li>{{ __('PayHop makes payment QR codes in the browser; what you type is not sent to a server unless you choose to save it.') }}</li>
             </ul>
             <h2 class="pt-4 text-xl font-semibold text-slate-900 dark:text-white">{{ __('Found a problem?') }}</h2>
             <p>{!! __('Please report security problems privately, not in a public issue: open a <a class="underline" href="https://github.com/navi-crwn/HEL.ink/security/advisories/new" rel="noopener">security advisory</a> on the app\'s repository. Each repository has a <code>SECURITY.md</code> with the details. We answer and fix as fast as one person can, and credit reporters who want it.') !!}</p>

@@ -7,6 +7,7 @@
 @import './bento-scenes.css';
 @import './home-product.css';
 @import './palette.css';
+@import './focus.css';
 
 @plugin '@tailwindcss/forms';
 
@@ -35,6 +36,8 @@
 
 @utility text-ink { color: rgb(var(--ink)); }
 @utility text-muted { color: rgb(var(--muted)); }
+/* A label in an app's own colour (--app), mixed with the ink of the page until it can be read. */
+@utility text-app { color: color-mix(in oklab, var(--app) 45%, rgb(var(--ink))); }
 
 /*
 |--------------------------------------------------------------------------
@@ -53,7 +56,7 @@
         --glass-border: 255 255 255;
         --glass-border-alpha: 0.7;
         --ink: 15 23 42;              /* slate-900 */
-        --muted: 100 116 139;         /* slate-500 */
+        --muted: 78 93 115;           /* between slate-500 and slate-600: 4.5:1 also on a tinted card */
         --accent: 99 102 241;         /* indigo-500 */
         --accent-2: 139 92 246;       /* violet-500 */
         --shadow: 15 23 42;
@@ -74,7 +77,7 @@
         --hop-ctl-h-lg: 40px;           /* the main action of a page or an auth form */
         --hop-ctl-px: 12px;
         --hop-ctl-font: 14px;           /* inputs are 16px under 640px, see below */
-        --hop-ring: 3px;
+        --hop-ring: 3px;                /* the soft frame of a field with a mistake */
         --hop-field-max: 28rem;         /* text, URL, select */
         --hop-field-max-narrow: 24rem;  /* password, email, username, token name */
         --hop-field-max-short: 11rem;   /* date, time, number, code */
@@ -101,7 +104,7 @@
     }
 
     html { -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; }
-    h1, h2, h3 { text-wrap: balance; }
+    h1, h2, h3 { text-wrap: balance; overflow-wrap: break-word; }
     h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.01em; }
     body { @apply font-sans antialiased; color: rgb(var(--ink)); }
 
@@ -149,11 +152,11 @@
 
     /* Typography helpers */
     .eyebrow { @apply text-[11px] font-semibold uppercase tracking-[0.14em]; color: rgb(var(--muted)); }
-    .page-title { @apply text-xl font-semibold tracking-tight sm:text-2xl; color: rgb(var(--ink)); }
+    .page-title { @apply text-xl font-semibold tracking-tight sm:text-2xl; color: rgb(var(--ink)); overflow-wrap: anywhere; } /* a name can be one long word */
     .section-title { @apply text-sm font-semibold; color: rgb(var(--ink)); }
 
     /*
-    | Buttons (HOP control standard). As wide as their text, never wrapping or shrinking; one radius;
+    | Buttons (HOP control standard). As wide as their text, never shrinking, on one line wherever that fits; one radius;
     | 36 px, 32 px (.btn-sm: cards and dense rows) or 40 px (.btn-lg: the main action of a page or an
     | auth form). Variants: primary (one per view), secondary, outline (.btn-soft is its older name),
     | ghost, danger, danger-outline, link. A full-width button is .btn-block, only for the action of
@@ -166,9 +169,6 @@
         transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
     }
     :is(.btn, .btn-primary, .btn-secondary, .btn-outline, .btn-soft, .btn-ghost, .btn-danger, .btn-danger-outline, .btn-link):active { transform: scale(0.97); }
-    :is(.btn, .btn-primary, .btn-secondary, .btn-outline, .btn-soft, .btn-ghost, .btn-danger, .btn-danger-outline, .btn-link, .icon-btn):focus-visible {
-        outline: none; box-shadow: 0 0 0 var(--hop-ring) color-mix(in srgb, var(--hop-accent) 35%, transparent);
-    }
     :is(.btn, .btn-primary, .btn-secondary, .btn-outline, .btn-soft, .btn-ghost, .btn-danger, .btn-danger-outline, .btn-link):is(:disabled, [aria-disabled='true']) {
         opacity: 0.64; cursor: not-allowed;
     }
@@ -196,6 +196,14 @@
     .btn-lg { height: var(--hop-ctl-h-lg); padding: 0 16px; }
     .btn-link.btn-sm { padding: 0 6px; }
     .btn-block { width: 100%; }
+    /* A phone narrower than the label (long in German or Russian): two lines instead of a page that scrolls sideways. */
+    @media (max-width: 479px) {
+        :is(.btn, .btn-primary, .btn-secondary, .btn-outline, .btn-soft, .btn-ghost, .btn-danger, .btn-danger-outline, .btn-link) {
+            max-width: 100%; height: auto; min-height: var(--hop-ctl-h); padding-block: 4px; white-space: normal; text-align: center; line-height: 1.15;
+        }
+        .btn-sm { min-height: var(--hop-ctl-h-sm); }
+        .btn-lg { min-height: var(--hop-ctl-h-lg); }
+    }
     .icon-btn, .btn-icon {
         display: inline-flex; flex: none; align-items: center; justify-content: center; width: var(--hop-ctl-h); height: var(--hop-ctl-h); padding: 0;
         border-radius: var(--hop-ctl-radius); color: rgb(var(--muted)); transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
@@ -212,15 +220,12 @@
         font-size: var(--hop-ctl-font); line-height: 1.25; box-shadow: none; outline: none;
         transition: border-color 150ms ease, box-shadow 150ms ease;
     }
-    .input::placeholder { color: rgb(var(--muted) / 0.8); }
+    .input::placeholder { color: rgb(var(--muted)); }
     textarea.input { height: auto; min-height: 88px; padding: 8px var(--hop-ctl-px); line-height: 1.5; }
     /* Keep room for the select chevron that @tailwindcss/forms draws. */
     select.input { padding-right: 2.25rem; }
     .input-sm { height: var(--hop-ctl-h-sm); }
     .input-lg { height: var(--hop-ctl-h-lg); }
-    .input:focus, .input:focus-visible {
-        outline: none; border-color: var(--hop-accent); box-shadow: 0 0 0 var(--hop-ring) color-mix(in srgb, var(--hop-accent) 28%, transparent);
-    }
     .input[aria-invalid='true'] { border-color: var(--hop-danger); box-shadow: 0 0 0 var(--hop-ring) rgb(225 29 72 / 0.16); }
     .input:disabled { opacity: 0.64; cursor: not-allowed; }
     input[type='checkbox'] { border-radius: var(--hop-ctl-radius-sm); }
@@ -257,14 +262,14 @@
 
     /* Chips / badges: the only pills, 22 px high, never a button or a link. */
     .chip, .chip-green, .chip-gray, .chip-red, .chip-blue, .chip-amber {
-        display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 9999px;
-        font-size: 11px; font-weight: 600; line-height: 1; white-space: nowrap;
+        display: inline-flex; align-items: center; gap: 4px; min-height: 22px; max-width: 100%; padding: 2px 8px; border-radius: 11px;
+        font-size: 11px; font-weight: 600; line-height: 1.2;
     }
     .chip-green { @apply bg-emerald-500/15 text-emerald-700 dark:text-emerald-300; }
     .chip-gray { @apply bg-slate-500/15 text-slate-600 dark:text-slate-300; }
     .chip-red { @apply bg-rose-500/15 text-rose-700 dark:text-rose-300; }
     .chip-blue { @apply bg-indigo-500/15 text-indigo-700 dark:text-indigo-300; }
-    .chip-amber { @apply bg-amber-500/15 text-amber-700 dark:text-amber-300; }
+    .chip-amber { @apply bg-amber-500/15 text-amber-800 dark:text-amber-300; }
 
     /* Navigation */
     .nav-item {
@@ -289,7 +294,7 @@
     /* Compact metric tiles */
     .stat { @apply rounded-2xl px-4 py-3; }
     .stat-label { @apply text-[11px] font-medium uppercase tracking-wider; color: rgb(var(--muted)); }
-    .stat-value { @apply mt-0.5 text-xl font-semibold tabular-nums tracking-tight sm:text-2xl; color: rgb(var(--ink)); }
+    .stat-value { @apply mt-0.5 text-xl font-semibold tabular-nums tracking-tight sm:text-2xl; color: rgb(var(--ink)); overflow-wrap: anywhere; } /* a name can be one long word */
 
     /* Lists & tables */
     .list-row { @apply flex items-center gap-3 px-4 py-3 transition; }
@@ -506,7 +511,6 @@ html.drawer-open { overflow: hidden; }
 /* Home page app tabs (resources/js/family-tabs.js). */
 .family-tab[aria-selected="true"] { border-color: transparent; color: #fff; background-image: linear-gradient(90deg, #6366f1, #8b5cf6, #d946ef); }
 .family-tab[aria-selected="true"] img { background: #fff; padding: 2px; }
-.family-tab:focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; }
 
 /* Reminder cards ([data-hop-remind], App\Support\Reminders). The shared hop-ui.css styles its own
    "Hide" button; these rules are for the hub's own button when that file is not on the page
@@ -520,7 +524,6 @@ html.drawer-open { overflow: hidden; }
 }
 .remind-hide:hover { color: rgb(var(--ink)); background-color: rgb(var(--muted) / 0.12); }
 .remind-hide:active { transform: scale(0.97); }
-.remind-hide:focus-visible { outline: none; box-shadow: 0 0 0 var(--hop-ring) color-mix(in srgb, var(--hop-accent) 35%, transparent); }
 @media (pointer: coarse) { .remind-hide { top: 4px; right: 4px; width: 44px; height: 44px; } }
 @media (prefers-reduced-motion: reduce) {
     .remind-hide { transition: none; }
@@ -528,7 +531,10 @@ html.drawer-open { overflow: hidden; }
 }
 /* In a narrow column the shared button keeps to its ×, as it does on a phone, and the card keeps its own padding. */
 .hop-remind.remind-compact[data-hop-remind] { padding-right: 1.25rem; }
-.remind-compact .hop-remind__txt { display: none; }
+.remind-compact .hop-remind__hide .hop-remind__txt { display: none; }
+/* Pointed at or reached with the keyboard, the shared button writes its words next to the ×. Where the card leaves no room
+   for them they would lie over its title; the button keeps its name (reminders.js makes it the tooltip in a narrow card). */
+@media (max-width: 639.98px) { .hop-remind .hop-remind__hide .hop-remind__txt { display: none; } }
 
 /*
 | The language menu and the account menu come from hop/ui with their own inline styles (12 px radius,
@@ -539,7 +545,7 @@ html.drawer-open { overflow: hidden; }
 .hub-chrome .hop-switcher > summary { width: var(--hop-ctl-h); height: var(--hop-ctl-h); border-radius: var(--hop-ctl-radius); }
 .hub-chrome .hop-account > summary .hop-avatar { width: 28px; height: 28px; border-radius: var(--hop-ctl-radius-sm); font-size: 13px; }
 .hub-chrome .hop-switcher-panel > a, .hub-chrome .hop-account-panel form button { border-radius: var(--hop-ctl-radius); }
-.hub-chrome .hop-switcher :focus-visible { outline: none; box-shadow: 0 0 0 var(--hop-ring) color-mix(in srgb, var(--hop-accent) 35%, transparent); }
+.hop-switcher :focus-visible, .hop-danger :focus-visible, .hop-save-btn:focus-visible { outline-color: var(--hop-focus); }
 @media (pointer: coarse) {
     .hub-chrome .hop-switcher > summary { width: 44px; height: 44px; }
     .hub-chrome .hop-switcher-panel > a, .hub-chrome .hop-account-panel form button { min-height: 44px; }
@@ -561,6 +567,10 @@ html.drawer-open { overflow: hidden; }
 .dark .hop-bento[data-bare] > :is(.glass, .glass-card) { box-shadow: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 8px 32px -12px rgb(0 0 0 / 0.6); }
 @media (min-width: 640px) { .hop-bento[data-bare] > .glass-card { padding: 1.25rem; } }
 .dash-grid { --hb-gap: 16px; gap: 16px; }
+/* From 1100 px the grid has 60 columns, so 59 gaps: 16 px each need 944 px, more than the 788 px beside the sidebar. */
+@media (min-width: 1100px) and (max-width: 1279px) { .dash-grid { column-gap: 12px; } }
+/* The same 59 gaps in a text column of 720 px (Usage tiers): 12 px need 708 px, the shared 14 px need 826 px. */
+.hop-bento.bento-narrow { column-gap: 12px; }
 /* The app cards: equal columns (three on a wide screen), so five apps are 3 + 2 of the same width. */
 .dash-apps { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17.5rem), 1fr)); }
 .dash-apps > * { min-width: 0; }

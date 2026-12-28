@@ -1,4 +1,4 @@
-<x-guest-layout>
+<x-guest-layout :title="__('Verify your email address').' · HOP'">
     <div class="text-center mb-6">
         <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-blue-100 dark:bg-blue-900/30 mb-4">
             <svg class="w-8 h-8 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -15,7 +15,7 @@
     @if (session('status') == 'verification-link-sent')
         <div class="mb-4 rounded-lg bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 p-4" role="status">
             <div class="flex items-center gap-2">
-                <svg class="w-5 h-5 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="w-5 h-5 text-green-700 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
                 <p class="font-medium text-sm text-green-800 dark:text-green-200">
@@ -24,6 +24,13 @@
             </div>
         </div>
     @endif
+    @error('email')
+        <div class="mb-4 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800 dark:border-red-900/30 dark:bg-red-900/20 dark:text-red-200" role="alert">{{ $message }}</div>
+    @else
+        @if (\App\Services\MailAllowance::addressIsFull(auth()->user()->email))
+            <p class="mb-4 text-sm text-gray-600 dark:text-gray-400" role="status">{{ __('This address has had all the emails we send it in a day. If the link has not arrived, look in the spam folder and ask for a new one tomorrow.') }}</p>
+        @endif
+    @enderror
     <div class="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
         <form method="POST" action="{{ route('verification.send') }}" class="w-full sm:w-auto">
             @csrf
@@ -41,7 +48,7 @@
             </button>
         </form>
     </div>
-    <div class="mt-6 text-xs text-center text-gray-500 dark:text-gray-400">
-        <p>{!! __('Check your inbox and spam folder for the verification email from :sender.', ['sender' => '<strong>no-reply@hel.ink</strong>']) !!}</p>
+    <div class="mt-6 text-xs text-center text-gray-600 dark:text-gray-400">
+        <p>{!! __('Check your inbox and spam folder for the verification email from :sender.', ['sender' => '<strong>'.e(config('mail.from.address')).'</strong>']) !!}</p>
     </div>
 </x-guest-layout>

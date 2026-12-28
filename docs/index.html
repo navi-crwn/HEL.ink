@@ -80,13 +80,13 @@
     <section id="features" aria-labelledby="features-h">
       <span class="section-number" aria-hidden="true">01</span><h2 id="features-h">Features</h2>
       <ul class="features">
-        <li><strong>Single Sign-On (HOP ID)</strong><p>One login covers all HOP apps. Signed tickets and chained logout keep every session consistent.</p></li>
+        <li><strong>Single Sign-On (HOP ID)</strong><p>One account covers all HOP apps, with e-mail or Google. Each app gets a signed ticket that works once and for two minutes. Signing out at the hub ends your sessions in the apps too.</p></li>
         <li><strong>App launcher</strong><p>The launcher, the sidebar and the footer list only the apps this hub runs, each at its own address. Switching between them takes one click.</p></li>
-        <li><strong>Shared Database Architecture</strong><p>One MySQL or SQLite database stores all credentials, with dedicated migration tables per application.</p></li>
-        <li><strong>Robust Account Security</strong><p>Argon2id hashing, TOTP two-factor authentication, Cloudflare Turnstile bot protection, and email verification.</p></li>
+        <li><strong>Shared database</strong><p>The hub, LinkHop and BioHop share one MySQL, MariaDB or SQLite database, each with its own migration table. Every other app has its own SQLite file.</p></li>
+        <li><strong>Account security</strong><p>Passwords are stored as slow hashes (bcrypt). Two-factor codes with recovery codes, Cloudflare Turnstile once you set its keys, and confirmed e-mail addresses. The old address can undo an e-mail change for 7 days.</p></li>
         <li><strong>App health checks</strong><p>The hub checks each connected app's health and response time without exposing its secrets. The owner sees the results in Admin → Apps.</p></li>
         <li><strong>Shared family assets</strong><p>Brand marks, the Inter, Instrument Serif and JetBrains Mono fonts and the 3D tiles come with SRI hashes. A self-hosted hub serves them from its own /hop-assets/ instead of hel.ink.</p></li>
-        <li><strong>Fine-Grained API Tokens</strong><p>Generate scoped service tokens for seamless cross-app communication and developer automation.</p></li>
+        <li><strong>API keys</strong><p>Make keys at the hub for LinkHop and PixelHop; one key can work for both. Each key can only do what you allow, can have an end date, and is revoked in the same list.</p></li>
         <li><strong>Self-hostable</strong><p>Free and open source. install-family.sh shows a checklist of apps to install with the hub, and php artisan hop:app-add, hop:app-remove and hop:apps add, remove and list apps later. The whole family fits on one VPS.</p></li>
       </ul>
     </section>
@@ -113,7 +113,7 @@
       </details>
       <details>
         <summary>How does single logout work?</summary>
-        <p>Logging out from the hub terminates your local session and dispatches chained logout signals to connected apps.</p>
+        <p>When you sign out at the hub, it ends your session there and tells every connected app to end yours too.</p>
       </details>
       <details>
         <summary>Is HEL.ink open source?</summary>

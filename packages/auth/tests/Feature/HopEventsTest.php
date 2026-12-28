@@ -81,6 +81,73 @@ test('session.revoked deletes every session row of that user and leaves everyone
         ->and($other->fresh()->remember_token)->toBe('other-remember-token');
 });
 
+/** @param array<string, mixed> $data what the session holds */
+function seedSessionWith(string $id, int $userId, array $data): void
+{
+    seedSession($id, $userId);
+    DB::table('sessions')->where('id', $id)->update(['payload' => base64_encode(serialize($data + ['_token' => 'x', 'login_web_'.sha1(SessionGuard::class) => $userId]))]);
+}
+
+test('an app on the hub\'s own sessions table leaves the hub\'s sessions to the hub', function () {
+    $user = User::factory()->create(['remember_token' => 'given-by-the-hub']);
+    seedSessionWith('s-hub', $user->id, [SessionRevoker::OWNER_KEY => SessionRevoker::HUB]);
+    seedSessionWith('s-app', $user->id, ['hop_profile' => ['sub' => (string) $user->id, 'iat' => time() - 60]]);
+    seedSessionWith('s-remembered', $user->id, []);
+
+    sendEvent(sessionEvent($user->id))->assertOk();
+
+    expect(DB::table('sessions')->pluck('id')->all())->toBe(['s-hub'])
+        ->and(DB::table('users')->where('id', $user->id)->value('remember_token'))->toBe('given-by-the-hub');
+});
+
+test('an event that arrives late does not end a sign-in made after it was sent', function () {
+    $user = User::factory()->create(['remember_token' => 'newer-token']);
+    $sent = now()->subHours(3);
+    seedSessionWith('s-before', $user->id, ['hop_profile' => ['iat' => $sent->timestamp - 5]]);
+    seedSessionWith('s-same-second', $user->id, ['hop_profile' => ['iat' => $sent->timestamp]]);
+    seedSessionWith('s-after', $user->id, ['hop_profile' => ['iat' => $sent->timestamp + 5]]);
+
+    sendEvent(['at' => $sent->toIso8601String()] + sessionEvent($user->id))->assertOk();
+
+    expect(DB::table('sessions')->pluck('id')->all())->toBe(['s-after'])
+        ->and(DB::table('users')->where('id', $user->id)->value('remember_token'))->toBe('newer-token');
+});
+
+test('without a readable time in the event every session of the app ends', function (mixed $at) {
+    $user = User::factory()->create();
+    seedSessionWith('s-app', $user->id, ['hop_profile' => ['iat' => time() + 5]]);
+
+    sendEvent(['at' => $at] + sessionEvent($user->id))->assertOk();
+
+    expect(DB::table('sessions')->where('user_id', $user->id)->count())->toBe(0);
+})->with([null, 'no date', [[1]]]);
+
+test('account.deleted ends newer sessions too', function () {
+    $user = User::factory()->create();
+    seedSessionWith('s-app', $user->id, ['hop_profile' => ['iat' => time() + 5]]);
+
+    sendEvent(['type' => 'account.deleted'] + sessionEvent($user->id))->assertOk();
+
+    expect(DB::table('sessions')->where('user_id', $user->id)->count())->toBe(0);
+});
+
+test('the file driver keeps a sign-in that is newer than the event', function () {
+    $dir = sys_get_temp_dir().'/hop-auth-sessions-'.bin2hex(random_bytes(4));
+    File::ensureDirectoryExists($dir);
+    config()->set('session.driver', 'file');
+    config()->set('session.files', $dir);
+    $user = User::factory()->create();
+    $key = 'login_web_'.sha1(SessionGuard::class);
+    $sent = now()->subHour();
+    file_put_contents("$dir/old", serialize([$key => $user->id, 'hop_profile' => ['iat' => $sent->timestamp - 5]]));
+    file_put_contents("$dir/new", serialize([$key => $user->id, 'hop_profile' => ['iat' => $sent->timestamp + 5]]));
+
+    sendEvent(['at' => $sent->toIso8601String()] + sessionEvent($user->id))->assertOk();
+
+    expect(is_file("$dir/old"))->toBeFalse()->and(is_file("$dir/new"))->toBeTrue();
+    File::deleteDirectory($dir);
+});
+
 test('session.revoked rotates the remember token so the remember cookie stops working', function () {
     $user = User::factory()->create(['remember_token' => 'old-remember-token']);
 

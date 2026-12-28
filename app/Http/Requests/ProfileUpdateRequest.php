@@ -3,6 +3,8 @@
 namespace App\Http\Requests;
 
 use App\Models\User;
+use App\Rules\AccountPassword;
+use App\Rules\AddressNotKept;
 use App\Rules\AllowedEmailDomain;
 use App\Support\Input;
 use App\Support\Username;
@@ -33,7 +35,6 @@ class ProfileUpdateRequest extends FormRequest
     {
         return [
             'current_password.required' => __('Enter your current password to change your email address. If you signed up with Google and never set a password, use "Forgot your password" first.'),
-            'current_password.current_password' => __('The password is not correct. If you signed up with Google and never set a password, use "Forgot your password" first.'),
         ];
     }
 
@@ -51,15 +52,19 @@ class ProfileUpdateRequest extends FormRequest
                 'email',
                 'max:255',
                 Rule::unique(User::class)->ignore($user->id),
+                new AddressNotKept(except: $user),
                 new AllowedEmailDomain($user->email), // only when the address is being changed
             ],
             // Moving the account's address needs the current password; the Google link does not vouch for the new address.
+            // Looked at only then: a browser that fills the field by itself must not use up the tries.
             'current_password' => [
-                Rule::requiredIf(fn () => is_string($this->input('email')) && mb_strtolower($this->input('email')) !== mb_strtolower((string) $user->email)),
-                'nullable', 'string', 'current_password',
+                Rule::excludeIf(fn () => ! is_string($this->input('email')) || mb_strtolower($this->input('email')) === mb_strtolower((string) $user->email)),
+                'bail', 'required', 'string',
+                new AccountPassword($user, __('The password is not correct. If you signed up with Google and never set a password, use "Forgot your password" first.')),
             ],
             'username' => ['sometimes', 'required', 'string', 'max:30', function (string $attr, mixed $value, \Closure $fail) use ($user) {
-                if ($why = Username::problem((string) $value, $user)) {
+                $changes = $user->username !== null && $value !== $user->username;
+                if ($why = Username::problem((string) $value, $user) ?? ($changes ? Username::tooManyChanges($user) : null)) {
                     $fail($why);
                 }
             }],

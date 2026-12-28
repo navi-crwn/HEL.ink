@@ -1,3 +1,10 @@
+@import './focus.css';
+
+/* The 3D picture is transparent until it moves, so its frame is drawn on the figure around it. */
+.hop-home :is(a, button, input, textarea, canvas):focus-visible { outline: 2px solid var(--hop-focus); outline-offset: 2px; }
+.hop-home .h-art canvas:focus-visible { outline: none; }
+.hop-home .h-art:has(canvas:focus-visible) { outline: 2px solid var(--hop-focus); outline-offset: 2px; border-radius: 16px; }
+
 /* The hub home beyond the hero: running line, numbers, "one account" scene, question cards, closing call.
    Tokens come from hop-assets/v4/hop-home.css (--home-*, --h-*). Everything shows its finished state without
    script; resources/js/home.js adds the motion (class hx-motion on <html>). */
@@ -53,7 +60,7 @@
 .hop-home .hx-hub img { border-radius: 14px; }
 .hop-home .hx-hub b { font-size: 15px; }
 /* the code is a badge on the lower edge of the card, so the mark and the name sit in the middle of the card (and of the globe) */
-.hop-home .hx-code { position: absolute; left: 50%; top: 100%; transform: translate(-50%, -50%); padding: 3px 10px; border-radius: 99px; border: 1px dashed #6366f1; background: var(--home-panel); font: 600 12px var(--h-mono); letter-spacing: .12em; color: #6366f1; transition: opacity .3s; }
+.hop-home .hx-code { position: absolute; left: 50%; top: 100%; transform: translate(-50%, -50%); padding: 3px 10px; border-radius: 99px; border: 1px dashed #6366f1; background: var(--home-panel); font: 600 12px var(--h-mono); letter-spacing: .12em; color: #4f46e5; transition: opacity .3s; }
 .dark .hop-home .hx-code, [data-theme=dark] .hop-home .hx-code { color: #a5b4fc; border-color: #818cf8; }
 .hop-home .hx-hub.is-secure { border-color: #10b981; box-shadow: 0 0 0 5px #10b98122, 0 30px 70px -40px #10b981; }
 .hop-home .hx-node { position: absolute; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 3px; width: 120px; padding: 12px 8px; border: 1px solid var(--home-line); border-radius: 22px; background: var(--home-panel); z-index: 2; transition: opacity .35s, border-color .35s; text-align: center; }
@@ -61,9 +68,11 @@
 /* the apps sit on a ring around HOP ID; --cx/--cy (cos and sin of each app's angle) come from the markup */
 .hop-home .hx-node { left: calc(50% + var(--cx, 0) * var(--ring-x, 36%)); top: calc(50% + var(--cy, 0) * var(--ring-y, 36%)); }
 .hop-home .hx-code { white-space: nowrap; }
-.hop-home .hx-node .st { font: 600 10px var(--h-mono); font-style: normal; color: #10b981; letter-spacing: .04em; }
+.hop-home .hx-node .st { font: 600 10px var(--h-mono); font-style: normal; color: #047857; letter-spacing: .04em; }
+.dark .hop-home .hx-node .st, [data-theme=dark] .hop-home .hx-node .st { color: #34d399; }
 .hop-home .hx-node.is-out { border-color: #f43f5e66; }
-.hop-home .hx-node.is-out .st { color: #f43f5e; }
+.hop-home .hx-node.is-out .st { color: #be123c; }
+.dark .hop-home .hx-node.is-out .st, [data-theme=dark] .hop-home .hx-node.is-out .st { color: #fb7185; }
 .hop-home .hx-ticket { position: absolute; left: 50%; top: 31%; transform: translateX(-50%); display: none; padding: 4px 12px; border-radius: 10px; background: #22d3ee; color: #082f49; font: 600 11px var(--h-mono); z-index: 6; white-space: nowrap; }
 .hop-home .hx-ticket small { margin-inline-end: 6px; font-size: 10px; text-transform: uppercase; letter-spacing: .06em; }
 /* the ticket's code: a fresh one for every app, its characters still falling into place while it is made (home.js) */

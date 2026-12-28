@@ -80,13 +80,13 @@
     <section id="features" aria-labelledby="features-h">
       <span class="section-number" aria-hidden="true">01</span><h2 id="features-h">Recursos</h2>
       <ul class="features">
-        <li><strong>Logon Único (HOP ID)</strong><p>Um login cobre todos os aplicativos HOP. Tickets assinados e encerramento em cadeia.</p></li>
+        <li><strong>Logon Único (HOP ID)</strong><p>Uma conta vale para todos os apps HOP, com e-mail ou Google. Cada app recebe um ticket assinado que vale uma vez e por dois minutos. Sair no hub também encerra suas sessões nos apps.</p></li>
         <li><strong>Inicializador de apps</strong><p>O inicializador, a barra lateral e o rodapé mostram só os apps que este hub executa, cada um no seu próprio endereço. Trocar de app leva um clique.</p></li>
-        <li><strong>Arquitetura de banco compartilhado</strong><p>Um banco MySQL ou SQLite armazena identidades com tabelas de migração dedicadas por app.</p></li>
-        <li><strong>Segurança robusta de conta</strong><p>Hashing Argon2id, autenticação em dois fatores TOTP, Turnstile e verificação de e-mail.</p></li>
+        <li><strong>Banco de dados compartilhado</strong><p>O hub, o LinkHop e o BioHop compartilham um banco MySQL, MariaDB ou SQLite, cada um com a própria tabela de migrações. Cada um dos outros apps tem o próprio arquivo SQLite.</p></li>
+        <li><strong>Segurança da conta</strong><p>As senhas são guardadas como hashes lentos (bcrypt). Há códigos de dois fatores com códigos de recuperação, Cloudflare Turnstile quando você informa as chaves e confirmação do e-mail. O endereço antigo pode desfazer uma troca de e-mail por 7 dias.</p></li>
         <li><strong>Verificação dos apps</strong><p>O hub verifica o estado e o tempo de resposta de cada app conectado sem expor seus segredos. O dono vê os resultados em Admin → Apps.</p></li>
         <li><strong>Recursos compartilhados da família</strong><p>Marcas, as fontes Inter, Instrument Serif e JetBrains Mono e os blocos 3D vêm com hashes SRI. Um hub auto-hospedado os serve do seu próprio /hop-assets/ em vez de hel.ink.</p></li>
-        <li><strong>Tokens de API com escopos granulares</strong><p>Crie tokens de serviço para comunicação entre apps e automações de desenvolvedores.</p></li>
+        <li><strong>Chaves de API</strong><p>As chaves do LinkHop e do PixelHop são criadas no hub; uma mesma chave pode valer para os dois. Cada chave só faz o que você permite, pode ter data final e é revogada na mesma lista.</p></li>
         <li><strong>Auto-hospedável</strong><p>Gratuito e de código aberto. O install-family.sh mostra uma lista de apps para instalar com o hub, e php artisan hop:app-add, hop:app-remove e hop:apps adicionam, removem e listam apps depois. A família inteira cabe em um VPS.</p></li>
       </ul>
     </section>
@@ -113,7 +113,7 @@
       </details>
       <details>
         <summary>Como funciona o logout único?</summary>
-        <p>Sair do hub encerra sua sessão local e dispara avisos de encerramento em cadeia aos apps conectados.</p>
+        <p>Sair do hub encerra sua sessão ali, e o hub avisa cada app conectado para encerrar a dele também.</p>
       </details>
       <details>
         <summary>O HEL.ink é código aberto?</summary>

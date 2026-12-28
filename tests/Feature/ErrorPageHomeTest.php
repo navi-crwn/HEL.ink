@@ -33,8 +33,8 @@ test('the label of the way back is in the language of the page', function () {
     expect($html)->toContain('Zurück zum Dashboard');
 });
 
-test('the 500 page and the missing-link page follow the same rule', function () {
-    foreach (['errors.500' => ['exception' => new RuntimeException('x')], 'errors.link-missing' => ['slug' => 'abc']] as $view => $data) {
+test('the 500 page follows the same rule', function () {
+    foreach (['errors.500' => ['exception' => new RuntimeException('x')]] as $view => $data) {
         $guest = view($view, $data)->render();
         expect($guest)->toContain('Back to the home page')->and($guest)->not->toContain('Back to your dashboard');
 

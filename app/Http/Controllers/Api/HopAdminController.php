@@ -10,9 +10,12 @@ use App\Models\HopUserNote;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\AccountSessions;
+use App\Services\ApiKeys;
+use App\Services\Suspension;
 use App\Services\UserDeletion;
 use App\Support\Input;
 use Carbon\CarbonImmutable;
+use Hop\Auth\ApiLimits;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Http\JsonResponse;
@@ -198,9 +201,10 @@ class HopAdminController extends Controller
             'activity' => $user->activityLogs()->orderByDesc('id')->limit(20)->get()->map(fn ($a) => [
                 'at' => $a->created_at?->toIso8601String(), 'action' => $a->action, 'model' => $a->model, 'description' => $a->description,
             ])->all(),
-            // Name and last use only: never the token value or its hash.
-            'tokens' => $user->apiTokens()->orderBy('id')->get(['id', 'name', 'last_used_at', 'created_at'])->map(fn ($t) => [
-                'id' => (string) $t->id, 'name' => $t->name,
+            'api_limits' => ['max_keys' => ApiLimits::get('max_keys')],
+            // Never the token value or its hash. `service`: the app that made the key for itself (null: a person did).
+            'tokens' => $user->apiTokens()->orderBy('id')->get()->map(fn ($t) => [
+                'id' => (string) $t->id, 'name' => $t->name, 'scopes' => $t->scopes, 'service' => $t->serviceName(), 'expires_at' => $t->expires_at?->toIso8601String(),
                 'last_used_at' => $t->last_used_at?->toIso8601String(), 'created_at' => $t->created_at?->toIso8601String(),
             ])->all(),
             'roles' => $user->roleNames(),
@@ -251,26 +255,18 @@ class HopAdminController extends Controller
 
         switch ($action) {
             case 'suspend':
-                // As the hub's own page does: a suspended account keeps no API tokens. One transaction, tokens first,
-                // so a failure cannot leave a suspended account with live tokens (and no audit row is written).
-                $params = DB::transaction(function () use ($user) {
-                    $deleted = $user->apiTokens()->delete();
-                    $sessions = AccountSessions::revoke($user);
-                    $user->update(['status' => User::STATUS_SUSPENDED]);
-
-                    return ['tokens_deleted' => $deleted, 'sessions_deleted' => $sessions];
-                });
-                AccountSessions::announce($user);
+                // As the hub's own page does: no sessions and no API tokens are left. A failure writes no audit row.
+                $params = Suspension::suspend($user);
                 break;
             case 'activate':
-                $user->update(['status' => User::STATUS_ACTIVE]);
+                Suspension::activate($user);
                 break;
             case 'revoke_sessions':
                 // The remember token is rotated too, or the remember cookie would bring the person straight back in.
                 $params = ['deleted' => AccountSessions::end($user)];
                 break;
             case 'revoke_tokens':
-                $params = ['deleted' => $user->apiTokens()->delete()];
+                $params = ['deleted' => ApiKeys::revokeAll($user)];
                 break;
             case 'set_roles':
                 $roles = $params['roles'] ?? null;
@@ -300,7 +296,7 @@ class HopAdminController extends Controller
                 $params = ['roles' => array_values(array_unique($roles))];
                 break;
             case 'note':
-                $text = trim((string) ($params['text'] ?? ''));
+                $text = trim(Input::text($params['text'] ?? ''));
                 if ($text === '') {
                     return $this->fail('bad_params', 'params.text is required', 422);
                 }
@@ -309,8 +305,8 @@ class HopAdminController extends Controller
                 break;
             case 'delete':
                 $summary = $this->summary($user) + ['deleted' => true];
-                $deletion->delete($user);
-                HopAudit::create($audit + ['params' => ['email' => $summary['email'], 'username' => $summary['username']]]);
+                // Saved together: a deletion that fails leaves no audit row, and none happens without one.
+                $deletion->delete($user, fn () => HopAudit::create($audit + ['params' => ['email' => $summary['email'], 'username' => $summary['username']]]));
 
                 return response()->json(['ok' => true, 'data' => $summary]);
         }

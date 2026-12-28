@@ -298,7 +298,9 @@ test('the user detail lists tokens by name and last use, never a value, and ten 
     expect($res->json('data.tokens'))->toHaveCount(1)
         ->and($res->json('data.tokens.0.name'))->toBe('CI token')
         ->and($res->json('data.tokens.0.last_used_at'))->not->toBeNull()
+        ->and($res->json('data.tokens.0'))->toHaveKeys(['id', 'created_at', 'scopes', 'service', 'expires_at'])
         ->and($res->json('data.counts.api_tokens'))->toBe(1)
+        ->and($res->json('data.api_limits'))->toBe(['max_keys' => 10])
         ->and($res->json('data.logins'))->toHaveCount(10);
     expect($res->getContent())->not->toContain($made['plain_token'])->not->toContain(hash('sha256', $made['plain_token']));
 });
@@ -310,6 +312,7 @@ test('the other user actions and the list answer as before', function () {
     adm($this, 'POST', '/api/hop/users/'.$user->id.'/actions', ['action' => 'activate'], 'system')->assertOk()->assertJsonPath('data.status', 'active');
     adm($this, 'GET', '/api/hop/users')->assertOk()->assertJsonPath('page.total', 1);
     adm($this, 'POST', '/api/hop/users/'.$user->id.'/actions', ['action' => 'nope'], 'system')->assertStatus(422)->assertJsonPath('error', 'unknown_action');
+    adm($this, 'POST', '/api/hop/users/'.$user->id.'/actions', ['action' => 'note', 'params' => ['text' => ['a']]], 'system')->assertStatus(422)->assertJsonPath('error', 'bad_params');
 });
 
 // ---- the actor rule (fail closed) -------------------------------------------------

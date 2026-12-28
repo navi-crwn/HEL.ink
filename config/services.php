@@ -18,7 +18,10 @@ return [
             'channel' => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
         ],
     ],
+    // The check against bots on sign-in, sign-up, password reset and guest feedback. Without keys those forms are refused in
+    // production, so that a lost key never switches it off by itself; TURNSTILE_ENABLED=false goes without it on purpose.
     'turnstile' => [
+        'enabled' => env('TURNSTILE_ENABLED', true) === '' || env('TURNSTILE_ENABLED', true),   // left empty is not "off"
         'site_key' => env('TURNSTILE_SITE_KEY'),
         'secret' => env('TURNSTILE_SECRET_KEY'),
     ],
@@ -46,10 +49,24 @@ return [
     'ipqualityscore' => [
         'api_key' => env('IPQUALITYSCORE_API_KEY'), // Required, 5k/month free
     ],
+    // Services that are given the IP address of a sign-in, one switch each, off by default (App\Support\OutsideLookups).
+    // The same names as in LinkHop. The first five say where a sign-in comes from and are asked only when the local
+    // database has no answer; the last four say whether it uses a VPN or proxy. A key above switches nothing on.
+    'visitor_lookups' => [
+        'freeipapi' => env('SEND_VISITOR_IP_TO_FREEIPAPI', false),
+        'ipapi' => env('SEND_VISITOR_IP_TO_IPAPI_COM', false),
+        'ipapico' => env('SEND_VISITOR_IP_TO_IPAPI_CO', false),
+        'ipinfo' => env('SEND_VISITOR_IP_TO_IPINFO', false),
+        'abstractapi' => env('SEND_VISITOR_IP_TO_ABSTRACTAPI', false),
+        'proxycheck' => env('SEND_VISITOR_IP_TO_PROXYCHECK', false),
+        'iphub' => env('SEND_VISITOR_IP_TO_IPHUB', false),
+        'ipqualityscore' => env('SEND_VISITOR_IP_TO_IPQUALITYSCORE', false),
+        'vpnapi' => env('SEND_VISITOR_IP_TO_VPNAPI', false),
+    ],
+    // Files on this server that say where an address is (city) and whose network it is (asn). A symbolic link works;
+    // without a file the place of a sign-in is unknown.
     'geolite' => [
-        'account_id' => env('GEOLITE_ACCOUNT_ID'),
-        'license_key' => env('GEOLITE_LICENSE_KEY'),
-        'city_db' => storage_path('app/GeoLite2-City.mmdb'),
-        'asn_db' => storage_path('app/GeoLite2-ASN.mmdb'),
+        'city_db' => env('GEOLITE_CITY_DB') ?: storage_path('app/GeoLite2-City.mmdb'),
+        'asn_db' => env('GEOLITE_ASN_DB') ?: storage_path('app/GeoLite2-ASN.mmdb'),
     ],
 ];

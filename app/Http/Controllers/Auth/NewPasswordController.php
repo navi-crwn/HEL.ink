@@ -5,8 +5,13 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\User;
+use App\Rules\AccountPassword;
 use App\Services\AccountSessions;
+use App\Services\ApiKeys;
+use App\Services\EmailChanges;
 use App\Support\Input;
+use App\Support\Wait;
+use Hop\Safety\ClientAddress;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -30,17 +35,29 @@ class NewPasswordController extends Controller
             $request->session()->regenerateToken();
         }
 
-        return view('auth.reset-password', ['request' => $request]);
+        return view('auth.reset-password', ['request' => $request, 'apiKeys' => $this->apiKeys($request)]);
+    }
+
+    /** How many working API keys the account has, for the box that ends them. Only the link from the mail gets to know; anybody else sees 0. */
+    private function apiKeys(Request $request): int
+    {
+        $user = User::where('email', Input::text($request->query('email')))->first();
+        if (! $user || ! Password::tokenExists($user, Input::text($request->route('token')))) {
+            return 0;
+        }
+
+        return ApiKeys::active($user);
     }
 
     public function store(Request $request): RedirectResponse
     {
-        // Rate limiting: 5 attempts per hour per email
-        $key = 'password-reset:'.strtolower(Input::text($request->email));
+        // 5 wrong tries an hour per e-mail and visitor. Not per e-mail alone: then anybody could stop the owner from using
+        // the real link by sending five wrong ones. The token itself (64 random characters) is what cannot be guessed.
+        $key = 'password-reset:'.strtolower(Input::text($request->email)).'|'.ClientAddress::group($request->ip());
         if (RateLimiter::tooManyAttempts($key, 5)) {
             $seconds = RateLimiter::availableIn($key);
             throw ValidationException::withMessages([
-                'email' => sprintf('Too many password reset attempts. Please try again in %d minutes.', ceil($seconds / 60)),
+                'email' => __('Too many tries. Try again in :time.', ['time' => Wait::words($seconds)]),
             ]);
         }
         $request->validate([
@@ -57,34 +74,39 @@ class NewPasswordController extends Controller
                 if (Hash::check($request->password, $user->password)) {
                     RateLimiter::hit($key, 3600);
                     throw ValidationException::withMessages([
-                        'password' => 'Please choose a new password. Do not use your old password for security reasons.',
+                        'password' => __('Choose a password that is different from your current one.'),
                     ]);
                 }
                 // Reading the reset mail proves the address. If the sign-up had never been verified, whoever made it
                 // may have set up more than a password: that goes too, so the reader of the mail is alone in the account.
                 $wasUnverified = ! $user->hasVerifiedEmail();
-                DB::transaction(function () use ($user, $request, $wasUnverified) {
+                $endKeys = $wasUnverified || $request->boolean('end_api_keys');
+                $keys = DB::transaction(function () use ($user, $request, $wasUnverified, $endKeys) {
                     $user->forceFill([
                         'password' => Hash::make($request->password),
                         'remember_token' => Str::random(60),
                     ]);
                     if ($wasUnverified) {
                         // Google never proved this address either, so a Google link on an unverified account goes too.
-                        $user->forceFill(['two_factor_secret' => null, 'two_factor_recovery_codes' => null, 'two_factor_confirmed_at' => null,
-                            'google_id' => null, 'email_verified_at' => now()]);
-                        $user->apiTokens()->delete();
+                        // Two-factor stays on an account that had a confirmed address before: it is the owner's.
+                        $user->forceFill(['google_id' => null, 'email_verified_at' => now()]
+                            + ($user->provedAnAddress() ? [] : ['two_factor_secret' => null, 'two_factor_recovery_codes' => null, 'two_factor_confirmed_at' => null]));
                     }
                     $user->save();
+                    EmailChanges::drop($user); // a change somebody else asked for does not outlive the old password
                     AccountSessions::revoke($user);
+
+                    return $endKeys ? ApiKeys::revokeAll($user) : 0;
                 });
                 AccountSessions::announce($user);
+                RateLimiter::clear(AccountPassword::key($user));
                 // The person is not signed in here, so the row is written directly (ActivityLog::log needs a session).
                 ActivityLog::create([
                     'user_id' => $user->id,
                     'action' => 'updated',
                     'model' => 'Password',
                     'model_id' => $user->id,
-                    'description' => 'Reset password by email',
+                    'description' => 'Reset password by email'.($keys ? ', API keys ended: '.$keys : ''),
                     'ip_address' => $request->ip(),
                     'user_agent' => $request->userAgent(),
                 ]);

@@ -53,7 +53,7 @@
                     </span>
                     <div>
                         <h2 class="text-base font-bold text-slate-900 dark:text-white">{{ __('General Support') }}</h2>
-                        <p class="text-xs text-slate-500 dark:text-slate-400">{{ __('Accounts & Help') }}</p>
+                        <p class="text-xs text-slate-600 dark:text-slate-400">{{ __('Accounts & Help') }}</p>
                     </div>
                 </div>
                 <p class="mt-3 text-xs leading-relaxed {{ $muted }}">
@@ -61,7 +61,7 @@
                 </p>
                 <div class="mt-4 pt-2 border-t border-slate-200/60 dark:border-white/10">
                     <!--email_off-->
-                    <a href="mailto:support@hel.ink" class="text-xs font-semibold font-mono text-indigo-600 underline underline-offset-2 hover:text-indigo-700 dark:text-indigo-400">support@hel.ink</a>
+                    <a href="mailto:{{ config('mail.addresses.support') }}" class="text-xs font-semibold font-mono text-indigo-600 underline underline-offset-2 hover:text-indigo-700 dark:text-indigo-400">{{ config('mail.addresses.support') }}</a>
                     <!--/email_off-->
                 </div>
             </div>
@@ -69,12 +69,12 @@
             {{-- Security & Vulnerabilities --}}
             <div data-spot data-span="3">
                 <div class="flex items-center gap-3">
-                    <span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-rose-500/10 text-rose-600 dark:text-rose-400">
+                    <span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-rose-500/10 text-rose-700 dark:text-rose-400">
                         <svg class="h-5 w-5"><use href="#i-shield-alert"/></svg>
                     </span>
                     <div>
                         <h2 class="text-base font-bold text-slate-900 dark:text-white">{{ __('Security Advisories') }}</h2>
-                        <p class="text-xs text-slate-500 dark:text-slate-400">{{ __('Vulnerability Reports') }}</p>
+                        <p class="text-xs text-slate-600 dark:text-slate-400">{{ __('Vulnerability Reports') }}</p>
                     </div>
                 </div>
                 <p class="mt-3 text-xs leading-relaxed {{ $muted }}">
@@ -82,7 +82,7 @@
                 </p>
                 <div class="mt-4 flex items-center justify-between pt-2 border-t border-slate-200/60 dark:border-white/10">
                     <!--email_off-->
-                    <a href="mailto:security@hel.ink" class="text-xs font-semibold font-mono text-rose-600 underline underline-offset-2 hover:text-rose-700 dark:text-rose-400">security@hel.ink</a>
+                    <a href="mailto:{{ config('mail.addresses.security') }}" class="text-xs font-semibold font-mono text-rose-700 underline underline-offset-2 hover:text-rose-800 dark:text-rose-400">{{ config('mail.addresses.security') }}</a>
                     <!--/email_off-->
                     <a href="https://github.com/navi-crwn/HEL.ink/security/advisories/new" target="_blank" rel="noopener noreferrer" class="text-xs font-medium text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">
                         {{ __('Advisory form') }} &rarr;
@@ -93,23 +93,25 @@
             {{-- Abuse & Malware Reports --}}
             <div data-spot data-span="3">
                 <div class="flex items-center gap-3">
-                    <span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                    <span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-amber-500/10 text-amber-700 dark:text-amber-400">
                         <svg class="h-5 w-5"><use href="#i-flag"/></svg>
                     </span>
                     <div>
                         <h2 class="text-base font-bold text-slate-900 dark:text-white">{{ __('Report Abuse') }}</h2>
-                        <p class="text-xs text-slate-500 dark:text-slate-400">{{ __('Phishing & Malware') }}</p>
+                        <p class="text-xs text-slate-600 dark:text-slate-400">{{ __('Phishing & Malware') }}</p>
                     </div>
                 </div>
                 <p class="mt-3 text-xs leading-relaxed {{ $muted }}">
                     {{ __('Report malicious links, phishing attempts, impersonation bio pages, or copyright infringement.') }}
                 </p>
                 <div class="mt-4 pt-2 border-t border-slate-200/60 dark:border-white/10 flex items-center justify-between">
-                    <a href="https://link.hel.ink/report-abuse" class="text-xs font-semibold text-amber-600 underline underline-offset-2 hover:text-amber-700 dark:text-amber-400">
+                    @if (\Hop\Ui\Apps::installed('linkhop'))
+                    <a href="{{ hop_app_address('linkhop') }}/report-abuse" class="text-xs font-semibold text-amber-700 underline underline-offset-2 hover:text-amber-800 dark:text-amber-400">
                         {{ __('Abuse report form') }} &rarr;
                     </a>
+                    @endif
                     <!--email_off-->
-                    <a href="mailto:security@hel.ink" class="text-xs font-mono text-slate-500 hover:text-slate-700 dark:text-slate-400">security@hel.ink</a>
+                    <a href="mailto:{{ config('mail.addresses.security') }}" class="text-xs font-mono text-slate-600 hover:text-slate-900 dark:text-slate-400">{{ config('mail.addresses.security') }}</a>
                     <!--/email_off-->
                 </div>
             </div>
@@ -117,12 +119,12 @@
             {{-- Feedback & Ideas --}}
             <div data-spot data-span="3">
                 <div class="flex items-center gap-3">
-                    <span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                    <span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
                         <svg class="h-5 w-5"><use href="#i-mail"/></svg>
                     </span>
                     <div>
                         <h2 class="text-base font-bold text-slate-900 dark:text-white">{{ __('Feedback & Ideas') }}</h2>
-                        <p class="text-xs text-slate-500 dark:text-slate-400">{{ __('Thoughts & Ideas') }}</p>
+                        <p class="text-xs text-slate-600 dark:text-slate-400">{{ __('Thoughts & Ideas') }}</p>
                     </div>
                 </div>
                 <p class="mt-3 text-xs leading-relaxed {{ $muted }}">
@@ -130,13 +132,13 @@
                 </p>
                 <div class="mt-4 pt-2 border-t border-slate-200/60 dark:border-white/10">
                     <!--email_off-->
-                    <a href="mailto:feedback@hel.ink" class="text-xs font-semibold font-mono text-emerald-600 underline underline-offset-2 hover:text-emerald-700 dark:text-emerald-400">feedback@hel.ink</a>
+                    <a href="mailto:{{ config('mail.addresses.feedback') }}" class="text-xs font-semibold font-mono text-emerald-700 underline underline-offset-2 hover:text-emerald-800 dark:text-emerald-400">{{ config('mail.addresses.feedback') }}</a>
                     <!--/email_off-->
                 </div>
             </div>
         </div>
 
-        <div class="mt-12 rounded-2xl border border-slate-200/80 bg-slate-100/50 p-4 text-xs text-slate-500 dark:border-white/10 dark:bg-white/5 dark:text-slate-400">
+        <div class="mt-12 rounded-2xl border border-slate-200/80 bg-slate-100/50 p-4 text-xs text-slate-600 dark:border-white/10 dark:bg-white/5 dark:text-slate-400">
             <p>{{ __('Response Times: HOP is independently developed and maintained. Most inquiries are reviewed within 48 to 72 hours. Urgent security advisories receive priority handling.') }}</p>
         </div>
     </section>

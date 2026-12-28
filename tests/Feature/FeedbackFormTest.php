@@ -190,7 +190,7 @@ test('too short, too long and no kind are refused with their own message and kee
     // The refusals show on the form, in the language of the page, with the text still in the box.
     $page = $this->withSession(['errors' => (new ViewErrorBag)->put('default', new MessageBag(['message' => ['Write at least 10 characters.']]))])
         ->withoutVite()->get('/feedback?lang=id');
-    $page->assertOk()->assertSee('Laporan Anda belum terkirim');
+    $page->assertOk()->assertSee('Laporanmu belum terkirim');
 });
 
 test('the form and its refusals follow the language in all nine languages', function () {
@@ -214,7 +214,7 @@ test('the form and its refusals follow the language in all nine languages', func
 });
 
 test('a failed security check refuses a guest, and a member is not asked', function () {
-    config(['services.turnstile.secret' => 'secret']);
+    config(['services.turnstile.secret' => 'secret', 'services.turnstile.site_key' => '1x00000000000000000000AA']);
     Http::fake(['challenges.cloudflare.com/*' => Http::response(['success' => false])]);
     fbSend($this, ['cf-turnstile-response' => 'bad'])->assertSessionHasErrors(['security' => 'The security check failed. Please try again.'])
         ->assertSessionHasInput('message');

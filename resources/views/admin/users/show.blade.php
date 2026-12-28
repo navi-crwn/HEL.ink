@@ -7,16 +7,16 @@
         $subject = $user->username ? '@'.$user->username : $user->email;
     @endphp
     <div class="grid gap-4 lg:grid-cols-3">
-        <div class="glass space-y-3 rounded-2xl p-5">
-            <h3 class="section-title">{{ __('Account') }}</h3>
+        <div class="glass min-w-0 space-y-3 rounded-2xl p-5">
+            <h2 class="section-title">{{ __('Account') }}</h2>
             <dl class="text-sm">
                 <div class="flex justify-between gap-3 py-1"><dt class="text-muted">{{ __('Status') }}</dt><dd>@if ($user->isSuspended())<span class="chip-red">{{ __('Suspended') }}</span>@elseif (! $user->hasVerifiedEmail())<span class="chip-gray">{{ __('Not verified') }}</span>@else<span class="chip-green">{{ __('Active') }}</span>@endif</dd></div>
                 <div class="flex justify-between gap-3 py-1"><dt class="text-muted">{{ __('Roles') }}</dt><dd class="text-right text-ink">{{ \App\Support\HubNav::roles($user) ?: '—' }}</dd></div>
                 <div class="flex justify-between gap-3 py-1"><dt class="text-muted">{{ __('Email verified') }}</dt><dd class="text-ink">{{ $user->hasVerifiedEmail() ? __('Yes') : __('No') }}</dd></div>
                 <div class="flex justify-between gap-3 py-1"><dt class="text-muted">Google</dt><dd class="text-ink">{{ $user->google_id ? __('Linked') : '—' }}</dd></div>
                 <div class="flex justify-between gap-3 py-1"><dt class="text-muted">{{ __('Two-factor') }}</dt><dd class="text-ink">{{ $user->hasTwoFactor() ? __('On') : __('Off') }}</dd></div>
-                <div class="flex justify-between gap-3 py-1"><dt class="text-muted">{{ __('Joined') }}</dt><dd class="text-ink">{{ \Hop\Ui\Format::date($user->created_at) }}</dd></div>
-                <div class="flex justify-between gap-3 py-1"><dt class="text-muted">{{ __('API tokens') }}</dt><dd class="text-ink">{{ \Hop\Ui\Format::number($tokens->count()) }}</dd></div>
+                <div class="flex justify-between gap-3 py-1"><dt class="text-muted">{{ __('Joined') }}</dt><dd class="text-ink">{{ \Hop\Ui\Format::date(\App\Support\LocalDate::here($user->created_at)) }}</dd></div>
+                <div class="flex justify-between gap-3 py-1"><dt class="text-muted">{{ __('API keys') }}</dt><dd class="text-right text-ink">{{ __(':count of :max keys', ['count' => $activeKeys, 'max' => \Hop\Auth\ApiLimits::get('max_keys')]) }}@foreach ($tokens->map->serviceName()->filter()->unique() as $service)<br>{{ __('Made by :app', ['app' => \App\Support\HopApps::find($service)?->name ?? ucfirst($service)]) }}: {{ \Hop\Ui\Format::number($tokens->filter(fn ($t) => $t->serviceName() === $service)->count()) }}@endforeach</dd></div>
             </dl>
             <div class="flex flex-wrap gap-2 pt-2">
                 @if ($user->isSuperAdmin())
@@ -38,22 +38,22 @@
                 @endif
             </div>
         </div>
-        <div class="glass space-y-4 rounded-2xl p-5 lg:col-span-2">
+        <div class="glass min-w-0 space-y-4 rounded-2xl p-5 lg:col-span-2">
             <div>
-                <h3 class="section-title">{{ __('Recent sign-ins') }}</h3>
-                <ul class="divide-glass mt-2 text-sm">
+                <h2 class="section-title">{{ __('Recent sign-ins') }}</h2>
+                <ul class="divide-glass mt-2 text-sm [overflow-wrap:anywhere]">
                     @forelse ($logins as $l)
-                        <li class="flex flex-wrap gap-2 py-1.5"><time class="text-muted" datetime="{{ $l->logged_in_at->toIso8601String() }}">{{ \Hop\Ui\Format::date($l->logged_in_at, true) }}</time><span class="text-ink">{{ $l->provider }}</span><span class="text-muted">{{ $l->ip_address }} {!! country_flag($l->country) !!} {{ $l->city }}</span><span class="text-muted">{{ $l->device }} · {{ $l->browser }}</span>@if ($l->is_proxy)<span class="chip-amber">{{ __('Maybe a VPN or proxy') }}</span>@endif</li>
+                        <li class="flex flex-wrap gap-2 py-1.5"><time class="text-muted" datetime="{{ $l->logged_in_at->toIso8601String() }}">{{ \Hop\Ui\Format::date(\App\Support\LocalDate::here($l->logged_in_at), true) }}</time><span class="text-ink">{{ $l->provider }}</span><span class="text-muted">{{ $l->ip_address }} {!! country_flag($l->country) !!} {{ $l->city }}</span><span class="text-muted">{{ $l->device }} · {{ $l->browser }}</span>@if ($l->is_proxy)<span class="chip-amber">{{ __('Maybe a VPN or proxy') }}</span>@endif</li>
                     @empty
                         <li class="py-1.5 text-muted">{{ __('No sign-ins recorded yet.') }}</li>
                     @endforelse
                 </ul>
             </div>
             <div>
-                <h3 class="section-title">{{ __('Activity') }}</h3>
-                <ul class="divide-glass mt-2 text-sm">
+                <h2 class="section-title">{{ __('Activity') }}</h2>
+                <ul class="divide-glass mt-2 text-sm [overflow-wrap:anywhere]">
                     @forelse ($activity as $a)
-                        <li class="py-1.5"><time class="text-muted" datetime="{{ $a->created_at->toIso8601String() }}">{{ \Hop\Ui\Format::date($a->created_at, true) }}</time> <span class="text-ink">{{ $a->description }}</span></li>
+                        <li class="py-1.5"><time class="text-muted" datetime="{{ $a->created_at->toIso8601String() }}">{{ \Hop\Ui\Format::date(\App\Support\LocalDate::here($a->created_at), true) }}</time> <span class="text-ink">{{ \App\Support\ActivityText::of($a->description) }}</span></li>
                     @empty
                         <li class="py-1.5 text-muted">{{ __('No activity yet.') }}</li>
                     @endforelse

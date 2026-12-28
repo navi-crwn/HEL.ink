@@ -1,10 +1,10 @@
-<x-guest-layout>
+<x-guest-layout :title="__('Reset your HOP ID password').' · HOP'">
     <div class="mb-6">
         <h1 class="page-title">{{ __('Reset your HOP ID password') }}</h1>
         <p class="mt-1 text-sm text-muted">{{ __("Enter the email of your HOP ID and we'll send you a reset link. The new password works on :hub and every HOP app.", ['hub' => config('app.name')]) }}</p>
     </div>
     <x-auth-session-status class="mb-4" :status="session('status')" />
-    <form method="POST" action="{{ route('password.email') }}" class="space-y-4" x-data="turnstileForm(@js(config('services.turnstile.site_key')))" x-on:submit="handleSubmit($event)">
+    <form method="POST" action="{{ route('password.email') }}" class="space-y-4" x-data="turnstileForm(@js(\App\Services\TurnstileService::siteKey()))" x-on:submit="handleSubmit($event)">
         @csrf
         <div>
             <x-input-label for="email" :value="__('Email')" />

@@ -131,9 +131,10 @@ test('without max_age nothing changes, however old the sign-in is', function () 
 });
 
 test('max_age with a recent sign-in gives the ticket at once', function () {
+    $start = time(); // a busy machine may need seconds for the request
     $res = recentSession(User::factory()->create(), 100)->get(recentUrl(['max_age' => 300]));
     expect($res->headers->get('Location'))->toStartWith('https://file.example.com/auth/sso/callback?ticket=');
-    expect(recentTicket($res->headers->get('Location'))['auth_time'])->toBeGreaterThan(time() - 110);
+    expect(recentTicket($res->headers->get('Location'))['auth_time'])->toBeGreaterThan($start - 110);
 });
 
 test('max_age with an older sign-in ends this hub session and shows the sign-in page, then returns to the same step', function () {

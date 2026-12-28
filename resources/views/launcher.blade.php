@@ -2,6 +2,7 @@
     <x-slot name="pageTitle">{{ __('Launcher') }} · HOP</x-slot>
     @php
         $user = auth()->user();
+        $tz = \App\Support\LocalDate::zone($user);
         // The first name sits in an italic serif span; "@@NAME@@" keeps it out of the translated sentence.
         $name = '<span class="hop-serif">'.e($dashboard->firstName()).'</span>';
         $greetings = [
@@ -21,14 +22,14 @@
         {{-- Nothing alarming for people while no check has run; the owner's setup card says what to do. --}}
         @if ($apps !== [] && ($summary['state'] !== 'unknown' || $setup))
             <p class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-muted" role="status">
-                <span class="inline-block h-2 w-2 shrink-0 rounded-full {{ $tone }}" aria-hidden="true"></span>
                 <span>
+                    <span class="mr-1 inline-block h-2 w-2 rounded-full align-middle {{ $tone }}" aria-hidden="true"></span>
                     @if ($summary['state'] === 'ok')
-                        {{ trans_choice('{1} :count app running, all normal|[2,*] :count apps running, all normal', $summary['up'], ['count' => $summary['up']]) }}
+                        {{ trans_choice('{1} :count app running, all normal|[0,*] :count apps running, all normal', $summary['up'], ['count' => $summary['up']]) }}
                     @elseif ($summary['state'] === 'problem')
                         {{ __('Problem with :apps', ['apps' => implode(', ', $summary['down'])]) }}
                     @else
-                        {{ __('We have not checked your apps yet') }}
+                        {{ __('Your apps have not been checked in the last few minutes') }}
                     @endif
                 </span>
                 <a href="{{ route('status') }}" class="tap underline decoration-dotted underline-offset-2 hover:text-ink">{{ __('Status page') }}</a>
@@ -50,7 +51,7 @@
         <section class="glass flex flex-wrap items-start gap-x-3 gap-y-1 rounded-2xl py-3 pl-4 {{ $hideable ? 'pr-14' : 'pr-4' }} {{ $announcement->level === 'critical' ? 'border-rose-400/40' : ($announcement->level === 'warning' ? 'border-amber-400/40' : '') }}" aria-labelledby="announcement-title" @if ($hideable) data-hop-remind="{{ \App\Support\Reminders::announcementKey($announcement) }}" {!! $remindAttrs !!} @endif>
             <span class="mt-0.5 chip-blue">{{ $annApp }}</span>
             <div class="min-w-0 flex-1 basis-56">
-                <h2 id="announcement-title" class="text-sm font-semibold text-ink"><a href="{{ route('announcements.show', $announcement) }}" class="hover:underline">{{ $announcement->title }}</a></h2>
+                <h2 id="announcement-title" class="break-words text-sm font-semibold text-ink"><a href="{{ route('announcements.show', $announcement) }}" class="hover:underline">{{ $announcement->title }}</a></h2>
                 <p class="text-xs text-muted">{{ $announcement->published_at->diffForHumans() }}@if ($announcementsMore > 0) · <a href="{{ route('announcements.index') }}" class="underline decoration-dotted underline-offset-2 hover:text-ink">{{ __('All announcements') }}</a>@endif</p>
             </div>
         </section>
@@ -89,7 +90,7 @@
                 <div class="relative h-14 w-14 shrink-0" role="img" aria-label="{{ __(':done of :total done', ['done' => $setup['done'], 'total' => $setup['total']]) }}">
                     <svg viewBox="0 0 36 36" class="h-14 w-14 -rotate-90" fill="none" stroke-width="3.4" aria-hidden="true">
                         <circle cx="18" cy="18" r="15.9155" class="text-slate-900/10 dark:text-white/10" stroke="currentColor"/>
-                        <circle cx="18" cy="18" r="15.9155" class="text-indigo-500" stroke="currentColor" stroke-linecap="round" pathLength="100" stroke-dasharray="{{ $setup['percent'] }} 100"/>
+                        <circle cx="18" cy="18" r="15.9155" class="text-indigo-600 dark:text-indigo-300" stroke="currentColor" stroke-linecap="round" pathLength="100" stroke-dasharray="{{ $setup['percent'] }} 100"/>
                     </svg>
                     <span class="absolute inset-0 grid place-items-center font-mono text-sm font-semibold tabular-nums text-ink" aria-hidden="true">{{ $setup['done'] }}/{{ $setup['total'] }}</span>
                 </div>
@@ -97,7 +98,7 @@
                     <h2 id="setup-title" class="section-title">{{ __('Set up your hub') }}</h2>
                     <p class="mt-0.5 text-sm text-muted">{{ $setup['has_apps'] ? __('A few steps are left before people can use your hub.') : __('Your hub is running. Next, choose the apps it offers.') }}</p>
                 </div>
-                <a href="{{ \App\Support\HubNav::adminAppsUrl() }}" class="btn-primary btn-sm whitespace-nowrap" data-setup-apps>{{ __('Go to Admin → Apps') }}</a>
+                <a href="{{ \App\Support\HubNav::adminAppsUrl() }}" class="btn-primary btn-sm" data-setup-apps>{{ __('Go to Admin → Apps') }}</a>
             </div>
             <ol class="mt-4 grid gap-2 sm:grid-cols-2">
                 @foreach ($setup['steps'] as $i => $step)
@@ -164,7 +165,7 @@
                     <div class="relative h-16 w-16 shrink-0" role="img" aria-label="{{ __(':done of :total done', ['done' => $health['done'], 'total' => $health['total']]) }}">
                         <svg viewBox="0 0 36 36" class="h-16 w-16 -rotate-90" fill="none" stroke-width="3.4" aria-hidden="true">
                             <circle cx="18" cy="18" r="15.9155" class="text-slate-900/10 dark:text-white/10" stroke="currentColor"/>
-                            <circle cx="18" cy="18" r="15.9155" class="{{ $health['percent'] === 100 ? 'text-emerald-500' : 'text-indigo-500' }}" stroke="currentColor" stroke-linecap="round" pathLength="100" stroke-dasharray="{{ $health['percent'] }} 100"/>
+                            <circle cx="18" cy="18" r="15.9155" class="{{ $health['percent'] === 100 ? 'text-emerald-700 dark:text-emerald-400' : 'text-indigo-600 dark:text-indigo-300' }}" stroke="currentColor" stroke-linecap="round" pathLength="100" stroke-dasharray="{{ $health['percent'] }} 100"/>
                         </svg>
                         <span class="absolute inset-0 grid place-items-center font-mono text-sm font-semibold tabular-nums text-ink" aria-hidden="true">{{ $health['done'] }}/{{ $health['total'] }}</span>
                     </div>
@@ -210,7 +211,7 @@
                     <li class="py-2">
                         <div class="flex items-start justify-between gap-2">
                             <p class="min-w-0 truncate text-sm font-medium text-ink">{{ $place ?? __('Unknown location') }}</p>
-                            <time class="shrink-0 text-xs text-muted" datetime="{{ $login->logged_in_at->toIso8601String() }}" title="{{ $login->logged_in_at->format('M d, Y H:i') }}">{{ $login->logged_in_at->diffForHumans() }}</time>
+                            <time class="shrink-0 text-xs text-muted" datetime="{{ $login->logged_in_at->toIso8601String() }}" title="{{ \Hop\Ui\Format::date($login->logged_in_at->timezone($tz), true) }}">{{ $login->logged_in_at->diffForHumans() }}</time>
                         </div>
                         <p class="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-muted">
                             <span class="min-w-0 truncate">{{ collect([$login->device, $login->browser])->filter()->implode(' · ') ?: __('Unknown device') }}</span>
@@ -242,10 +243,10 @@
                     @forelse ($activity as $row)
                         <li class="py-2">
                             <div class="flex items-start justify-between gap-2">
-                                <p class="min-w-0 break-words text-sm text-ink">{{ $row->description }}</p>
+                                <p class="min-w-0 break-words text-sm text-ink">{{ \App\Support\ActivityText::of($row->description) }}</p>
                                 <span class="chip-gray shrink-0">{{ $actionLabels[$row->action] ?? ucfirst($row->action) }}</span>
                             </div>
-                            <time class="text-xs text-muted" datetime="{{ $row->created_at->toIso8601String() }}" title="{{ $row->created_at->format('M d, Y H:i') }}">{{ $row->created_at->diffForHumans() }}</time>
+                            <time class="text-xs text-muted" datetime="{{ $row->created_at->toIso8601String() }}" title="{{ \Hop\Ui\Format::date($row->created_at->timezone($tz), true) }}">{{ $row->created_at->diffForHumans() }}</time>
                         </li>
                     @empty
                         <li class="py-2 text-sm text-muted">{{ __('No activity yet.') }}</li>

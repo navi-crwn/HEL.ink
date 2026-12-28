@@ -1,0 +1,46 @@
+<?php
+
+// What this app calls its form fields in a message (names), and the messages written for one field (messages).
+// tests/Feature/FormMessagesTest.php fails when a validated field has no name here.
+return [
+    'names' => [
+        'accept' => '利用規約',
+        'app_slug' => 'アプリ',
+        'avatar' => 'プロフィール写真',
+        'bio' => '自己紹介',
+        'body' => '本文',
+        'code' => 'コード',
+        'current_password' => '現在のパスワード',
+        'email' => 'メールアドレス',
+        'expires_at' => '非表示にする日時',
+        'expires_in' => '有効期限',
+        'grant' => '役割の変更',
+        'kind' => '種類',
+        'level' => 'レベル',
+        'location' => '場所',
+        'message' => '本文',
+        'name' => '名前',
+        'password' => 'パスワード',
+        'published_at' => '公開日時',
+        'role' => '役割',
+        'scopes' => 'スコープ',
+        'scopes.*' => 'スコープ',
+        'show_owner' => '所有者の表示',
+        'slug' => 'アプリ',
+        'status' => 'ステータス',
+        'terms_version' => '規約のバージョン',
+        'title' => 'タイトル',
+        'token' => '再設定リンク',
+        'tos_accepted' => '利用規約',
+        'url' => 'アドレス',
+        'username' => 'ユーザー名',
+        'website' => 'ウェブサイト',
+    ],
+    'messages' => [
+        'avatar.required' => '画像を選んでください。',
+        'code.size' => '認証アプリに表示された 6 桁の数字を入力してください。',
+        'expires_at.after' => '公開日時より後の日時にしてください。',
+        'tos_accepted.accepted' => '利用規約に同意するには、チェックを入れてください。',
+        'tos_accepted.required' => '利用規約に同意するには、チェックを入れてください。',
+    ],
+];

@@ -11,6 +11,7 @@ use App\Support\FeedbackImageRejected;
 use App\Support\FeedbackQuota;
 use App\Support\HopApps;
 use App\Support\Input;
+use Hop\Safety\ClientAddress;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -95,7 +96,7 @@ class FeedbackController extends Controller
         }
         if (! $user && ! $this->turnstile->verify($request->input('cf-turnstile-response'), $request->ip())) {
             // Not named turnstile: the check's own widget would print this message a second time, away from the top.
-            return $back(['security' => __('The security check failed. Please try again.')]);
+            return $back(['security' => TurnstileService::message()]);
         }
 
         // The limit on reports: a place is reserved now, before the expensive work (so requests that run at the same time are
@@ -219,16 +220,7 @@ class FeedbackController extends Controller
     /** The part of an address that counts as one visitor: the whole of an IPv4 address, the first 64 bits of an IPv6 one. */
     public static function addressKey(string $ip): string
     {
-        if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6)) {
-            $packed = inet_pton($ip);
-            if ($packed !== false && str_starts_with($packed, str_repeat("\0", 10)."\xFF\xFF")) {
-                return (string) inet_ntop(substr($packed, 12)); // an IPv4 address written the IPv6 way is that IPv4 address
-            }
-
-            return $packed === false ? $ip : bin2hex(substr($packed, 0, 8)).'/64';
-        }
-
-        return $ip;
+        return ClientAddress::group($ip);
     }
 
     private function ensureOn(): void
@@ -262,7 +254,7 @@ class FeedbackController extends Controller
         return $params + [
             'input' => $input, 'ip' => $request->ip(), 'member' => $request->user(),
             'browser' => collect([$agent['browser'] ?? null, $agent['os'] ?? null])->reject(fn ($p) => ! $p || $p === 'Unknown')->implode(' · ') ?: null,
-            'turnstileKey' => config('services.turnstile.site_key'),
+            'turnstileKey' => TurnstileService::siteKey(),
             'query' => array_filter(['app' => $params['app'], 'from' => $params['from'], 'v' => $params['v']]),
         ];
     }

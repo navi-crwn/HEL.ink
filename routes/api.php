@@ -1,11 +1,13 @@
 <?php
 
 use App\Http\Controllers\Api\AppAccountController;
+use App\Http\Controllers\Api\HopAccountController;
 use App\Http\Controllers\Api\HopAdminController;
 use App\Http\Controllers\Api\HopAnnouncementController;
 use App\Http\Controllers\Api\HopController;
 use App\Http\Controllers\Api\HopFeedbackController;
 use App\Http\Controllers\Api\HopMatchEmailsController;
+use App\Http\Controllers\Api\HopTokenController;
 use App\Http\Controllers\LegalArtifactController;
 use Illuminate\Support\Facades\Route;
 
@@ -40,11 +42,17 @@ Route::middleware('throttle:300,1,app-account')->group(function () {
 Route::middleware(['hop.signed', 'throttle:60,1,hop-match'])->post('/apps/{app}/match-emails', HopMatchEmailsController::class)
     ->where(['app' => '[a-z0-9-]{1,32}']);
 
+// Does this API key work in the calling app (PixelHop)? It counts its calls per app itself (600 a minute).
+Route::post('/hop/tokens/introspect', [HopTokenController::class, 'introspect'])->middleware('hop.signed');
+
 Route::middleware(['hop.signed', 'throttle:600,1,hop'])->prefix('hop')->group(function () {
     Route::get('/profile/{user}', [HopController::class, 'profile']);
     Route::get('/profiles', [HopController::class, 'profiles']);
     Route::get('/apps', [HopController::class, 'apps']);
     Route::get('/health', [HopAdminController::class, 'health']);
+    // An app's abuse scan stops an account everywhere, and its Restore lifts that; only the apps in hop.suspend_apps.
+    Route::post('/accounts/suspend', [HopAccountController::class, 'suspend']);
+    Route::post('/accounts/activate', [HopAccountController::class, 'activate']);
     // The admin API: only for an app registered with the admin_client capability (Imperium).
     Route::middleware('hop.admin_client')->group(function () {
         Route::get('/manifest', [HopAdminController::class, 'manifest']);

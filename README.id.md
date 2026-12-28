@@ -23,7 +23,7 @@
 
 ---
 
-Pasang dengan satu perintah (memeriksa komputer Anda dulu, hanya bertanya beberapa hal, dan bisa memasang hub HOP ID sekalian):
+Pasang dengan satu perintah (memeriksa komputermu dulu, hanya bertanya beberapa hal, dan bisa memasang hub HOP ID sekalian):
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/navi-crwn/HEL.ink/main/install.sh | bash
@@ -44,16 +44,19 @@ Repositori ini bertindak sebagai **pusat ekosistem**:
 
 ## Fitur Utama
 
-- **Single Sign-On (HOP ID)**: Satu akun untuk masuk ke LinkHop, BioHop, PixelHop, NoteHop, FileHop, dan PayHop dengan tiket bertanda tangan dan pemutusan sesi berantai.
-- **Peluncur Aplikasi Terpadu**: Bilah navigasi atas terintegrasi untuk berpindah cepat antar-aplikasi keluarga HOP.
-- **Keamanan Akun Tangguh**: Hashing Argon2id, autentikasi 2FA TOTP, proteksi bot Cloudflare Turnstile, dan verifikasi email.
+- **Satu proses masuk (HOP ID)**: satu akun membuka LinkHop, BioHop, PixelHop, NoteHop, FileHop, dan PayHop, dengan email atau Google. Setiap aplikasi menerima tiket bertanda tangan yang berlaku sekali pakai selama dua menit. Keluar di hub juga mengakhiri sesimu di aplikasi.
+- **Peluncur aplikasi**: dasbor, bilah samping, dan footer menampilkan aplikasi yang dijalankan hub ini.
+- **Keamanan akun**: kata sandi disimpan sebagai hash lambat (bcrypt, bawaan Laravel). Ada kode dua langkah dengan kode pemulihan, daftar lima login terakhir, dan Cloudflare Turnstile setelah kuncinya kamu isi. Alamat email baru harus dikonfirmasi, dan alamat lama dapat membatalkan perubahan selama 7 hari.
 - **Gerbang SSO, CSP, dan UI bersama**: setiap halaman dikirim dengan Content-Security-Policy (memakai nonce di halaman aplikasi), serah terima SSO ditandatangani dan diverifikasi oleh aplikasi, dan dialog serta menu bahasa dan akun berasal dari paket bersama HopUI.
 - **Satu standar kontrol**: kolom isian, pilihan, dan tombol memakai satu radius dan tinggi (token `--hop-ctl-*`), teks 16 px dan target sentuh 44 px di ponsel, serta tata letak statis saat gerak dikurangi.
-- **Basis Data Bersama**: Satu basis data identitas dengan tabel migrasi terisolasi per aplikasi (`migrations_hub`, `migrations_bio`, dsb.).
-- **Pengawas Layanan Langsung**: Pemeriksaan kesehatan otomatis dan pemantauan latensi tanpa kebocoran data rahasia.
-- **Aset Keluarga Terpusat**: Logo resmi, font keluarga (Syne, Plus Jakarta Sans), dan tile 3D dengan hash integritas SRI.
-- **Token API Berlingkup**: Token berlingkup untuk otomatisasi antar-aplikasi dan integrasi pengembang.
-- **100% Gratis & Open Source**: Lisensi MIT, tanpa telemetri pelacak, dapat dihosting mandiri sepenuhnya.
+- **Basis data**: hub, LinkHop, dan BioHop memakai satu basis data MySQL, MariaDB, atau SQLite, masing-masing dengan tabel migrasi sendiri (`migrations_hub` untuk hub). Setiap aplikasi lain punya file SQLite sendiri.
+- **Pemeriksaan kesehatan**: hub memeriksa setiap aplikasi tiap menit dan menampilkan hasilnya di `/status`. Setelah tiga kali gagal berturut-turut, hub mengirim email atau pesan Telegram jika sudah kamu atur.
+- **Aset keluarga**: logo, font Inter, Instrument Serif, dan JetBrains Mono, serta ubin 3D, dengan hash SRI. Hub kamu sendiri menyajikannya dari `/hop-assets/`; di hel.ink alamatnya `hel.ink/hop-assets/`.
+- **Kunci API**: dibuat di hub, dan satu kunci bisa berlaku untuk LinkHop dan PixelHop. Kamu menentukan izin dan masa berlaku tiap kunci, lalu mencabutnya di daftar yang sama ([docs/api-keys.md](docs/api-keys.md), bahasa Inggris).
+- **Pengumuman dan masukan**: pengumuman yang ditulis di hub juga tampil di aplikasi (feed: `/announcements.json`). Formulir masukan di `/feedback` bisa disertai tangkapan layar; laporannya dibaca di Imperium.
+- **Ekspor dan penghapusan**: data akun dapat diunduh sebagai JSON, dan ekspor tiap aplikasi ada di halaman yang sama. Menghapus akun menghapus datanya di setiap aplikasi; hub mengulang pesannya sampai semua aplikasi menerimanya. Nama link pendek dan halaman bio yang dihapus ditahan selama 90 hari.
+- **Halaman admin**: akun, pengumuman, dan aplikasi, di `/admin`.
+- **Gratis dan open source**: lisensi MIT, sembilan bahasa.
 
 <a id="jalankan-sendiri"></a>
 
@@ -79,10 +82,10 @@ php artisan serve
 HOP ID adalah layanan identitas pusat untuk keluarga HOP. Satu akun membuka akses ke semua aplikasi.
 
 **Bisakah menjalankan hub tanpa aplikasi lain?**
-Ya. Hub dapat berjalan mandiri sebagai direktori dan portal akun.
+Ya. Hub sendiri sudah memberi akun, proses masuk, dan peluncur. Sebaliknya tidak bisa: setiap aplikasi membutuhkan hub, dan pemasangnya akan memasang hub baru atau menghubungkan ke hub kamu.
 
 **Bagaimana cara kerja logout berantai?**
-Saat Anda keluar dari hub, sesi lokal diakhiri dan sinyal pemutusan dikirimkan ke aplikasi terhubung.
+Saat kamu keluar dari hub, sesimu di sana berakhir, dan hub memberi tahu setiap aplikasi yang terhubung untuk mengakhiri sesinya juga.
 
 <a id="keluarga-hop"></a>
 
@@ -96,12 +99,12 @@ Semua yang dibutuhkan HEL.ink ada di repositori publik: tanpa repositori privat,
 | [HEL.ink](https://github.com/navi-crwn/HEL.ink) (hub, HOP ID) | Repositori ini | Akun dan proses masuk untuk semua aplikasi |
 | [hop/auth](https://github.com/navi-crwn/hop-auth), [hop/ui](https://github.com/navi-crwn/hop-ui), [hop/safety](https://github.com/navi-crwn/hop-safety) | Sudah disertakan di `packages/` | Kode PHP bersama: proses masuk, antarmuka, keamanan tautan |
 | [Imperium](https://github.com/navi-crwn/Imperium) | Opsional | Panel admin untuk seluruh keluarga; butuh hub |
-| Font dan ubin keluarga | Tidak perlu dipasang: dimuat dari `hel.ink/hop-assets` | Tanpa hel.ink: font sistem, tanpa ubin melayang |
+| Font dan ubin keluarga | Sudah disertakan: hub kamu menyajikannya dari `/hop-assets/` miliknya | Tampilan bersama semua aplikasi |
 
 - **Urutan pemasangan**: hub ini dulu, lalu aplikasinya, lalu Imperium bila perlu. Daftarkan aplikasi dengan `php artisan db:seed --class='Database\Seeders\HopAppsSeeder' --force`. [`install-family.sh`](install-family.sh) mengerjakan semuanya sekaligus.
 - **Pengaturan minimum**: `APP_URL`, `HUB_HOST`, `HOP_SSO_SECRET`, `DB_*`, `LINKHOP_URL` … `PAYHOP_URL` (satu per aplikasi); dengan Imperium: `HOP_CONTROL_URL`, `HOP_SSO_SECRET_IMPERIUM`.
 - **Sendiri atau dalam keluarga**: hub sendiri sudah memberi akun, proses masuk, dan peluncur; README tiap aplikasi menjelaskan apa lagi yang dibutuhkannya.
-- **Tanpa Imperium**: hub tetap punya halaman admin akunnya sendiri (`/admin`); Imperium menambahkan konten, laporan, dan kesehatan aplikasi.
+- **Tanpa Imperium**: hub tetap punya halaman admin sendiri untuk akun, pengumuman, dan aplikasi (`/admin`). Imperium menambahkan konten, laporan, pengaturan, dan kesehatan aplikasi, tindakan akun di PixelHop dan NoteHop, daftar akun NoteHop, peringatan konten, serta pemblokiran file di PixelHop.
 <!-- self-hosting:end -->
 
 ## Keluarga HOP

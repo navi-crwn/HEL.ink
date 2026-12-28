@@ -1,7 +1,10 @@
 <?php
 
 use Hop\Ui\Assets;
+use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Routing\RouteCollection;
+use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
 /*
@@ -17,6 +20,8 @@ use Tests\TestCase;
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
     ->in('Feature', '../packages/auth/tests', '../packages/safety/tests', '../packages/ui/tests');
+// What happens around a commit can only be seen with real ones, so these start from an empty database each time.
+pest()->extend(TestCase::class)->use(DatabaseMigrations::class)->in('Commit');
 /*
 |--------------------------------------------------------------------------
 | Expectations
@@ -52,4 +57,18 @@ function something()
 function wholeFamilyInstalled(): void
 {
     config()->set('hop-ui.installed', array_column(Assets::manifest()['apps'] ?? [], 'slug'));
+}
+
+/** The hub as it runs in production: hel.test for the public pages, hub.hel.test for accounts. */
+function twoHosts(): void
+{
+    wholeFamilyInstalled();
+    config()->set('hop.public_host', 'hel.test');
+    config()->set('hop.hub_host', 'hub.hel.test');
+    config()->set('hop.hub_url', 'https://hub.hel.test');
+    config()->set('hop.public_url', 'https://hel.test');
+    // Routes were built with the test hosts (localhost); rebuild them for this test.
+    app('router')->setRoutes(new RouteCollection);
+    Route::middleware('web')->group(base_path('routes/web.php'));
+    app('router')->getRoutes()->refreshNameLookups();
 }

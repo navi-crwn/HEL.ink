@@ -3,26 +3,28 @@
 namespace App\Http\Controllers;
 
 use App\Models\ApiToken;
+use App\Services\ApiKeyRefused;
+use App\Services\ApiKeys;
 use App\Support\HopApp;
 use App\Support\HopApps;
+use Hop\Auth\ApiLimits;
+use Hop\Ui\Format;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 /**
- * API tokens (hlk_…) live in the hub and work at the apps that check the shared `api_tokens` table
- * through hop/auth (config `hop.api_docs` without `own_keys`: LinkHop), limited to the scopes chosen
- * here. An app with `own_keys` (PixelHop) issues its own keys and refuses hub tokens, so its scopes
- * are not offered. Settings and the API page read their facts from here, so they cannot contradict
- * each other.
+ * API keys (hlk_…) are made, listed and revoked here for every app with an API (config `hop.api_docs`), limited to the
+ * scopes chosen here. LinkHop checks them in the shared `api_tokens` table through hop/auth; PixelHop asks the hub
+ * (HopTokenController). Settings and the API page read their facts from here, so they cannot contradict each other.
  */
 class ApiTokenController extends Controller
 {
-    /** Requests per hour a new token may make at each app (shown on the API page). */
-    public const RATE_LIMIT = 100;
+    /** Days a new key may last; "never" is the other choice. */
+    public const EXPIRY_DAYS = [30, 90, 365];
 
     /**
-     * The apps whose API accepts hub tokens: those with a token API that do not issue their own keys.
+     * The apps whose API accepts hub keys.
      *
      * @param  iterable<HopApp>  $apps
      * @return list<HopApp>
@@ -31,8 +33,7 @@ class ApiTokenController extends Controller
     {
         $out = [];
         foreach ($apps as $app) {
-            $api = config('hop.api_docs.'.$app->slug);
-            if ($api && empty($api['own_keys'])) {
+            if (config('hop.api_docs.'.$app->slug)) {
                 $out[] = $app;
             }
         }
@@ -41,7 +42,7 @@ class ApiTokenController extends Controller
     }
 
     /**
-     * The apps that issue their own keys, with the address of the page where each is made.
+     * The apps that made keys of their own before they accepted hub keys. Those keys keep working and are managed there.
      *
      * @param  iterable<HopApp>  $apps
      * @return list<HopApp>
@@ -59,10 +60,10 @@ class ApiTokenController extends Controller
     }
 
     /**
-     * The scopes a person can pick: those of apps that have a token API. A scope whose app
+     * The scopes a person can pick: those of apps that have an API. A scope whose app
      * (config `hop.api_docs.<slug>.scopes`, the prefix before ":") has none is not offered.
      *
-     * @param  list<string>  $appSlugs  apps whose API accepts hub tokens
+     * @param  list<string>  $appSlugs  apps whose API accepts hub keys
      * @return array<string, string> scope => what it allows
      */
     public static function availableScopes(array $appSlugs): array
@@ -77,63 +78,82 @@ class ApiTokenController extends Controller
         return array_filter(ApiToken::SCOPES, fn ($what, $scope) => in_array(Str::before($scope, ':'), $prefixes, true), ARRAY_FILTER_USE_BOTH);
     }
 
-    /** @return list<string> the scopes (ApiToken::SCOPES) of apps that issue their own keys */
-    public static function ownKeyScopes(): array
-    {
-        $prefixes = [];
-        foreach (self::ownKeyApps(HopApps::all()) as $app) {
-            $prefixes[] = (string) config("hop.api_docs.{$app->slug}.scopes");
-        }
-
-        return array_values(array_filter(array_keys(ApiToken::SCOPES), fn ($scope) => in_array(Str::before($scope, ':'), $prefixes, true)));
-    }
-
     public function store(Request $request)
     {
         $request->validate([
             'name' => 'required|string|max:255',
-            'scopes' => 'nullable|array',
-            // The scopes of an app that issues its own keys are not accepted for a new token (a form left open from before is refused).
-            'scopes.*' => ['string', Rule::in(array_keys(ApiToken::SCOPES)), Rule::notIn(self::ownKeyScopes())],
-        ]);
-        $scopes = array_values((array) $request->input('scopes', [])) ?: null;
-        $result = ApiToken::generate(
-            userId: $request->user()->id,
-            name: $request->input('name'),
-            rateLimit: self::RATE_LIMIT,
-            scopes: $scopes,
-        );
+            'scopes' => 'required|array',
+            'scopes.*' => ['string', Rule::in(array_keys(ApiToken::SCOPES))],
+            // Absent on a Settings page that was open before the choice existed: such a key does not expire, as it said then.
+            'expires_in' => ['nullable', Rule::in(['never', ...array_map('strval', self::EXPIRY_DAYS)])],
+        ], ['scopes.required' => __('Choose at least one thing the key may do.')]);
+        $days = (int) $request->input('expires_in');
+        $user = $request->user();
+        try {
+            $result = ApiKeys::create($user, $request->input('name'), array_values(array_unique($request->input('scopes'))), $days > 0 ? $days : null);
+        } catch (ApiKeyRefused $refused) {
+            if (! $request->wantsJson()) {
+                return back()->withInput()->withErrors(['limit' => $refused->getMessage()]);
+            }
+            $response = response()->json(['success' => false, 'message' => $refused->getMessage(), 'retry_after' => $refused->retryAfter] + $this->count($user), $refused->retryAfter === null ? 422 : 429);
+
+            return $refused->retryAfter === null ? $response : $response->header('Retry-After', (string) $refused->retryAfter);
+        }
+        $key = $result['model'];
         if ($request->wantsJson()) {
-            // Settings reloads a few seconds later to list the token: show it once more there, or it is gone before it was copied.
-            $request->session()->flash('api_token', $result['plain_token']);
+            // A Settings page opened before the list updated itself reloads after ten seconds: show the key once more
+            // there, or it is gone before it was copied. The page of today says `in_page` and keeps it on screen.
+            if (! $request->boolean('in_page')) {
+                $request->session()->flash('api_token', $result['plain_token']);
+            }
 
             return response()->json([
                 'success' => true,
                 'token' => $result['plain_token'],
-                'name' => $result['model']->name,
-                'scopes' => $result['model']->scopes,
-                'message' => __('Token created. Copy it now: it is shown only this once.'),
-            ]);
+                'name' => $key->name,
+                'scopes' => $key->scopes,
+                'message' => __('Key created. Copy it now: it is shown only this once.'),
+                'id' => $key->id,
+                'expires_at' => $key->expires_at?->toIso8601String(),
+                'row' => view('settings.api-key', ['key' => $key, 'apps' => self::hubTokenApps(HopApps::all())])->render(),
+            ] + $this->count($user));
         }
 
-        return back()->with('status', __('Token created.'))->with('api_token', $result['plain_token']);
+        return back()->with('status', __('Key created.'))->with('api_token', $result['plain_token']);
     }
 
-    public function destroy(ApiToken $apiToken)
+    public function destroy(Request $request, ApiToken $apiToken)
     {
-        if ($apiToken->user_id !== auth()->id()) {
+        if ($apiToken->user_id !== $request->user()->id) {
             abort(403, 'Unauthorized');
         }
-        $apiToken->delete();
-        if (request()->wantsJson()) {
-            return response()->json(['success' => true, 'message' => __('Token revoked.')]);
+        ApiKeys::revoke($apiToken);
+        if ($request->wantsJson()) {
+            return response()->json(['success' => true, 'message' => __('Key revoked.')] + $this->count($request->user()));
         }
 
-        return back()->with('status', __('Token revoked.'));
+        return back()->with('status', __('Key revoked.'));
     }
 
     public function docs()
     {
         return view('api-docs');
+    }
+
+    /** @return array{minute: string, hour: string, wminute: string, whour: string} the limits as the placeholders of the texts that state them */
+    public static function limitWords(): array
+    {
+        $limits = ApiLimits::account();
+
+        return array_map(Format::number(...), [
+            'minute' => $limits['per_minute'], 'hour' => $limits['per_hour'],
+            'wminute' => $limits['writes_per_minute'], 'whour' => $limits['writes_per_hour'],
+        ]);
+    }
+
+    /** @return array{active: int, max: int} for "3 of 10 keys" */
+    private function count($user): array
+    {
+        return ['active' => ApiKeys::active($user), 'max' => ApiLimits::get('max_keys')];
     }
 }

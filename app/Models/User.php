@@ -3,19 +3,23 @@
 namespace App\Models;
 
 use App\Jobs\SendHopEvent;
+use App\Services\MailAllowance;
 use App\Support\Avatar;
 use Hop\Ui\Locales;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 /**
  * A HOP ID. The hub is the only app that writes to `users`; the other apps
  * read it (same database) and sign people in with the hub's SSO ticket.
  */
-class User extends Authenticatable implements MustVerifyEmail
+class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail
 {
     use HasFactory, Notifiable;
 
@@ -41,6 +45,8 @@ class User extends Authenticatable implements MustVerifyEmail
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'email_proven_at' => 'datetime',
+            'password_set_at' => 'datetime',
             'last_login_at' => 'datetime',
             'two_factor_confirmed_at' => 'datetime',
             'show_owner' => 'boolean',
@@ -54,8 +60,16 @@ class User extends Authenticatable implements MustVerifyEmail
     /** @var array{qr_codes?: list<string>, bio_uploads?: list<string>} */
     public array $deletedFiles = [];
 
+    /** The random password usePlaceholderPassword made: saving it is not the person choosing one. */
+    private ?string $placeholder = null;
+
     protected static function booted(): void
     {
+        static::saving(function (User $user) {
+            if ($user->isDirty('password')) {
+                $user->password_set_at = blank($user->password) || $user->password === $user->placeholder ? null : now();
+            }
+        });
         // Profile changes bump profile_version and reach the apps; status changes
         // and deletions too. saveQuietly() (last_login_*) skips all of this.
         static::updating(function (User $user) {
@@ -68,7 +82,7 @@ class User extends Authenticatable implements MustVerifyEmail
                 SendHopEvent::broadcast('profile.updated', $user->hopProfile());
             }
             if ($user->wasChanged('status')) {
-                SendHopEvent::broadcast('account.status', ['sub' => (string) $user->id, 'hop_id' => (string) $user->id, 'status' => $user->status]);
+                $user->announceStatus();
             }
         });
         static::deleted(function (User $user) {
@@ -80,13 +94,67 @@ class User extends Authenticatable implements MustVerifyEmail
         });
     }
 
-    /** Takes a new username, keeping the old one on hold for other people. */
+    /** A random password nobody knows, for an account that signs in with Google. "Forgot your password" sets a real one. */
+    public function usePlaceholderPassword(): static
+    {
+        $this->password = $this->placeholder = Hash::make(Str::random(64));
+
+        return $this->forceFill(['password_set_at' => null]);
+    }
+
+    /** Does the person know a password for this account? Without a Google link there is no other way in. */
+    public function hasOwnPassword(): bool
+    {
+        return filled($this->password) && ($this->password_set_at !== null || ! $this->google_id);
+    }
+
+    /** The right password was given: for accounts from before password_set_at. */
+    public function notePassword(): void
+    {
+        if ($this->password_set_at === null) {
+            $this->forceFill(['password_set_at' => now()])->saveQuietly();
+        }
+    }
+
+    /** Tells every app the status this account has now. */
+    public function announceStatus(): void
+    {
+        SendHopEvent::broadcast('account.status', ['sub' => (string) $this->id, 'hop_id' => (string) $this->id, 'status' => $this->status]);
+    }
+
+    /**
+     * Takes a new username, keeping the old one on hold for other people. The person's own limit on changes
+     * (Username::changesLeft) is checked where they ask for it, not here: an admin or a command may always rename.
+     */
     public function changeUsername(string $username): void
     {
         if ($this->username !== null && $this->username !== $username) {
-            UsernameHistory::create(['user_id' => $this->id, 'username' => $this->username, 'released_at' => now()]);
+            UsernameHistory::create(['user_id' => $this->id, 'username' => $this->username, 'released_at' => now(), 'held' => UsernameHistory::earnsHold($this)]);
         }
         $this->username = $username;
+    }
+
+    /**
+     * Was an address of this account ever confirmed? Then its two-factor belongs to the owner and stays, whoever proves
+     * the present address. (email_proven_at: accounts that changed their address before a new one had to be confirmed first.)
+     */
+    public function provedAnAddress(): bool
+    {
+        return $this->hasVerifiedEmail() || $this->email_proven_at !== null;
+    }
+
+    /** The language of mails to this account; null keeps the language of the page that sends them. */
+    public function preferredLocale(): ?string
+    {
+        return Locales::resolve($this->locale);
+    }
+
+    /** The "confirm your address" mail, within MailAllowance: sign-up and every resend end here. */
+    public function sendEmailVerificationNotification(): void
+    {
+        if (MailAllowance::toAddress($this, $this->email) === null) {
+            parent::sendEmailVerificationNotification();
+        }
     }
 
     public function roles(): HasMany
@@ -230,6 +298,21 @@ class User extends Authenticatable implements MustVerifyEmail
     public function hasTwoFactor(): bool
     {
         return (bool) ($this->two_factor_secret && $this->two_factor_confirmed_at);
+    }
+
+    /** @return list<string> the unused recovery codes; empty when there are none or they cannot be read (another APP_KEY) */
+    public function recoveryCodes(): array
+    {
+        if (! $this->two_factor_recovery_codes) {
+            return [];
+        }
+        try {
+            $codes = json_decode(decrypt($this->two_factor_recovery_codes), true);
+        } catch (\Throwable) {
+            return [];
+        }
+
+        return is_array($codes) ? array_values(array_filter($codes, 'is_string')) : [];
     }
 
     public function isSuspended(): bool

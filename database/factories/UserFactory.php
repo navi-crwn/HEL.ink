@@ -44,6 +44,12 @@ class UserFactory extends Factory
         ]);
     }
 
+    /** A Google sign-up: the password is a random one the person never saw (a test may still give one to type). */
+    public function googleOnly(string $googleId = 'g-only'): static
+    {
+        return $this->state(['google_id' => $googleId])->afterCreating(fn (User $u) => $u->forceFill(['password_set_at' => null])->saveQuietly());
+    }
+
     /** The HOP owner (what SUPERADMIN_EMAIL used to be). */
     public function owner(): static
     {

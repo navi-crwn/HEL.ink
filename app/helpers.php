@@ -1,5 +1,6 @@
 <?php
 
+use Hop\Ui\Apps;
 use Illuminate\Support\Facades\Route;
 
 if (! function_exists('public_url')) {
@@ -71,6 +72,30 @@ if (! function_exists('hop_home_url')) {
     function hop_home_url(): string
     {
         return auth()->check() ? hub_url('dashboard') : route('home');
+    }
+}
+if (! function_exists('hop_app_address')) {
+    /** The address of an app of this install, without a slash at the end. */
+    function hop_app_address(string $slug): string
+    {
+        return rtrim((string) config('hop.apps.'.$slug.'.url'), '/');
+    }
+}
+if (! function_exists('hop_own_hosts')) {
+    /** A sentence that names addresses of the hel.ink family, with the addresses of this install in their place. */
+    function hop_own_hosts(string $text): string
+    {
+        if (Apps::isProduction()) {
+            return $text;
+        }
+        $host = fn (string $url) => (string) preg_replace('#^https?://#', '', rtrim($url, '/'));
+        $apps = ['link' => 'linkhop', 'bio' => 'biohop', 'pixel' => 'pixelhop', 'note' => 'notehop', 'file' => 'filehop', 'pay' => 'payhop', 'p' => 'pixelhop', 'n' => 'notehop'];
+        $hosts = ['hub.hel.ink' => $host(hub_url()), 'hel.ink/l/' => $host(hop_app_address('linkhop')).'/l/', 'hel.ink/b/' => $host(hop_app_address('biohop')).'/b/', 'hel.ink/status' => $host(route('status'))];
+        foreach ($apps as $name => $slug) {
+            $hosts[$name.'.hel.ink'] = $host(hop_app_address($slug));
+        }
+
+        return strtr($text, $hosts); // the longest name wins, and what was put in is not read again
     }
 }
 if (! function_exists('hop_error_home')) {

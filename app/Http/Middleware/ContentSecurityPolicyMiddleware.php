@@ -32,8 +32,12 @@ class ContentSecurityPolicyMiddleware
             // The logout chain ends on the public home page (hel.ink), so that host is allowed too.
             trim("form-action 'self' ".implode(' ', array_unique(array_filter([...HopApps::origins(), self::origin((string) config('hop.public_url'))])))),
             "frame-ancestors 'none'",
-            'upgrade-insecure-requests',
         ];
+        // Only on https: on a plain http address (a hub at home, by name or IP) it asks for every style and script over
+        // https, where nobody answers, and the pages are bare text.
+        if ($request->isSecure() || str_starts_with((string) config('app.url'), 'https://')) {
+            $csp[] = 'upgrade-insecure-requests';
+        }
         $response->headers->set('Content-Security-Policy', implode('; ', $csp));
         $response->headers->set('Content-Security-Policy-Report-Only', implode('; ', [
             "script-src 'nonce-{$nonce}' 'strict-dynamic' https: 'unsafe-inline'",

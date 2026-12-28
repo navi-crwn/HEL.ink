@@ -38,11 +38,11 @@ class Avatar
     {
         $size = @getimagesize($file->getRealPath());
         if ($size !== false && $size[0] * $size[1] > self::MAX_PIXELS) {
-            throw new \RuntimeException('That image has too many pixels. Use a smaller one.');
+            throw new \RuntimeException(__('That image has too many pixels. Use a smaller one.'));
         }
         $src = @imagecreatefromstring((string) file_get_contents($file->getRealPath()));
         if ($src === false) {
-            throw new \RuntimeException('That file is not an image we can read.');
+            throw new \RuntimeException(__('That file could not be read as an image.'));
         }
         $w = imagesx($src);
         $h = imagesy($src);

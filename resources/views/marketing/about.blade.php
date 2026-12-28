@@ -13,7 +13,7 @@
             </span>
             <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl dark:text-white">{{ __('About HOP') }}</h1>
             <p class="text-lg leading-relaxed {{ $muted }}">
-                {!! __('<strong>HOP</strong> is a small, independent family of privacy-first web services. They share one account, your <strong>HOP ID</strong>, one database, and one home at <strong>HEL.ink</strong>.', ['hub' => 'hel.ink']) !!}
+                {!! __('<strong>HOP</strong> is a small, independent family of privacy-first web services. They share one account, your <strong>HOP ID</strong>, and one home at <strong>HEL.ink</strong>.', ['hub' => 'hel.ink']) !!}
             </p>
         </div>
 
@@ -40,7 +40,7 @@
                 </div>
             </div>
             <p class="mt-4 text-sm leading-relaxed {{ $muted }}">
-                {{ __('One free sign-in connects you to LinkHop, BioHop, PixelHop, NoteHop, FileHop, and PayHop. You can sign in with your email and password, or use Google Sign-In. You can enable two-factor authentication (TOTP) in settings, export all your account data at any time, or delete your account with immediate cascading removal across every app. When you log out, chained logout terminates active sessions across the entire family.') }}
+                {{ __('One free sign-in connects you to LinkHop, BioHop, PixelHop, NoteHop, FileHop, and PayHop. You can sign in with your email and password, or use Google Sign-In. You can enable two-factor authentication (TOTP) in settings, download your account data at any time, or delete your account, which removes your data from every app. When you sign out, the hub tells every app to end your session.') }}
             </p>
         </div>
 
@@ -55,7 +55,7 @@
                             <div class="flex items-center gap-3">
                                 <img src="{{ $app['mark'] }}" alt="" width="36" height="36" class="h-9 w-9 rounded-xl">
                                 <div>
-                                    <p class="text-[11px] font-semibold uppercase tracking-wider" style="color: {{ $app['color'] }}">{{ $app['kicker'] }}</p>
+                                    <p class="text-[11px] font-semibold uppercase tracking-wider text-app" style="--app: {{ $app['color'] }}">{{ $app['kicker'] }}</p>
                                     <h3 class="text-lg font-bold text-slate-900 dark:text-white">{{ $app['name'] }}</h3>
                                 </div>
                             </div>
@@ -94,7 +94,7 @@
         </div>
 
         {{-- Contact & Footer Note --}}
-        <div class="mt-10 border-t border-slate-200/80 pt-6 text-sm text-slate-500 dark:border-white/10 dark:text-slate-400">
+        <div class="mt-10 border-t border-slate-200/80 pt-6 text-sm text-slate-600 dark:border-white/10 dark:text-slate-400">
             <p>
                 {!! __('Questions, suggestions, or bug reports? Feel free to <a class="underline" href=":contact">contact us</a> or submit an issue on <a class="underline" href=":github">GitHub</a>.', ['contact' => route('contact'), 'github' => 'https://github.com/navi-crwn/HEL.ink/issues']) !!}
             </p>

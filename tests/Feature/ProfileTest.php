@@ -1,8 +1,12 @@
 <?php
 
+use App\Jobs\SendHopEvent;
+use App\Models\EmailChange;
+use App\Models\HopApp;
 use App\Models\User;
 use App\Support\Avatar;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 
 test('the old /profile page sends to Settings, the one account page', function () {
@@ -24,8 +28,10 @@ test('profile information can be updated', function () {
         ->assertRedirect(route('settings').'#account');
     $user->refresh();
     $this->assertSame('Test User', $user->name);
-    $this->assertSame('test@example.com', $user->email);
-    $this->assertNull($user->email_verified_at);
+    // The new address waits for its link (EmailChangeTest); until then the old one stays.
+    $this->assertSame('test@example.com', EmailChange::waitingFor($user)?->new_email);
+    $this->assertNotSame('test@example.com', $user->email);
+    $this->assertNotNull($user->email_verified_at);
 });
 test('email verification status is unchanged when the email address is unchanged', function () {
     $user = User::factory()->create();
@@ -143,4 +149,27 @@ test('avatar uploads are rate limited', function () {
     }
 
     $this->post('/profile/avatar', ['avatar' => $file()])->assertStatus(429);
+});
+
+test('a deletion that fails keeps the person signed in and says so; one that works signs out for good', function () {
+    Queue::fake();
+    HopApp::factory()->payhop()->create();
+    $user = User::factory()->create(['remember_token' => 'remember-me']);
+    $fail = true;
+    User::deleting(function () use (&$fail) {
+        throw_if($fail, new RuntimeException('forced failure'));
+    });
+    $this->actingAs($user)->delete('/profile', ['password' => 'password'])
+        ->assertRedirect(route('settings').'#account')
+        ->assertSessionHasErrors('delete');
+    $this->assertAuthenticatedAs($user);
+    expect($user->fresh())->not->toBeNull();
+    Queue::assertNotPushed(SendHopEvent::class, fn ($j) => $j->type === 'account.deleted');
+    $this->withoutVite()->get('/settings')->assertOk()->assertSee('Your account was not deleted. Everything is as it was');
+
+    $fail = false;
+    $this->actingAs($user->fresh())->delete('/profile', ['password' => 'password'])->assertRedirect(route('goodbye'));
+    $this->assertGuest();
+    expect(User::whereKey($user->id)->exists())->toBeFalse();
+    Queue::assertPushed(SendHopEvent::class, fn ($j) => $j->type === 'account.deleted');
 });

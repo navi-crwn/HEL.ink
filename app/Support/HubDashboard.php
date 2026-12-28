@@ -20,19 +20,12 @@ final class HubDashboard
 
     public const ACTIVITY = 5;
 
-    private ?bool $ownPassword = null;
-
     public function __construct(private readonly User $user, private readonly ?CarbonInterface $now = null) {}
 
     /** "morning", "afternoon" or "evening" in the person's timezone (the app's when none is set). */
     public function period(): string
     {
-        $now = $this->now ?? now();
-        try {
-            $now = $now->copy()->setTimezone($this->user->timezone ?: config('app.timezone'));
-        } catch (\Throwable) {
-            // An unknown timezone name: keep the server time.
-        }
+        $now = ($this->now ?? now())->copy()->setTimezone(LocalDate::zone($this->user));
         $hour = (int) $now->format('G');
 
         return $hour < 11 ? 'morning' : ($hour < 18 ? 'afternoon' : 'evening');
@@ -67,39 +60,15 @@ final class HubDashboard
         return ['state' => $state, 'up' => $up, 'total' => count($summary), 'down' => $down];
     }
 
-    /**
-     * Does the account have a password the person set? Google sign-up stores a random
-     * placeholder, so for Google accounts the only trace is the activity log row written
-     * when a password is created or changed.
-     */
     public function hasOwnPassword(): bool
     {
-        if ($this->ownPassword !== null) {
-            return $this->ownPassword;
-        }
-        if (empty($this->user->password)) {
-            return $this->ownPassword = false;
-        }
-        if (! $this->user->google_id) {
-            return $this->ownPassword = true;
-        }
-
-        return $this->ownPassword = ActivityLog::where('user_id', $this->user->id)->where('model', 'Password')->exists();
+        return $this->user->hasOwnPassword();
     }
 
     /** Recovery codes still unused (0 when two-factor is off or the codes cannot be read). */
     public function recoveryCodesLeft(): int
     {
-        if (! $this->user->hasTwoFactor() || ! $this->user->two_factor_recovery_codes) {
-            return 0;
-        }
-        try {
-            $codes = json_decode(decrypt($this->user->two_factor_recovery_codes), true);
-        } catch (\Throwable) {
-            return 0;
-        }
-
-        return is_array($codes) ? count($codes) : 0;
+        return $this->user->hasTwoFactor() ? count($this->user->recoveryCodes()) : 0;
     }
 
     /**
@@ -153,7 +122,7 @@ final class HubDashboard
             $notes[] = 'Emails are not sent yet: they are written to storage/logs/laravel.log. Set up mail in .env so people get their sign-up links.';
         }
         if ($hasApps && collect($status)->every(fn ($row) => ($row['ok'] ?? null) === null)) {
-            $notes[] = 'App checks have not run yet. Start the background jobs: php artisan schedule:work and php artisan queue:work.';
+            $notes[] = 'App checks are not running. Start the background jobs: php artisan schedule:work and php artisan queue:work.';
         }
         $done = count(array_filter($steps, fn ($s) => $s['done']));
 

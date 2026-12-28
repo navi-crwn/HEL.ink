@@ -29,17 +29,17 @@ test('revoking a token leaves you on the API tab with the message', function () 
         ->delete('/api-tokens/'.$token->id)
         ->assertRedirect()
         ->assertSessionHas('active_tab', 'api')
-        ->assertSessionHas('status', 'Token revoked.');
+        ->assertSessionHas('status', 'Key revoked.');
     expect(ApiToken::find($token->id))->toBeNull();
 });
 
 test('creating a token without scripts shows the new token once, on the API tab', function () {
     $user = tabsTestMember();
     $this->actingAs($user)->withSession(['2fa_verified' => true])
-        ->post('/api-tokens', ['name' => 'No script'])
+        ->post('/api-tokens', ['name' => 'No script', 'scopes' => ['link:read']])
         ->assertRedirect()
         ->assertSessionHas('active_tab', 'api')
-        ->assertSessionHas('status', 'Token created.')
+        ->assertSessionHas('status', 'Key created.')
         ->assertSessionHas('api_token');
     $plain = session('api_token');
 

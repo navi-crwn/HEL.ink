@@ -80,13 +80,13 @@
     <section id="features" aria-labelledby="features-h">
       <span class="section-number" aria-hidden="true">01</span><h2 id="features-h">主な機能</h2>
       <ul class="features">
-        <li><strong>シングルサインオン (HOP ID)</strong><p>1 回のログインですべての HOP アプリに対応。署名付きチケットと連鎖ログアウトで安全を維持。</p></li>
+        <li><strong>シングルサインオン (HOP ID)</strong><p>ひとつのアカウントですべての HOP アプリを使えます。メールアドレスまたは Google でサインインします。各アプリには、2 分間・1 回だけ有効な署名付きチケットが渡されます。ハブでログアウトすると、各アプリのセッションも終了します。</p></li>
         <li><strong>アプリランチャー</strong><p>ランチャー、サイドバー、フッターには、この Hub で動いているアプリだけがそれぞれのアドレスで表示されます。切り替えはワンクリックです。</p></li>
-        <li><strong>共有データベース構造</strong><p>1 つの MySQL または SQLite でアカウントを保持し、アプリ別のマイグレーション台帳で競合を防止。</p></li>
-        <li><strong>堅牢なアカウントセキュリティ</strong><p>Argon2id ハッシュ、TOTP 二要素認証、Cloudflare Turnstile 保護、メール確認に対応。</p></li>
+        <li><strong>共有データベース</strong><p>ハブ、LinkHop、BioHop はひとつの MySQL、MariaDB、または SQLite のデータベースを共有し、それぞれ専用のマイグレーションテーブルを持ちます。ほかのアプリはそれぞれ自分の SQLite ファイルを使います。</p></li>
+        <li><strong>アカウントのセキュリティ</strong><p>パスワードは低速なハッシュ（bcrypt）で保存します。リカバリーコード付きの二要素認証、キーを設定した場合の Cloudflare Turnstile、メールアドレスの確認に対応しています。以前のアドレスから 7 日間はメールアドレスの変更を取り消せます。</p></li>
         <li><strong>アプリの稼働チェック</strong><p>Hub は接続された各アプリの稼働状況と応答時間を、秘密情報を出さずに確認します。結果はオーナーが「管理 → アプリ」で確認できます。</p></li>
         <li><strong>ファミリー共通の素材</strong><p>ブランドマーク、Inter・Instrument Serif・JetBrains Mono のフォント、3D タイルは SRI ハッシュ付きで配信されます。セルフホストの Hub は hel.ink ではなく自分の /hop-assets/ から配信します。</p></li>
-        <li><strong>きめ細やかな API トークン</strong><p>アプリ間通信や開発者自動化のためのスコープ付きサービストークンを発行可能。</p></li>
+        <li><strong>API キー</strong><p>LinkHop と PixelHop のキーはハブで作成し、ひとつのキーを両方で使えます。キーは許可した操作だけを行え、終了日を付けられ、同じ一覧で取り消せます。</p></li>
         <li><strong>セルフホスト対応</strong><p>無料のオープンソースです。install-family.sh は Hub と一緒に入れるアプリのチェックリストを表示し、後から php artisan hop:app-add、hop:app-remove、hop:apps でアプリの追加・削除・一覧表示ができます。ファミリー全体を 1 台の VPS で動かせます。</p></li>
       </ul>
     </section>
@@ -113,7 +113,7 @@
       </details>
       <details>
         <summary>シングルログアウトはどのように機能しますか？</summary>
-        <p>Hub からログアウトするとローカルセッションが破棄され、接続中の各アプリへ連鎖ログアウト信号が送信されます。</p>
+        <p>ハブでログアウトするとそこでのセッションが終了し、ハブが接続中の各アプリにもセッションの終了を伝えます。</p>
       </details>
       <details>
         <summary>HEL.ink はオープンソースですか？</summary>

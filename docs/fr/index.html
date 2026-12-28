@@ -80,13 +80,13 @@
     <section id="features" aria-labelledby="features-h">
       <span class="section-number" aria-hidden="true">01</span><h2 id="features-h">Fonctionnalités</h2>
       <ul class="features">
-        <li><strong>Authentification unique (HOP ID)</strong><p>Une seule connexion pour toutes les applications HOP avec tickets signés et déconnexion en chaîne.</p></li>
+        <li><strong>Authentification unique (HOP ID)</strong><p>Un compte sert pour toutes les apps HOP, avec une adresse e-mail ou Google. Chaque app reçoit un ticket signé, valable une fois et pendant deux minutes. Se déconnecter du hub ferme aussi vos sessions dans les apps.</p></li>
         <li><strong>Lanceur d'applications</strong><p>Le lanceur, la barre latérale et le pied de page ne montrent que les applications de ce hub, chacune à sa propre adresse. Passer de l'une à l'autre prend un clic.</p></li>
-        <li><strong>Base de données partagée</strong><p>Une base MySQL ou SQLite stocke les identités avec des tables de migration dédiées par application.</p></li>
-        <li><strong>Sécurité robuste des comptes</strong><p>Hachage Argon2id, 2FA TOTP, protection Cloudflare Turnstile et vérification des e-mails.</p></li>
+        <li><strong>Base de données partagée</strong><p>Le hub, LinkHop et BioHop partagent une base MySQL, MariaDB ou SQLite, chacun avec sa propre table de migrations. Chaque autre app a son propre fichier SQLite.</p></li>
+        <li><strong>Sécurité du compte</strong><p>Les mots de passe sont stockés sous forme de hachages lents (bcrypt). S'y ajoutent les codes à deux facteurs avec codes de récupération, Cloudflare Turnstile dès que vous indiquez ses clés et la confirmation de l'adresse e-mail. L'ancienne adresse peut annuler un changement d'e-mail pendant 7 jours.</p></li>
         <li><strong>Contrôle des applications</strong><p>Le hub vérifie l'état et le temps de réponse de chaque application connectée sans exposer ses secrets. Le propriétaire voit les résultats dans Admin → Apps.</p></li>
         <li><strong>Ressources communes de la famille</strong><p>Les logos, les polices Inter, Instrument Serif et JetBrains Mono et les tuiles 3D sont livrés avec des hachages SRI. Un hub auto-hébergé les sert depuis son propre /hop-assets/ au lieu de hel.ink.</p></li>
-        <li><strong>Jetons d'API avec permissions ciblées</strong><p>Générez des jetons pour la communication inter-applications et l'automatisation des développeurs.</p></li>
+        <li><strong>Clés d'API</strong><p>Les clés de LinkHop et PixelHop se créent au hub ; une même clé peut servir pour les deux. Chaque clé ne peut faire que ce que vous autorisez, peut avoir une date de fin et se révoque dans la même liste.</p></li>
         <li><strong>Auto-hébergeable</strong><p>Gratuit et open source. install-family.sh affiche une liste des applications à installer avec le hub, et php artisan hop:app-add, hop:app-remove et hop:apps ajoutent, retirent et listent les applications par la suite. Toute la famille tient sur un VPS.</p></li>
       </ul>
     </section>
@@ -113,7 +113,7 @@
       </details>
       <details>
         <summary>Comment fonctionne la déconnexion unique ?</summary>
-        <p>Vous déconnecter du hub détruit votre session locale et transmet un signal de déconnexion aux apps connectées.</p>
+        <p>Vous déconnecter du hub y ferme votre session, et le hub demande à chaque app connectée de fermer aussi la sienne.</p>
       </details>
       <details>
         <summary>HEL.ink est-il open source ?</summary>

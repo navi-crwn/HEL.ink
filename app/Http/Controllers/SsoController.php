@@ -29,7 +29,7 @@ class SsoController extends Controller
      * GET /sso/{app}: sign the current user in to the app.
      *
      * `prompt=none` (silent re-check, never shows a page): with a hub session this is exactly the normal
-     * ticket; without one (none, a suspended account, or a two-factor check still open) the visitor is sent
+     * ticket; without one (none, a suspended account, an address not confirmed, or a two-factor check still open) the visitor is sent
      * 302 to the app's registered callback with `error=login_required` and the same `state`, and nothing is
      * kept as the intended URL. Without `prompt=none` a guest is sent to sign in, as before. The route is
      * outside the auth group so this controller decides, in this order, the same things auth and 2fa did.
@@ -49,7 +49,7 @@ class SsoController extends Controller
         $maxAge = AuthTime::maxAge($request->query('max_age'), $request->query('prompt'));
         $stale = $maxAge !== null && time() - AuthTime::get() > $maxAge;
         $needsCode = $user && $user->two_factor_secret && $user->two_factor_confirmed_at && ! $request->session()->get('2fa_verified', false);
-        if ($silent && (! $user || $needsCode || $user->isSuspended() || $stale)) {
+        if ($silent && (! $user || $needsCode || $user->isSuspended() || ! $user->hasVerifiedEmail() || $stale)) {
             return self::silentReply($request, 'login_required');
         }
         if (! $user) {

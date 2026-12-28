@@ -25,7 +25,7 @@ if [ -z "${PHP_BIN:-}" ]; then if have php8.3; then PHP_BIN=php8.3; else PHP_BIN
 # composer_run ARGS...: composer under PHP_BIN (a phar or a script with a php shebang); other launchers run as they are.
 composer_run() {
   local c; c="$(command -v composer)" || return 127
-  if head -n 1 "$c" 2>/dev/null | grep -q php; then "$PHP_BIN" "$c" "$@"; else "$c" "$@"; fi
+  if head -n 1 "$c" 2>/dev/null | grep php >/dev/null; then "$PHP_BIN" "$c" "$@"; else "$c" "$@"; fi
 }
 
 YES=0; DRY=0; STAR=ask; INTERACTIVE=0
@@ -81,19 +81,21 @@ confirm() {
 }
 # proceed "Question": like confirm (default no), but --yes means yes. For steps the person asked for by name.
 proceed() { [ "$YES" = 1 ] && return 0; confirm "$1" n; }
-rand_hex() { if have openssl; then openssl rand -hex "$1"; else LC_ALL=C tr -dc 'a-f0-9' </dev/urandom | head -c $(( $1 * 2 )); fi; }
+rand_hex() { if have openssl; then openssl rand -hex "$1"; else od -An -N"$1" -tx1 /dev/urandom | tr -d ' \n'; fi; }
 
 # set_env FILE KEY VALUE: replace "KEY=" or "#KEY=", or append. The new content is written to a
 # temporary file next to FILE (same owner and mode, never wider than FILE) and renamed over it, so
 # a full disk or an interrupted run cannot leave a cut-off .env behind.
 set_env() {
-  local f="$1" k="$2" v="$3" tmp
-  case "$v" in *[[:space:]\#\"\$\\]*|'') v="\"$(printf '%s' "$v" | sed 's/[\\"$]/\\&/g')\"" ;; esac
+  local f="$1" k="$2" v="$3" tmp pat
+  case "$v" in *[[:space:]\#\"\'\$\\]*|'') v="\"$(printf '%s' "$v" | sed 's/[\\"$]/\\&/g')\"" ;; esac
   tmp="$(umask 077; mktemp "$f.XXXXXX")" || return 1
   trap 'rm -f "$tmp"; trap - RETURN' RETURN
   [ ! -e "$f" ] || cp -p "$f" "$tmp" || return 1
-  if grep -qE "^#?[[:space:]]*${k}=" "$f" 2>/dev/null; then
-    K="$k" V="$v" awk 'BEGIN{d=0; k=ENVIRON["K"]; v=ENVIRON["V"]} { if (!d && $0 ~ "^#?[ \t]*" k "=") { print k "=" v; d=1 } else print }' "$f" >"$tmp" || return 1
+  # A line in use comes before one behind a #: that one can be a sentence about the setting.
+  pat="^#?[ $(printf '\t')]*${k}="; if grep -q "^${k}=" "$f" 2>/dev/null; then pat="^${k}="; fi
+  if grep -qE "$pat" "$f" 2>/dev/null; then
+    K="$k" V="$v" P="$pat" awk 'BEGIN{d=0; k=ENVIRON["K"]; v=ENVIRON["V"]; p=ENVIRON["P"]} { if (!d && $0 ~ p) { print k "=" v; d=1 } else print }' "$f" >"$tmp" || return 1
   else
     { cat "$f" 2>/dev/null || true; printf '%s=%s\n' "$k" "$v"; } >"$tmp" || return 1
   fi
@@ -101,19 +103,24 @@ set_env() {
 }
 # get_env FILE KEY: the value, without the quotes and escapes set_env adds.
 get_env() {
-  local raw; raw="$(sed -n "s/^$2=//p" "$1" 2>/dev/null | head -1)"
+  [ -f "$1" ] || return 0
+  local raw; raw="$(sed -n "s/^$2=//p" "$1" 2>/dev/null | sed -n 1p)"
   case "$raw" in \"*\") raw="${raw#\"}"; raw="${raw%\"}"; raw="$(printf '%s' "$raw" | sed 's/\\\([\\"$]\)/\1/g')" ;; esac
   printf '%s\n' "$raw"
 }
+# A path in a line that is printed for copying: quoted, so that a space in it does not cut it in two.
+q() { printf '%q' "$1"; }
 
+# In a pipe the last command reads to the end (no grep -q, no head): under pipefail a reader that stops early can make the
+# whole line fail. Knock first: without root, lsof does not see the program of another user, such as Docker's.
 port_free() {
+  if (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; then return 1; fi
   if have lsof; then ! lsof -nP -iTCP:"$1" -sTCP:LISTEN >/dev/null 2>&1
-  elif have ss; then ! ss -ltn "sport = :$1" 2>/dev/null | grep -q LISTEN
-  else ! (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; fi
+  elif have ss; then ! ss -ltn "sport = :$1" 2>/dev/null | grep LISTEN >/dev/null; fi
 }
 free_port() { local p="$1"; while ! port_free "$p"; do p=$((p + 1)); done; echo "$p"; }
 disk_free_mb() { df -Pm "${1:-.}" 2>/dev/null | awk 'NR==2{print $4}'; }
-version_ge() { [ "$(printf '%s\n%s\n' "$2" "$1" | sort -V | head -1)" = "$2" ]; }  # version_ge HAVE NEED
+version_ge() { [ "$(printf '%s\n%s\n' "$2" "$1" | sort -V | sed -n 1p)" = "$2" ]; }  # version_ge HAVE NEED
 open_url() { if have open; then open "$1" >/dev/null 2>&1 || true; elif have xdg-open; then xdg-open "$1" >/dev/null 2>&1 || true; else say "   $1"; fi; }
 
 # After a good install: one question, never silent, never repeated, nothing sent anywhere.
@@ -131,7 +138,7 @@ star_prompt() {
 }
 
 # Run a step, show it, stop with a clear message when it fails.
-step() { local msg="$1"; shift; printf ' %s…%s %s\n' "$D" "$Z" "$msg"; if [ "$DRY" = 1 ]; then say "   (dry run) $*"; return 0; fi; "$@" || die "Step failed: $msg"; }
+step() { local msg="$1"; shift; printf ' %s…%s %s\n' "$D" "$Z" "$msg"; if [ "$DRY" = 1 ]; then say "   (dry run)$(printf ' %q' "$@")"; return 0; fi; "$@" || die "Step failed: $msg"; }
 
 common_usage() {
 cat <<USAGE
@@ -174,13 +181,19 @@ have composer && have npm && have "$PHP_BIN" || die "php ($PHP_BIN), composer an
 have git && [ -d .git ] || die "This folder is not a git clone, so it cannot update itself. Download the new version and run ./install.sh again."
 git symbolic-ref -q HEAD >/dev/null || die "This checkout is not on a branch. Run:  git checkout main  and try again."
 
+# Without its file the migrations would make an empty database, and nobody would find their account.
+if [ "$(get_env .env DB_CONNECTION)" = sqlite ]; then
+  DBF="$(get_env .env DB_DATABASE)"; [ -n "$DBF" ] || DBF="$SELF_DIR/database/database.sqlite"
+  [ -f "$DBF" ] || die "The database $DBF is not there, so nothing was changed. If it is on another disk, connect that disk first. If this hub was never installed completely, run ./install.sh."
+fi
+
 hdr "Updating HEL.ink"
 BEFORE="$(git describe --tags --always 2>/dev/null || git rev-parse --short HEAD)"
 BEFORE_SHA="$(git rev-parse HEAD)"
 DIRTY=0
 if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
   if [ "$FORCE" = 0 ]; then
-    git status --short --untracked-files=no | head -10
+    git status --short --untracked-files=no | sed -n 1,10p
     die "You changed files here (listed above). Commit or stash them, or run ./update.sh --force."
   fi
   DIRTY=1
@@ -203,14 +216,13 @@ no_backup() {
 # A value for a my.cnf-style option file: double-quoted, with \ and " escaped.
 cnf_q() { printf '"%s"' "$(printf '%s' "$1" | sed 's/[\\"]/\\&/g')"; }
 backup_db() {
-  local ts dbc dbf out dbn dbh dbp dbu dbw
+  local ts dbc dbf out dbn dbh dbp dbu dbw dump
   ts="$(date +%Y%m%d-%H%M%S)"; dbc="$(get_env .env DB_CONNECTION)"
   [ "$NOBACKUP" = 1 ] && { warn "Skipping the database copy (--no-backup)."; return 0; }
   mkdir -p backups && chmod 700 backups
   case "$dbc" in
     sqlite)
       dbf="$(get_env .env DB_DATABASE)"; [ -n "$dbf" ] || dbf="$SELF_DIR/database/database.sqlite"
-      [ -f "$dbf" ] || { ok "No SQLite file yet ($dbf): nothing to copy"; return 0; }
       out="backups/database-$ts.sqlite"
       if have sqlite3 && ( umask 077; sqlite3 "$dbf" ".timeout 10000" ".backup '$out'" ) 2>/dev/null; then :
       elif ( umask 077; "$PHP_BIN" -r '$p = new PDO("sqlite:".$argv[1]); $p->exec("VACUUM INTO ".$p->quote($argv[2]));' "$dbf" "$out" ) 2>/dev/null; then :
@@ -225,14 +237,15 @@ backup_db() {
       dbn="$(get_env .env DB_DATABASE)"; dbh="$(get_env .env DB_HOST)"; dbp="$(get_env .env DB_PORT)"
       dbu="$(get_env .env DB_USERNAME)"; dbw="$(get_env .env DB_PASSWORD)"
       case "$dbn" in ''|*[!A-Za-z0-9_]*) die "DB_DATABASE '$dbn' has characters other than letters, digits and _: make the dump yourself, then run ./update.sh --no-backup" ;; esac
-      have mysqldump || { no_backup "mysqldump is not installed, so the MySQL/MariaDB database cannot be copied first."; return 0; }
+      dump=mysqldump; have "$dump" || dump=mariadb-dump   # newer MariaDB packages only have the second name
+      have "$dump" || { no_backup "mysqldump (or mariadb-dump) is not installed, so the MySQL/MariaDB database cannot be copied first."; return 0; }
       CNF="$(umask 077; mktemp)"
       printf '[client]\nuser=%s\npassword=%s\nhost=%s\nport=%s\n' "$(cnf_q "$dbu")" "$(cnf_q "$dbw")" "$(cnf_q "${dbh:-127.0.0.1}")" "${dbp:-3306}" >"$CNF"
       out="backups/$dbn-$ts.sql"
-      if ( umask 077; mysqldump --defaults-extra-file="$CNF" --single-transaction --quick --routines "$dbn" >"$out" ) 2>/dev/null && [ -s "$out" ]; then
+      if ( umask 077; "$dump" --defaults-extra-file="$CNF" --single-transaction --quick --routines "$dbn" >"$out" ) 2>/dev/null && [ -s "$out" ]; then
         chmod 600 "$out"; BACKUP_FILE="$out"; ok "Database dumped to $out"
       else
-        rm -f "$out"; no_backup "mysqldump failed (check DB_HOST, DB_USERNAME and DB_PASSWORD in .env)."
+        rm -f "$out"; no_backup "$dump failed (check DB_HOST, DB_USERNAME and DB_PASSWORD in .env)."
       fi
       rm -f "$CNF"; CNF='' ;;
     *) warn "Database type '${dbc:-unknown}': no automatic copy. Make your own backup first."
@@ -240,6 +253,17 @@ backup_db() {
   esac
 }
 if [ "$DRY" = 1 ]; then say " … Database copy: (dry run) skipped"; else backup_db; fi
+# The commands that put the copy back. Everything goes first: tables or a journal of the newer version must not stay behind.
+restore_hint() {
+  local dbf cli
+  case "$BACKUP_FILE" in
+    *.sqlite) dbf="$(get_env .env DB_DATABASE)"; [ -n "$dbf" ] || dbf="$SELF_DIR/database/database.sqlite"
+      say "         cd $(q "$SELF_DIR") && rm -f $(q "$dbf-wal") $(q "$dbf-shm") && cp $(q "$BACKUP_FILE") $(q "$dbf")" ;;
+    *) cli=mysql; have "$cli" || cli=mariadb
+      say "         cd $(q "$SELF_DIR") && $(q "$PHP_BIN") artisan db:wipe --force"
+      say "         $cli -h $(q "$(get_env .env DB_HOST)") -P $(q "$(get_env .env DB_PORT)") -u $(q "$(get_env .env DB_USERNAME)") -p $(q "$(get_env .env DB_DATABASE)") < $(q "$BACKUP_FILE")" ;;
+  esac
+}
 
 # --- 2. Code, packages, front end, migrations ----------------------------------------------
 # STAGE says how far the update got: 0 not started · 1 pull · 2 composer · 3 npm ci · 4 build · 5 migrations and after · 9 done.
@@ -267,23 +291,24 @@ on_exit() {
       ok "The previous version is back and the site is up. Nothing changed; fix the problem above and run ./update.sh again."
     else
       bad "Could not restore the previous version by itself. The site stays in maintenance mode. By hand:"
-      say "    cd $SELF_DIR"
+      say "    cd $(q "$SELF_DIR")"
       say "    git reset --hard $BEFORE_SHA && composer install --no-dev --optimize-autoloader && npm ci && npm run build"
-      say "    $PHP_BIN artisan optimize:clear && $PHP_BIN artisan up"
+      say "    $(q "$PHP_BIN") artisan optimize:clear && $(q "$PHP_BIN") artisan up"
     fi
   elif [ "$STAGE" -ge 5 ] && [ "$STAGE" -le 8 ] && [ "$rc" -ne 0 ]; then
     bad "The update stopped while: $STAGE_NAME. The migrations may have run, so the site stays in maintenance mode."
     say "  If only a late step failed (caches, queue restart) and the error is fixed, bring the site up with:"
-    say "    cd $SELF_DIR && $PHP_BIN artisan up"
+    say "    cd $(q "$SELF_DIR") && $(q "$PHP_BIN") artisan up"
     say "  To go back to the previous version ($BEFORE):"
     if [ -n "$BACKUP_FILE" ]; then
-      say "    1. Restore the database from $SELF_DIR/$BACKUP_FILE (taken before this update)"
+      say "    1. Put the database back as it was before this update:"
+      restore_hint
     else
       say "    1. Restore your own database backup (no copy was made by this run)"
     fi
-    say "    2. cd $SELF_DIR && git reset --hard $BEFORE_SHA"
+    say "    2. cd $(q "$SELF_DIR") && git reset --hard $BEFORE_SHA"
     say "    3. composer install --no-dev --optimize-autoloader && npm ci && npm run build"
-    say "    4. $PHP_BIN artisan optimize:clear && $PHP_BIN artisan up"
+    say "    4. $(q "$PHP_BIN") artisan optimize:clear && $(q "$PHP_BIN") artisan up"
   fi
   exit "$rc"
 }
@@ -296,20 +321,45 @@ begin 1 "fetching the new version";   step "Fetching the new version" git pull -
 begin 2 "installing PHP packages";    step "PHP packages (composer)" composer_run install --no-dev --optimize-autoloader --no-interaction --no-progress
 begin 3 "installing front-end packages"; step "Front end (npm)" npm ci --no-audit --no-fund --loglevel=error
 begin 4 "building the front end";     step "Building the front end" npm run build --silent
+# The hub, LinkHop and BioHop share one jobs table. Older installs all used the queue "default", so one app's worker took
+# the jobs of another; now each app has its own.
+NEW_QUEUE=0
+if [ "$DRY" = 0 ] && [ -z "$(get_env .env DB_QUEUE)" ]; then
+  set_env .env DB_QUEUE hub && NEW_QUEUE=1 && ok "Set DB_QUEUE=hub in .env"
+fi
+# Older installs made the SQLite file readable for every user of the computer, and it holds everybody's e-mail address. A file
+# that others may also write to was opened on purpose (a web server under another name) and stays as it is.
+if [ "$DRY" = 0 ] && [ "$(get_env .env DB_CONNECTION)" = sqlite ]; then
+  DBF="$(get_env .env DB_DATABASE)"; [ -n "$DBF" ] || DBF="$SELF_DIR/database/database.sqlite"
+  for f in "$DBF" "$DBF-wal" "$DBF-shm"; do
+    if [ -f "$f" ] && [ -z "$(find "$f" -perm -002 2>/dev/null)" ]; then chmod o-rwx "$f" 2>/dev/null || true; fi
+  done
+fi
 begin 5 "running the migrations";     step "Updating the database tables" "$PHP_BIN" artisan migrate --force
 begin 5 "registering the apps";       step "Registering the apps at the hub" "$PHP_BIN" artisan db:seed --class='Database\Seeders\HopAppsSeeder' --force
 begin 6 "linking the storage folder"; step "Linking the storage folder" "$PHP_BIN" artisan storage:link --force
 begin 7 "refreshing caches";          step "Clearing and warming caches" "$PHP_BIN" artisan optimize:clear
                                       step "Warming caches" "$PHP_BIN" artisan optimize
 begin 8 "restarting queue workers";   step "Telling queue workers to restart" "$PHP_BIN" artisan queue:restart
+begin 8 "moving waiting jobs";        step "Taking over jobs that wait in the old queue" "$PHP_BIN" artisan queue:claim
 begin 8 "bringing the site up"
-[ "$DRY" = 1 ] || "$PHP_BIN" artisan up || die "The update itself worked, but the site could not leave maintenance mode. Run:  $PHP_BIN artisan up"
+[ "$DRY" = 1 ] || "$PHP_BIN" artisan up || die "The update itself worked, but the site could not leave maintenance mode. Run:  $(q "$PHP_BIN") artisan up"
 STAGE=9
 AFTER="$(git describe --tags --always 2>/dev/null || git rev-parse --short HEAD)"
 hdr "Done"
 ok "HEL.ink updated: $BEFORE → $AFTER"
 [ "$DRY" = 1 ] || "$PHP_BIN" artisan hop:apps 2>/dev/null || true
-say "  If it runs as a service (systemd, supervisor), restart it. With ./start.sh, stop it (Ctrl+C) and start it again."
+if [ "$(get_env .env APP_ENV)" = production ] && [ "$(get_env .env TURNSTILE_ENABLED)" != false ] && [ -z "$(get_env .env TURNSTILE_SECRET_KEY)" ]; then
+  warn "Nobody can sign in or sign up: the check against bots (Cloudflare Turnstile) has no keys. Set TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY in .env, or TURNSTILE_ENABLED=false to go without it. Then run: $(q "$PHP_BIN") artisan optimize"
+fi
+# queue:restart ended the worker. A service starts it again by itself; start.sh does not.
+OLD_PORT=''; if [ -f start.sh ]; then OLD_PORT="$(sed -n 's/.* serve .*--port=\([0-9]*\).*/\1/p' start.sh | sed -n 1p)"; fi
+if [ "$DRY" = 0 ] && [ -n "$OLD_PORT" ] && ! port_free "$OLD_PORT"; then
+  warn "The copy that ran before this update still answers on port $OLD_PORT, and its queue worker has stopped. With ./start.sh, stop it (Ctrl+C in its window) and start it again. As a service (systemd, supervisor), restart it."
+else
+  say "  If it runs as a service (systemd, supervisor), restart it. With ./start.sh, stop it (Ctrl+C) and start it again."
+fi
+if [ "$NEW_QUEUE" = 1 ]; then say "  The hub's jobs are now in the queue \"hub\". If your service runs queue:work with --queue=default, change that to --queue=hub."; fi
 
 }
 main "$@"; exit $?

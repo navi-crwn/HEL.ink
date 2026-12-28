@@ -7,6 +7,7 @@ use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\ApiTokenController;
 use App\Http\Controllers\BrandAssetController;
 use App\Http\Controllers\ChangelogController;
+use App\Http\Controllers\EmailChangeController;
 use App\Http\Controllers\FeedbackController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LauncherController;
@@ -19,11 +20,22 @@ use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\SsoController;
 use App\Http\Controllers\StatsController;
 use App\Http\Controllers\StatusController;
+use App\Http\Controllers\TimeZoneController;
 use App\Http\Controllers\TwoFactorController;
+use App\Http\Middleware\AutoLogout;
+use App\Http\Middleware\CheckSuspended;
 use App\Http\Middleware\NoIndex;
+use App\Http\Middleware\NoStoreWhenSignedIn;
+use App\Http\Middleware\ProtectPermanentSuperadmin;
+use App\Http\Middleware\SetLocale;
 use App\Support\FamilyStory;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Http\Request;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 /*
 |--------------------------------------------------------------------------
@@ -39,6 +51,13 @@ use Illuminate\Support\Facades\Route;
 | host does not have.
 */
 
+// Files and numbers that are the same for everybody start no session and set no cookie. Most of them say "public" in
+// Cache-Control, so a cache on the way may keep the answer, and a session cookie in it would go to the next visitor as well.
+$noSession = [
+    EncryptCookies::class, AddQueuedCookiesToResponse::class, StartSession::class, ShareErrorsFromSession::class, ValidateCsrfToken::class,
+    SetLocale::class, AutoLogout::class, CheckSuspended::class, NoStoreWhenSignedIn::class, ProtectPermanentSuperadmin::class,
+];
+
 $brandFile = '[a-z0-9-]+\.(png|svg|ico)';
 $brand = function () use ($brandFile) {
     Route::get('/brand/{v}/logo.png', [BrandAssetController::class, 'show'])->defaults('file', 'logo.png')->where('v', '[a-f0-9]{8}')->name('brand.logo');
@@ -47,9 +66,18 @@ $brand = function () use ($brandFile) {
     Route::get('/brand/{v}/{file}', [BrandAssetController::class, 'show'])->where(['v' => '[a-f0-9]{8}', 'file' => $brandFile])->name('brand.asset');
     Route::get('/brand/{file}', [BrandAssetController::class, 'legacy'])->where('file', $brandFile);
 };
+$plainFiles = function () {
+    Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
+    Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
+    Route::get('/status.json', [StatusController::class, 'json'])->name('status.json');
+    Route::get('/stats/github.json', [StatsController::class, 'github'])->name('stats.github');
+    Route::get('/stats/uptime.json', [StatsController::class, 'uptime'])->name('stats.uptime');
+    // Exact local bytes for a registered version; there is no remote URL fetch.
+    Route::get('/legal/terms/{version}', [LegalArtifactController::class, 'show'])
+        ->where('version', '[A-Za-z0-9][A-Za-z0-9._-]{0,63}')->name('legal.terms.artifact');
+};
 $marketing = function () {
     Route::get('/changelog', ChangelogController::class)->name('changelog');
-    Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
     Route::get('/about', [MarketingPageController::class, 'about'])->name('about');
     Route::get('/contact', [MarketingPageController::class, 'contact'])->name('contact');
     Route::get('/privacy', [MarketingPageController::class, 'privacy'])->name('privacy');
@@ -65,9 +93,6 @@ $marketing = function () {
     Route::get('/open-source', [MarketingPageController::class, 'openSource'])->name('open-source');
     Route::get('/signup', [MarketingPageController::class, 'signup'])->name('signup');
     Route::get('/status', StatusController::class)->name('status');
-    Route::get('/status.json', [StatusController::class, 'json'])->name('status.json');
-    Route::get('/stats/github.json', [StatsController::class, 'github'])->name('stats.github');
-    Route::get('/stats/uptime.json', [StatsController::class, 'uptime'])->name('stats.uptime');
     // The read-only feed for the apps: no session, no cookie (outside the web group), the same answer for everybody.
     Route::get('/announcements.json', [AnnouncementController::class, 'feed'])->withoutMiddleware('web')->name('announcements.feed');
     Route::get('/announcements', [AnnouncementController::class, 'index'])->name('announcements.index');
@@ -77,12 +102,11 @@ $marketing = function () {
 // ---------------------------------------------------------------- hub.hel.ink
 // Brand assets and marketing pages answer on both hosts under one route name each,
 // so they are registered once, without a domain (route:cache refuses duplicate names).
-$brand();
+Route::withoutMiddleware($noSession)->group(function () use ($brand, $plainFiles) {
+    $brand();
+    $plainFiles();
+});
 $marketing();
-
-// Exact local bytes for a registered version; there is no remote URL fetch.
-Route::get('/legal/terms/{version}', [LegalArtifactController::class, 'show'])
-    ->where('version', '[A-Za-z0-9][A-Za-z0-9._-]{0,63}')->name('legal.terms.artifact');
 
 Route::domain(config('hop.hub_host'))->group(function () use ($marketing) {
     Route::get('/', fn () => auth()->check() ? redirect()->route('dashboard') : redirect()->route('login'))->name('hub.home');
@@ -105,6 +129,11 @@ Route::domain(config('hop.hub_host'))->group(function () use ($marketing) {
         Route::post('/feedback', [FeedbackController::class, 'store'])->middleware('throttle:60,1,feedback')->name('feedback.store');
         Route::get('/feedback/sent', [FeedbackController::class, 'sent'])->name('feedback.sent');
     });
+    // The link in the mail to the old address: no sign-in, a page with one button (mail filters open links by themselves).
+    Route::middleware(NoIndex::class)->group(function () {
+        Route::get('/email-change/{change}/undo', [EmailChangeController::class, 'showUndo'])->whereNumber('change')->middleware('throttle:20,1,email-undo')->name('email-change.undo');
+        Route::post('/email-change/{change}/undo', [EmailChangeController::class, 'undo'])->whereNumber('change')->middleware('throttle:10,1,email-undo-do')->name('email-change.undo.do');
+    });
     Route::get('/csrf-token', fn () => response()->json(['token' => csrf_token()])->header('Cache-Control', 'no-store, private'))
         ->middleware('throttle:30,1,csrf-token')->name('csrf.token');
 
@@ -119,11 +148,16 @@ Route::domain(config('hop.hub_host'))->group(function () use ($marketing) {
         Route::get('/dashboard', LauncherController::class)->name('dashboard');
         Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
         Route::patch('/profile', [ProfileController::class, 'update'])->middleware('throttle:6,1,profile-write')->name('profile.update');
+        // A new address waits for the link we mail there (see EmailChanges); this link works only signed in to the account.
+        Route::get('/email-change/{change}/confirm', [EmailChangeController::class, 'confirm'])->whereNumber('change')->middleware('throttle:10,1,email-change')->name('email-change.confirm');
+        Route::post('/email-change/resend', [EmailChangeController::class, 'resend'])->middleware('throttle:6,1,email-change-resend')->name('email-change.resend');
+        Route::delete('/email-change', [EmailChangeController::class, 'drop'])->name('email-change.drop');
         Route::get('/profile/username-check', [ProfileController::class, 'usernameCheck'])->middleware('throttle:60,1,username-check')->name('profile.username-check');
         Route::post('/profile/avatar', [ProfileController::class, 'storeAvatar'])->middleware('throttle:20,1,avatar')->name('profile.avatar');
         Route::delete('/profile/avatar', [ProfileController::class, 'destroyAvatar'])->name('profile.avatar.destroy');
         Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
         Route::get('/settings', [SettingsController::class, 'index'])->name('settings');
+        Route::put('/settings/timezone', [TimeZoneController::class, 'update'])->middleware('throttle:30,1,timezone')->name('settings.timezone');
         Route::post('/settings/export-account', [SettingsController::class, 'exportAccount'])->middleware('throttle:5,1,export-account')->name('settings.export.account');
         Route::post('/settings/2fa/enable', [TwoFactorController::class, 'enable'])->middleware('settings.tab:2fa')->name('settings.2fa.enable');
         Route::post('/settings/2fa/confirm', [TwoFactorController::class, 'confirm'])->middleware('settings.tab:2fa')->name('settings.2fa.confirm');

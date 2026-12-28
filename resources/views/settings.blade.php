@@ -7,21 +7,27 @@
             'backup' => [__('Export data'), 'M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4'],
             'activity' => [__('Activity log'), 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01'],
             'login' => [__('Login history'), 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z'],
-            'api' => [__('API tokens'), 'M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4'],
+            'api' => [__('API keys'), 'M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4'],
         ];
         $u = auth()->user();
         $actionLabels = ['created' => __('Created'), 'updated' => __('Updated'), 'deleted' => __('Deleted'), 'suspended' => __('Suspended'), 'activated' => __('Activated'), 'login' => __('Login')];
-        // Apps whose API accepts hub tokens (config hop.api_docs), and apps that issue their own keys, for the API tab's wording.
+        // The API tab: the apps that accept hub keys, the keys (newest first; those an app made for itself apart) and the limits.
         $apiApps = collect(\App\Http\Controllers\ApiTokenController::hubTokenApps($apps));
         $ownKeyApps = \App\Http\Controllers\ApiTokenController::ownKeyApps($apps);
-        $apiScopes = \App\Http\Controllers\ApiTokenController::availableScopes($apiApps->pluck('slug')->all());
-        // Sign-in times are shown in the person's timezone (the app's when none or an unknown one is saved), and say so.
-        $tz = $u->timezone ?: config('app.timezone');
-        try {
-            new \DateTimeZone($tz);
-        } catch (\Throwable) {
-            $tz = config('app.timezone');
-        }
+        $apiKeys = $u->apiTokens()->latest()->latest('id')->get();
+        $serviceKeys = $apiKeys->filter(fn ($key) => $key->serviceName() !== null);
+        $activeKeys = \App\Services\ApiKeys::active($u);
+        $maxKeys = \Hop\Auth\ApiLimits::get('max_keys');
+        $apiLimits = \App\Http\Controllers\ApiTokenController::limitWords();
+        // An app can link here with the choice made: /settings?scopes=pixel:upload#api.
+        $linkedScopes = array_values(array_intersect(explode(',', \App\Support\Input::text(request('scopes'))), array_keys(\App\Http\Controllers\ApiTokenController::availableScopes($apiApps->pluck('slug')->all()))));
+        // old() also holds what the profile form sent, which has a `name` too.
+        $keyForm = session('active_tab') === 'api' ? (array) old() : [];
+        $chosenScopes = (array) ($keyForm['scopes'] ?? $linkedScopes);
+        // Sign-in and activity times are shown in the person's timezone (the app's when none or an unknown one is saved), and say so.
+        $tz = \App\Support\LocalDate::zone($u);
+        // Apps on this hub that keep something of the member but have no export yet.
+        $notExported = collect($apps)->whereIn('slug', (array) config('hop.export_missing'))->pluck('name')->implode(', ');
         $activityFrom = \App\Support\Input::text(request('activity_from'));
         $activityTo = \App\Support\Input::text(request('activity_to'));
     @endphp
@@ -29,10 +35,10 @@
     <x-page-header :title="__('Settings')" :subtitle="__('Your account, security and data.')" />
 
     <div class="grid gap-4 lg:grid-cols-[13rem_minmax(0,1fr)]" x-data="{
-        tab: '{{ session('active_tab', 'account') }}',
+        tab: '{{ session('active_tab', $linkedScopes ? 'api' : 'account') }}',
         fromHash() {
             // Older links from the apps (LinkHop: #security, #data) and obvious guesses still land on the right tab.
-            const aliases = { security: '2fa', 'two-factor': '2fa', data: 'backup', export: 'backup', tokens: 'api', logins: 'login', profile: 'account', password: 'account', delete: 'account', 'delete-account': 'account' };
+            const aliases = { security: '2fa', 'two-factor': '2fa', data: 'backup', export: 'backup', tokens: 'api', keys: 'api', logins: 'login', profile: 'account', password: 'account', delete: 'account', 'delete-account': 'account' };
             const hash = window.location.hash.substring(1);
             const hashTab = aliases[hash] || hash;
             if (@js(array_keys($settingsTabs)).includes(hashTab)) {
@@ -76,7 +82,7 @@
             this.$watch('tab', value => { history.replaceState(null, '', '#' + value); this.reveal(); });
         }
     }" @tab-changed.window="tab = $event.detail" @hashchange.window="fromHash()">
-        <nav x-ref="tabs" role="tablist" class="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 lg:sticky lg:top-24 lg:mx-0 lg:flex-col lg:self-start lg:overflow-visible lg:px-0" aria-label="{{ __('Settings sections') }}">
+        <nav x-ref="tabs" role="tablist" class="focus-inside -mx-1 flex gap-1 overflow-x-auto px-1 pb-1 lg:sticky lg:top-24 lg:mx-0 lg:flex-col lg:self-start lg:overflow-visible lg:px-0" aria-label="{{ __('Settings sections') }}">
             @foreach ($settingsTabs as $key => [$label, $icon])
                 <button type="button" role="tab" @click="tab = '{{ $key }}'" class="nav-item min-h-11 shrink-0 whitespace-nowrap" :class="tab === '{{ $key }}' && 'nav-item-active'" :aria-selected="tab === '{{ $key }}' ? 'true' : 'false'" :tabindex="tab === '{{ $key }}' ? 0 : -1">
                     <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $icon }}"/></svg>
@@ -86,17 +92,21 @@
         </nav>
         <div class="min-w-0 space-y-4">
             <x-flash />
+            @error('password', 'userDeletion')
+                <div class="glass rounded-2xl border-rose-400/40 px-4 py-3 text-sm text-rose-700 dark:text-rose-300" role="alert"><strong>{{ __('Your account was not deleted.') }}</strong> {{ $message }}</div>
+            @enderror
             <div class="glass rounded-2xl">
                 <div x-show="tab === 'account'" class="divide-glass">
                     @if ($u->isSuperAdmin())
                         <p class="p-5" role="status">{{ __('Superadmin accounts are permanent and read-only, including for the account itself.') }}</p>
                         <dl class="p-5"><dt>{{ __('Name') }}</dt><dd>{{ $u->name }}</dd><dt>{{ __('Email') }}</dt><dd>{{ $u->email }}</dd></dl>
+                        @include('settings.time-zone')
                     @else
                     {{-- Each setting is a row: what it is on the left, the fields on the right. --}}
                     <section class="grid gap-4 p-5 md:grid-cols-3 md:gap-8">
                         <div>
-                            <h3 class="section-title">{{ __('HOP ID profile') }}</h3>
-                            <p class="mt-1 text-xs text-muted">{{ __('One profile for every HOP app: :apps. Changing the email asks you to verify it again.', ['apps' => collect($apps)->pluck('name')->join(', ')]) }}</p>
+                            <h2 class="section-title">{{ __('HOP ID profile') }}</h2>
+                            <p class="mt-1 text-xs text-muted">{{ __('One profile for every HOP app: :apps. A new email address counts once you open the link we send there.', ['apps' => collect($apps)->pluck('name')->join(', ')]) }}</p>
                         </div>
                         <div class="space-y-5 md:col-span-2">
                             {{-- A photo that does not load (file missing, storage not linked) falls back to the initial, like the top bar. --}}
@@ -130,10 +140,10 @@
                                     <p class="text-xs text-muted">{{ __('JPG, PNG or WebP, up to :max. Shown as a 400×400 square.', ['max' => \App\Support\Avatar::maxLabel()]) }}</p>
                                 </div>
                             </div>
-                            @error('avatar')<p class="text-sm text-rose-600">{{ $message }}</p>@enderror
+                            @error('avatar')<p class="text-sm text-rose-700 dark:text-rose-400">{{ $message }}</p>@enderror
                             <form method="POST" action="{{ route('profile.update') }}" class="space-y-4"
                                   x-data="{
-                                      current: @js((string) $u->username), value: @js((string) $u->username), ok: null,
+                                      current: @js((string) $u->username), value: @js((string) ($usernameBlocked ? $u->username : \App\Support\Input::text(old('username', $u->username)))), ok: null,
                                       message: @js(__('Your handle in every HOP app: 3 to 30 lowercase letters, numbers, dots, dashes or underscores.')),
                                       async check() {
                                           const v = (this.value || '').trim().toLowerCase().replace(/^@/, '');
@@ -141,7 +151,7 @@
                                           try {
                                               const r = await fetch(@js(route('profile.username-check')) + '?u=' + encodeURIComponent(v), { headers: { 'Accept': 'application/json' } });
                                               const d = await r.json();
-                                              this.ok = d.ok; this.message = d.ok ? @js(__(':username is available.')).replace(':username', '@' + d.username) : d.message;
+                                              this.ok = d.ok; this.message = d.message;
                                           } catch (e) { this.ok = null; }
                                       },
                                   }">
@@ -160,15 +170,27 @@
                                         <label for="fsettin-3" class="label">{{ __('Username') }}</label>
                                         <div class="relative">
                                             <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-muted">@</span>
-                                            <input id="fsettin-3" type="text" name="username" value="{{ \App\Support\Input::text(old('username', $u->username)) }}" class="input pl-7" required autocomplete="username" minlength="3" maxlength="30" x-model="value" @input.debounce.400ms="check()" spellcheck="false">
+                                            <input id="fsettin-3" type="text" name="username" value="{{ $usernameBlocked ? $u->username : \App\Support\Input::text(old('username', $u->username)) }}" class="input pl-7" required autocomplete="username" minlength="3" maxlength="30" x-model="value" @input.debounce.400ms="check()" spellcheck="false" @readonly($usernameBlocked)>
                                         </div>
                                         <p class="help" :class="ok === false && 'help-error'" x-text="message">{{ __('Your handle in every HOP app: 3 to 30 lowercase letters, numbers, dots, dashes or underscores.') }}</p>
+                                        {{-- Said before one is used up, not after. --}}
+                                        <p class="help" data-username-changes>{{ $usernameBlocked ?? __('You can change it :count times in :days days. Changes left: :left.', ['count' => \App\Support\Username::CHANGES, 'days' => \App\Support\Username::CHANGE_DAYS, 'left' => $usernameChangesLeft]) }}</p>
                                         @error('username')<p class="help-error">{{ $message }}</p>@enderror
                                     </div>
                                     <div>
                                         <label for="fsettin-2" class="label">{{ __('Email') }}</label>
                                         <input id="fsettin-2" type="email" name="email" value="{{ \App\Support\Input::text(old('email', $u->email)) }}" class="input" required autocomplete="email">
                                         @error('email')<p class="help-error">{{ $message }}</p>@enderror
+                                        @if ($emailChange)
+                                            <div class="glass-inset mt-2 space-y-2 rounded-xl p-3 text-sm" role="status" data-email-waiting>
+                                                <p class="break-words text-ink">{{ __('Waiting for you to confirm :email.', ['email' => $emailChange->new_email]) }}</p>
+                                                <p class="text-xs text-muted">{{ __('Open the link we sent there by :date. Until then you sign in with :old.', ['date' => \App\Support\LocalDate::format($emailChange->expires_at), 'old' => $u->email]) }}</p>
+                                                <div class="flex flex-wrap gap-2">
+                                                    <button type="submit" form="email-change-resend" class="btn-outline btn-sm">{{ __('Send the link again') }}</button>
+                                                    <button type="submit" form="email-change-drop" class="btn-ghost btn-sm">{{ __('Keep my old address') }}</button>
+                                                </div>
+                                            </div>
+                                        @endif
                                     </div>
                                     <div>
                                         <label for="fsettin-2b" class="label">{{ __('Current password (only to change your email)') }}</label>
@@ -198,15 +220,17 @@
                                     <button type="submit" class="btn-primary">{{ __('Save profile') }}</button>
                                 </div>
                             </form>
+                            @if ($emailChange)
+                                <form id="email-change-resend" method="POST" action="{{ route('email-change.resend') }}" class="hidden">@csrf</form>
+                                <form id="email-change-drop" method="POST" action="{{ route('email-change.drop') }}" class="hidden">@csrf @method('DELETE')</form>
+                            @endif
                         </div>
                     </section>
                     <section class="grid gap-4 p-5 md:grid-cols-3 md:gap-8">
                         <div>
-                            <h3 class="section-title">{{ __('Password') }}</h3>
+                            <h2 class="section-title">{{ __('Password') }}</h2>
                             <p class="mt-1 text-xs text-muted">{{ __("Use a long, random password you don't use anywhere else.") }}</p>
-                            @if ($u->google_id)
-                                <p class="mt-2 text-xs text-muted">{{ __('Signed up with Google? You have no password yet. On the sign-in page, choose "Forgot your password" to set one.') }}</p>
-                            @endif
+                            <x-no-password-hint class="mt-2" />
                         </div>
                         <form method="POST" action="{{ route('password.update') }}" class="space-y-4 md:col-span-2">
                             @csrf
@@ -232,14 +256,18 @@
                                     <input id="fsettin-pw-5" type="password" name="password_confirmation" class="input" required autocomplete="new-password">
                                 </div>
                             </div>
+                            @if ($workingApiKeys > 0)
+                                <x-end-api-keys :count="$workingApiKeys" />
+                            @endif
                             <div class="form-actions">
                                 <button type="submit" class="btn-outline">{{ __('Update password') }}</button>
                             </div>
                         </form>
                     </section>
+                    @include('settings.time-zone')
                     <section class="grid gap-4 p-5 md:grid-cols-3 md:gap-8">
                         <div>
-                            <h3 class="section-title">{{ __('Interface style') }}</h3>
+                            <h2 class="section-title">{{ __('Interface style') }}</h2>
                             <p class="mt-1 text-xs text-muted">{{ __('Applies to every HOP app on this browser.') }}</p>
                         </div>
                         <div class="md:col-span-2">
@@ -255,35 +283,46 @@
                             password: '',
                             countdown: 10,
                             canDelete: false,
+                            timer: null,
                             startCountdown() {
                                 this.countdown = 10;
                                 this.canDelete = false;
-                                const interval = setInterval(() => {
+                                clearInterval(this.timer);
+                                this.timer = setInterval(() => {
                                     this.countdown--;
                                     if (this.countdown <= 0) {
                                         this.canDelete = true;
-                                        clearInterval(interval);
+                                        clearInterval(this.timer);
                                     }
                                 }, 1000);
                             }
                         }">
                             <div>
-                                <h3 class="section-title text-rose-600 dark:text-rose-400">{{ __('Delete account') }}</h3>
+                                <h2 class="section-title text-rose-700 dark:text-rose-400">{{ __('Delete account') }}</h2>
                                 <p class="mt-1 text-xs text-muted">{{ __('Removes your HOP ID and everything you made in the HOP family for good: LinkHop (links, analytics), BioHop (bio pages), PixelHop (images), NoteHop (notes, folders, tags), FileHop and PayHop (your account there).') }}</p>
+                                @if ($notExported !== '')
+                                    <p class="mt-2 text-xs font-medium text-ink">{{ __('There is no export yet for :apps. What you keep there is gone after this, so copy it yourself first.', ['apps' => $notExported]) }}</p>
+                                @endif
                             </div>
                             <div class="flex items-start md:col-span-2">
                                 <button type="button" @click="showModal = true; $nextTick(() => startCountdown())" class="btn-danger-outline">{{ __('Delete my account') }}</button>
                             </div>
+                            {{-- In <body>: the glass card around this section would otherwise be the frame of "fixed", and on a phone the dialog opened above the screen. --}}
+                            <template x-teleport="body">
                             <div x-show="showModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-xs" @click.self="showModal = false; password = ''" @keydown.escape.window="showModal = false; password = ''">
-                                <div class="glass-strong w-full max-w-sm rounded-2xl p-5" role="dialog" aria-modal="true" aria-labelledby="delete-account-title">
-                                    <h3 id="delete-account-title" class="text-base font-semibold text-rose-600 dark:text-rose-400">{{ __('Delete account') }}</h3>
+                                <div class="glass-strong w-full max-w-sm rounded-2xl p-5" x-modal="showModal" data-modal-close="showModal = false; password = ''" role="dialog" aria-modal="true" aria-labelledby="delete-account-title">
+                                    <h2 id="delete-account-title" class="text-base font-semibold text-rose-700 dark:text-rose-400">{{ __('Delete account') }}</h2>
                                     <p class="mt-1 text-sm text-muted"><strong class="text-ink">{{ __('This is permanent.') }}</strong> {{ __('What you have in LinkHop, BioHop, PixelHop, NoteHop, FileHop and PayHop is deleted together with your HOP ID.') }}</p>
+                                    @if ($notExported !== '')
+                                        <p class="mt-2 text-sm text-muted">{{ __('There is no export yet for :apps. What you keep there is gone after this, so copy it yourself first.', ['apps' => $notExported]) }}</p>
+                                    @endif
                                     <form method="POST" action="{{ route('profile.destroy') }}" class="mt-4 space-y-3">
                                         @csrf
                                         @method('DELETE')
                                         <div>
                                             <label for="fsettin-pw-6" class="label">{{ __('Confirm your password') }}</label>
                                             <input id="fsettin-pw-6" type="password" name="password" x-model="password" class="input" required autocomplete="current-password">
+                                            <x-no-password-hint class="mt-1" />
                                         </div>
                                         <p class="text-center text-xs text-muted">
                                             <span x-show="!canDelete">{!! str_replace('@@S@@', '<span x-text="countdown" class="font-semibold tabular-nums text-ink"></span>', e(__('You can confirm in :seconds s', ['seconds' => '@@S@@']))) !!}</span>
@@ -296,18 +335,19 @@
                                     </form>
                                 </div>
                             </div>
+                            </template>
                         </section>
                     @endunless
                     @endif
                 </div>
                 <div x-show="tab === '2fa'" x-cloak class="space-y-4 p-5">
                     <div>
-                        <h3 class="text-base font-semibold text-ink">{{ __('Two-factor authentication') }}</h3>
+                        <h2 class="text-base font-semibold text-ink">{{ __('Two-factor authentication') }}</h2>
                         <p class="text-sm text-muted">{{ __('A code from your phone at sign-in, on top of your password.') }}</p>
                     </div>
                     @if(!$u->two_factor_secret)
                         <div class="glass-inset rounded-xl p-4">
-                            <h4 class="font-medium text-ink">{{ __('Turn on two-factor') }}</h4>
+                            <h3 class="font-sans tracking-normal font-medium text-ink">{{ __('Turn on two-factor') }}</h3>
                             <p class="mt-1 text-sm text-muted">
                                 {{ __('Each sign-in then asks for a code from your authenticator app. You also get recovery codes for when the phone is not at hand.') }}
                             </p>
@@ -316,6 +356,7 @@
                                 <div class="field-narrow">
                                     <label for="fsettin-7" class="label">{{ __('Confirm your password') }}</label>
                                     <input id="fsettin-7" type="password" name="password" class="input" required autocomplete="current-password">
+                                    <x-no-password-hint class="mt-1" />
                                 </div>
                                 <button type="submit" class="btn-primary">
                                     {{ __('Enable 2FA') }}
@@ -325,7 +366,7 @@
                     @else
                         @if(!$u->two_factor_confirmed_at)
                             <div class="rounded-xl border border-indigo-500/30 bg-indigo-500/10 p-4">
-                                <h4 class="font-medium text-ink">{{ __('Finish the setup') }}</h4>
+                                <h3 class="font-sans tracking-normal font-medium text-ink">{{ __('Finish the setup') }}</h3>
                                 <p class="mt-1 text-sm text-muted">
                                     {{ __('Scan the QR code with your authenticator app (Google Authenticator, Authy, Aegis, …), then enter the code it shows.') }}
                                 </p>
@@ -349,9 +390,9 @@
                                     @csrf
                                     <div class="field-short">
                                         <label for="fsettin-8" class="label">{{ __('Enter the 6-digit code from your app') }}</label>
-                                        <input id="fsettin-8" type="text" name="code" maxlength="6" pattern="[0-9]{6}" inputmode="numeric" autocomplete="one-time-code" class="input tabular-nums" required @error('code') aria-invalid="true" aria-describedby="fsettin-8-error" @enderror>
+                                        <input id="fsettin-8" type="text" name="code" inputmode="numeric" autocomplete="one-time-code" class="input tabular-nums" required @error('code') aria-invalid="true" aria-describedby="fsettin-8-error" @enderror>
                                         {{-- The error sits under the field it is about, not at the top of the page. --}}
-                                        @error('code')<p id="fsettin-8-error" class="mt-1.5 text-sm text-rose-600 dark:text-rose-400">{{ $message }}</p>@enderror
+                                        @error('code')<p id="fsettin-8-error" class="mt-1.5 text-sm text-rose-700 dark:text-rose-400">{{ $message }}</p>@enderror
                                     </div>
                                     <div class="flex flex-wrap items-center gap-2">
                                         <button type="submit" class="btn-primary">
@@ -368,28 +409,32 @@
                         @else
                             <div class="rounded-lg border border-green-200 bg-green-50 p-4 dark:border-green-900/30 dark:bg-green-900/20">
                                 <div class="flex items-center gap-2">
-                                    <svg class="w-5 h-5 text-green-600 dark:text-green-400" fill="currentColor" viewBox="0 0 20 20">
+                                    <svg class="w-5 h-5 text-green-700 dark:text-green-400" fill="currentColor" viewBox="0 0 20 20">
                                         <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
                                     </svg>
-                                    <h4 class="font-medium text-green-900 dark:text-green-100">{{ __('Two-factor is on') }}</h4>
+                                    <h3 class="font-sans tracking-normal font-medium text-green-900 dark:text-green-100">{{ __('Two-factor is on') }}</h3>
                                 </div>
                                 <p class="mt-1 text-sm text-green-800 dark:text-green-200">
                                     {{ __('Your account asks for a code from your authenticator app at every sign-in.') }}
                                 </p>
                             </div>
                             <div class="glass-inset rounded-xl p-4">
-                                <h4 class="font-medium text-ink">{{ __('Recovery codes') }}</h4>
+                                <h3 class="font-sans tracking-normal font-medium text-ink">{{ __('Recovery codes') }}</h3>
                                 <p class="mt-1 text-sm text-muted">
                                     {{ __('Keep these codes somewhere safe. Each one signs you in once if you lose your phone.') }}
                                 </p>
                                 @php
-                                    $recoveryCodes = json_decode(decrypt($u->two_factor_recovery_codes), true);
+                                    $recoveryCodes = $u->recoveryCodes();
                                 @endphp
+                                @if ($recoveryCodes === [])
+                                    <p class="mt-4 text-sm font-medium text-ink">{{ trans_choice('{0} You have no recovery codes left|{1} You have :count recovery code left|[2,*] You have :count recovery codes left', 0) }}</p>
+                                @else
                                 <div class="glass-inset mt-4 grid grid-cols-2 gap-2 rounded-xl p-3">
                                     @foreach($recoveryCodes as $code)
                                         <div class="font-mono text-sm tabular-nums text-ink">{{ $code }}</div>
                                     @endforeach
                                 </div>
+                                @endif
                                 <form method="POST" action="{{ route('settings.2fa.recovery-codes') }}" class="mt-4" data-confirm="{{ __('Make new recovery codes? The old ones stop working.') }}">
                                     @csrf
                                     <input type="hidden" name="password" value="">
@@ -402,7 +447,7 @@
                                 <p class="text-sm text-muted" role="status">{{ __('Two-factor stays on for this account. If the authenticator is lost, the server owner can reset it with the hop:reset-2fa command.') }}</p>
                             @else
                             <div class="rounded-lg border border-red-200 bg-red-50 p-4 dark:border-red-900/30 dark:bg-red-900/20">
-                                <h4 class="font-medium text-red-900 dark:text-red-100">{{ __('Turn off two-factor') }}</h4>
+                                <h3 class="font-sans tracking-normal font-medium text-red-900 dark:text-red-100">{{ __('Turn off two-factor') }}</h3>
                                 <p class="mt-1 text-sm text-red-800 dark:text-red-200">
                                     {{ __('Your password alone then signs you in. The account is less protected without it.') }}
                                 </p>
@@ -421,14 +466,14 @@
                 </div>
                 <div x-show="tab === 'backup'" x-cloak class="space-y-4 p-5">
                     <div>
-                        <h3 class="text-base font-semibold text-ink">{{ __('Export data') }}</h3>
+                        <h2 class="text-base font-semibold text-ink">{{ __('Export data') }}</h2>
                         <p class="text-sm text-muted">{{ __('Your account lives here; your content lives in each app. Download both.') }}</p>
                     </div>
                     <div class="glass-inset rounded-xl p-4">
                         <div class="flex flex-wrap items-center justify-between gap-3">
                             <div>
-                                <h4 class="font-medium text-ink">{{ __('Account data (JSON)') }}</h4>
-                                <p class="mt-1 text-sm text-muted">{{ __('Profile, roles, recent sign-ins, activity log, API token names and the feedback you sent.') }}</p>
+                                <h3 class="font-sans tracking-normal font-medium text-ink">{{ __('Account data (JSON)') }}</h3>
+                                <p class="mt-1 text-sm text-muted">{{ __('Profile, roles, recent sign-ins, activity log, API key names and the feedback you sent.') }}</p>
                             </div>
                             <form method="POST" action="{{ route('settings.export.account') }}">
                                 @csrf
@@ -440,18 +485,18 @@
                         @if ($app->exportUrl())
                             <div class="glass-inset flex flex-wrap items-center justify-between gap-3 rounded-xl p-4">
                                 <div>
-                                    <h4 class="font-medium text-ink">{{ $app->name }}</h4>
-                                    <p class="mt-1 text-sm text-muted">{{ __($app->tagline) }}</p>
+                                    <h3 class="font-sans tracking-normal font-medium text-ink">{{ $app->name }}</h3>
+                                    <p class="mt-1 text-sm text-muted">{{ __(config('hop.export_notes.'.$app->slug) ?? $app->tagline) }}</p>
                                 </div>
                                 <a href="{{ $app->exportUrl() }}" class="btn-soft btn-sm">{{ __('Export in :app', ['app' => $app->name]) }}</a>
                             </div>
                         @elseif ($note = config('hop.export_notes.'.$app->slug))
                             <div class="glass-inset flex flex-wrap items-center justify-between gap-3 rounded-xl p-4">
                                 <div>
-                                    <h4 class="font-medium text-ink">{{ $app->name }}</h4>
+                                    <h3 class="font-sans tracking-normal font-medium text-ink">{{ $app->name }}</h3>
                                     <p class="mt-1 text-sm text-muted">{{ __($note) }}</p>
                                 </div>
-                                <span class="text-xs text-muted">{{ __('Nothing to export') }}</span>
+                                <span class="text-xs text-muted">{{ in_array($app->slug, (array) config('hop.export_missing'), true) ? __('No export yet') : __('Nothing to export') }}</span>
                             </div>
                         @endif
                     @endforeach
@@ -459,8 +504,8 @@
                 <div x-show="tab === 'activity'" x-cloak class="space-y-4 p-5">
                     <div class="flex items-center justify-between">
                         <div>
-                            <h3 class="text-base font-semibold text-ink">{{ __('Activity log') }}</h3>
-                            <p class="text-sm text-muted">{{ __('25 actions a page, newest first. Pick a type or dates to narrow the list.') }}</p>
+                            <h2 class="text-base font-semibold text-ink">{{ __('Activity log') }}</h2>
+                            <p class="text-sm text-muted">{{ __('25 actions a page, newest first. Pick a type or dates to narrow the list.') }} {{ __('Times in :zone', ['zone' => $tz]) }}.</p>
                         </div>
                     </div>
                     <form method="GET" action="{{ route('settings') }}#activity" class="glass-inset rounded-xl p-4">
@@ -492,7 +537,7 @@
                             </div>
                         </div>
                         @if ($activityFrom && $activityTo && $activityFrom > $activityTo)
-                            <p class="mt-3 text-sm text-rose-600 dark:text-rose-400" role="alert">{{ __('The start date is after the end date, so nothing matches.') }}</p>
+                            <p class="mt-3 text-sm text-rose-700 dark:text-rose-400" role="alert">{{ __('The start date is after the end date, so nothing matches.') }}</p>
                         @endif
                     </form>
                     <div class="space-y-2">
@@ -500,8 +545,8 @@
                             <div class="glass-inset rounded-xl p-3">
                                 <div class="flex items-start justify-between gap-3">
                                     <div class="min-w-0">
-                                        <p class="break-words text-sm font-medium text-ink">{{ $log->description }}</p>
-                                        <p class="text-xs tabular-nums text-muted">{{ \Carbon\Carbon::parse($log->created_at)->format('M d, Y H:i:s') }}</p>
+                                        <p class="break-words text-sm font-medium text-ink">{{ \App\Support\ActivityText::of($log->description) }}</p>
+                                        <p class="text-xs tabular-nums text-muted">{{ \Hop\Ui\Format::date(\Carbon\Carbon::parse($log->created_at)->timezone($tz), true) }}</p>
                                     </div>
                                     <span class="chip-gray shrink-0">
                                         {{ $actionLabels[$log->action] ?? ucfirst($log->action) }}
@@ -530,7 +575,7 @@
                 </div>
                 <div x-show="tab === 'login'" x-cloak class="space-y-4 p-5">
                     <div>
-                        <h3 class="text-base font-semibold text-ink">{{ __('Login history') }}</h3>
+                        <h2 class="text-base font-semibold text-ink">{{ __('Login history') }}</h2>
                         <p class="text-sm text-muted">{{ __('Your last 5 sign-ins') }} · {{ __('Times in :zone', ['zone' => $tz]) }}</p>
                     </div>
                     @forelse($loginHistories as $index => $history)
@@ -542,7 +587,7 @@
                                     </span>
                                     <div>
                                         <p class="text-sm font-medium tabular-nums text-ink">
-                                            {{ \Carbon\Carbon::parse($history->logged_in_at)->timezone($tz)->format('M d, Y - H:i:s') }}
+                                            {{ \Hop\Ui\Format::date(\Carbon\Carbon::parse($history->logged_in_at)->timezone($tz), true) }}
                                         </p>
                                         <p class="text-xs text-muted">{{ \Carbon\Carbon::parse($history->logged_in_at)->diffForHumans() }}</p>
                                     </div>
@@ -554,7 +599,7 @@
                                         </span>
                                     @endif
                                     @if($index === 0)
-                                        <span class="rounded-full bg-green-100 px-2 py-1 text-xs font-medium text-green-700 dark:bg-green-900/30 dark:text-green-400">
+                                        <span class="rounded-full bg-green-100 px-2 py-1 text-xs font-medium text-green-800 dark:bg-green-900/30 dark:text-green-400">
                                             {{ __('Current') }}
                                         </span>
                                     @endif
@@ -563,7 +608,7 @@
                             <div class="mt-3 grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
                                 <div>
                                     <p class="font-medium text-muted">{{ __('IP address') }}</p>
-                                    <p class="text-ink">{{ $history->ip_address ?? __('Unknown') }}</p>
+                                    <p class="break-all text-ink">{{ $history->ip_address ?? __('Unknown') }}</p>
                                 </div>
                                 <div>
                                     <p class="font-medium text-muted">{{ __('Location') }}</p>
@@ -596,6 +641,10 @@
                     @empty
                         <p class="text-sm text-muted">{{ __('No sign-ins recorded yet.') }}</p>
                     @endforelse
+                    {{-- The licence of the DB-IP Lite file asks for this link where its places are shown. --}}
+                    @if ($loginHistories->contains(fn ($h) => $h->country !== null) && is_file((string) config('services.geolite.city_db')))
+                        <p class="text-xs text-muted"><a href="https://db-ip.com" target="_blank" rel="noopener" class="underline">IP Geolocation by DB-IP</a></p>
+                    @endif
                     {{-- Opening an app through the hub is a hand-off, not a new sign-in: kept in its own folded list so it never hides the sign-ins above. --}}
                     @if ($appSignIns->isNotEmpty())
                         <details class="glass-inset rounded-xl">
@@ -609,7 +658,7 @@
                                     @foreach ($appSignIns as $handoff)
                                         <li class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 py-2 text-sm">
                                             <span class="min-w-0 truncate font-medium text-ink">{{ $handoff->provider ?? __('Unknown') }}</span>
-                                            <time class="shrink-0 text-xs tabular-nums text-muted" datetime="{{ $handoff->logged_in_at->toIso8601String() }}">{{ $handoff->logged_in_at->timezone($tz)->format('M d, Y - H:i') }}</time>
+                                            <time class="shrink-0 text-xs tabular-nums text-muted" datetime="{{ $handoff->logged_in_at->toIso8601String() }}">{{ \Hop\Ui\Format::date($handoff->logged_in_at->timezone($tz), true) }}</time>
                                             <span class="w-full truncate text-xs text-muted">{{ collect([$handoff->device, $handoff->browser, $handoff->ip_address])->filter()->implode(' · ') ?: __('Unknown device') }}</span>
                                         </li>
                                     @endforeach
@@ -618,100 +667,107 @@
                         </details>
                     @endif
                 </div>
-                <!-- API tokens -->
+                <!-- API keys -->
                 <div x-show="tab === 'api'" x-cloak x-data="apiSettings()" class="space-y-4 p-5">
                     @if ($u->isSuperAdmin())
                         <p role="status">{{ __('Superadmin accounts are permanent and read-only, including for the account itself.') }}</p>
                     @else
-                    <div>
-                        <h3 class="text-base font-semibold text-ink">{{ __('API tokens') }}</h3>
-                        <p class="text-sm text-muted">{{ __('Hub tokens (hlk_…) work at :apps and are limited to the scopes you pick.', ['apps' => $apiApps->pluck('name')->join(', ')]) }}</p>
+                    <div class="space-y-1">
+                        <h2 class="text-base font-semibold text-ink">{{ __('API keys') }}</h2>
+                        <p class="text-sm text-muted">{{ __('A key lets a program or script use :apps for you. You choose what each key may do.', ['apps' => $apiApps->pluck('name')->join(', ')]) }}</p>
+                        <p class="text-sm text-muted">{{ __('In each app, all your keys together can make :minute requests a minute and :hour an hour. Of those, :wminute a minute and :whour an hour can create, change or delete something.', $apiLimits) }}</p>
                         @foreach ($ownKeyApps as $app)
                             @php($own = config('hop.api_docs.'.$app->slug.'.own_keys'))
-                            <p class="text-sm text-muted">{!! __(':app keys (:prefix…) are made in :app itself, at :link, not here.', ['app' => e($app->name), 'prefix' => e($own['prefix']), 'link' => '<a href="'.e($app->url.$own['path']).'" class="underline">'.e(parse_url($app->url, PHP_URL_HOST).$own['path']).'</a>']) !!}</p>
+                            <p class="text-sm text-muted">{!! __('Keys you made in :app earlier (:prefix…) keep working. You find and revoke them at :link.', ['app' => e($app->name), 'prefix' => e($own['prefix']), 'link' => '<a href="'.e($app->url.$own['path']).'" class="underline">'.e(parse_url($app->url, PHP_URL_HOST).$own['path']).'</a>']) !!}</p>
                         @endforeach
                     </div>
                     <div class="glass-inset rounded-xl p-4">
-                        <h4 class="text-sm font-semibold text-ink mb-3">{{ __('Create a token') }}</h4>
-                        <form method="POST" action="{{ route('api-tokens.store') }}" @submit.prevent="createToken" class="space-y-3">
+                        <h3 class="font-sans tracking-normal mb-3 text-sm font-semibold text-ink">{{ __('Create a key') }}</h3>
+                        <form method="POST" action="{{ route('api-tokens.store') }}" @submit.prevent="createKey" class="space-y-4">
                             @csrf
                             <div class="field-narrow">
-                                <label for="fsettin-17" class="label">{{ __('Token name') }}</label>
-                                <input id="fsettin-17"
-                                    type="text"
-                                    name="name"
-                                    x-model="newTokenName"
-                                    placeholder="{{ __('ShareX, my script, …') }}"
-                                    required
-                                    class="input"
-                                >
-                                <p class="help">{{ __('A name that tells you where the token is used.') }}</p>
+                                <label for="api-key-name" class="label">{{ __('Key name') }}</label>
+                                <input id="api-key-name" type="text" name="name" value="{{ \App\Support\Input::text($keyForm['name'] ?? '') }}" placeholder="{{ __('ShareX, my script, …') }}" required maxlength="255" class="input">
+                                <p class="help">{{ __('A name that tells you where the key is used.') }}</p>
                             </div>
                             <fieldset>
-                                <legend class="label">{{ __('Scopes (none checked: everything you can do)') }}</legend>
-                                <div class="mt-1 grid gap-1 sm:grid-cols-2">
-                                    @foreach ($apiScopes as $scope => $what)
-                                        <label class="flex items-center gap-2 text-sm text-ink"><input type="checkbox" name="scopes[]" value="{{ $scope }}"> <code class="text-xs">{{ $scope }}</code> <span class="text-xs text-muted">{{ __($what) }}</span></label>
+                                <legend class="label">{{ __('What the key may do') }}</legend>
+                                <div class="mt-1 grid gap-4 sm:grid-cols-2">
+                                    @foreach ($apiApps as $app)
+                                        <div role="group" aria-label="{{ $app->name }}">
+                                            <p class="text-sm font-medium text-ink">{{ $app->name }}</p>
+                                            @foreach (\App\Http\Controllers\ApiTokenController::availableScopes([$app->slug]) as $scope => $what)
+                                                <label class="flex min-h-11 items-center gap-2 text-sm text-ink sm:min-h-8"><input type="checkbox" name="scopes[]" value="{{ $scope }}" @checked(in_array($scope, $chosenScopes, true))> <span>{{ __($what) }} <code class="text-xs text-muted">{{ $scope }}</code></span></label>
+                                            @endforeach
+                                        </div>
                                     @endforeach
                                 </div>
                             </fieldset>
+                            <div class="field-narrow">
+                                <label for="api-key-expiry" class="label">{{ __('Works for') }}</label>
+                                <select id="api-key-expiry" name="expires_in" class="input">
+                                    @foreach (['never' => __('No end date'), '30' => __('30 days'), '90' => __('90 days'), '365' => __('1 year')] as $value => $label)
+                                        <option value="{{ $value }}" @selected(\App\Support\Input::text($keyForm['expires_in'] ?? 'never') === (string) $value)>{{ $label }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            @if ($keyForm && $errors->any())
+                                <p role="alert" class="text-sm text-rose-700 dark:text-rose-300" x-show="!error && active < max">{{ $errors->first() }}</p>
+                            @endif
+                            <p x-show="error" x-cloak x-text="error" role="alert" class="text-sm text-rose-700 dark:text-rose-300"></p>
+                            <p x-show="active >= max && !error" @if ($activeKeys < $maxKeys) x-cloak @endif class="text-sm text-ink">{{ __('An account can have :max API keys. Revoke keys you no longer use until you have fewer than that, then make a new one.', ['max' => $maxKeys]) }}</p>
                             <button type="submit" class="btn-primary" :disabled="isCreating">
-                                <span x-show="!isCreating">{{ __('Generate token') }}</span>
-                                <span x-show="isCreating" x-cloak>{{ __('Generating…') }}</span>
+                                <span x-show="!isCreating">{{ __('Create key') }}</span>
+                                <span x-show="isCreating" x-cloak>{{ __('Creating…') }}</span>
                             </button>
                         </form>
                     </div>
-                    <!-- The new token, shown once -->
-                    <div x-show="newlyCreatedToken" x-cloak class="rounded-xl border border-emerald-300 bg-emerald-50 p-4 dark:border-emerald-700 dark:bg-emerald-900/20" role="status">
-                        <h4 class="text-sm font-semibold text-emerald-900 dark:text-emerald-200 mb-2">{{ __('Token created') }}</h4>
-                        <p class="text-xs text-emerald-800 dark:text-emerald-300 mb-3">{{ __("Copy it now: it is shown only this once.") }}</p>
-                        <div class="flex items-center gap-2">
-                            <div class="min-w-0 max-w-[28rem] flex-1">
-                                <input type="text" :value="newlyCreatedToken" readonly aria-label="{{ __('New token') }}" class="input font-mono">
-                            </div>
-                            <button type="button" @click="copyToken(newlyCreatedToken)" class="btn-secondary">
-                                <span x-show="!copied">{{ __('Copy') }}</span>
-                                <span x-show="copied" x-cloak>{{ __('Copied!') }}</span>
-                            </button>
-                        </div>
-                    </div>
-                    <!-- Existing tokens -->
-                    <div>
-                        <h4 class="text-sm font-semibold text-ink mb-3">{{ __('Your API tokens') }}</h4>
-                        <div class="space-y-3">
-                            @forelse($u->apiTokens as $token)
-                                {{-- Wraps at narrow widths: the meta line breaks per item and Revoke drops under it instead of leaving the card (375 px). --}}
-                                <div class="glass-inset flex flex-wrap items-start justify-between gap-3 rounded-xl p-4">
-                                    <div class="min-w-0 flex-1 basis-56">
-                                        <h5 class="truncate font-semibold text-ink">{{ $token->name }}</h5>
-                                        <div class="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
-                                            <span class="tabular-nums">{{ __('Created :date', ['date' => $token->created_at->format('M d, Y')]) }}</span>
-                                            @if($token->last_used_at)
-                                                <span>{{ __('Last used :when', ['when' => $token->last_used_at->diffForHumans()]) }}</span>
-                                            @else
-                                                <span class="text-amber-600 dark:text-amber-400">{{ __('Never used') }}</span>
-                                            @endif
-                                            <span class="tabular-nums">{{ __(':count requests per hour', ['count' => $token->rate_limit]) }}</span>
-                                            <span class="min-w-0 break-words">{{ __('Scopes: :scopes', ['scopes' => $token->scopes ? implode(', ', $token->scopes) : __('all')]) }}</span>
-                                        </div>
-                                    </div>
-                                    <form method="POST" action="{{ route('api-tokens.destroy', $token) }}" class="shrink-0" data-confirm="{{ __('Revoke the token “:name”? Anything using it stops working at once.', ['name' => $token->name]) }}" data-danger data-subject="{{ $token->name }}" data-confirm-title="{{ __('Revoke') }}" data-confirm-ok="{{ __('Revoke') }}">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn-danger-outline btn-sm">
-                                            {{ __('Revoke') }}
-                                        </button>
-                                    </form>
+                    <!-- New keys, shown until the person closes the box -->
+                    <template x-for="made in newKeys" :key="made.token">
+                        <div class="rounded-xl border border-emerald-300 bg-emerald-50 p-4 dark:border-emerald-700 dark:bg-emerald-900/20" role="status" data-new-key>
+                            <h3 class="font-sans tracking-normal mb-1 break-words text-sm font-semibold text-emerald-900 dark:text-emerald-200" x-text="made.name ? @js(__('Key created: :name')).replace(':name', () => made.name) : @js(__('Key created'))"></h3>
+                            <p class="mb-3 text-xs text-emerald-800 dark:text-emerald-300">{{ __('Copy it now. It stays here until you close this box or leave the page, and is never shown again.') }}</p>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <div class="min-w-0 max-w-[28rem] flex-1 basis-56">
+                                    <input type="text" :value="made.token" readonly @focus="$el.select()" aria-label="{{ __('New key') }}" class="input font-mono">
                                 </div>
-                            @empty
-                                <p class="text-sm text-muted">{{ __('No API tokens yet.') }}</p>
-                            @endforelse
+                                <button type="button" @click="copyKey(made, $root)" class="btn-secondary">
+                                    <span x-show="!made.copied">{{ __('Copy') }}</span>
+                                    <span x-show="made.copied">{{ __('Copied!') }}</span>
+                                </button>
+                                <button type="button" @click="newKeys = newKeys.filter(k => k !== made)" class="btn-outline">{{ __('Close') }}</button>
+                            </div>
                         </div>
+                    </template>
+                    <!-- Keys the person made -->
+                    <div>
+                        <div class="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+                            <h3 class="font-sans tracking-normal text-sm font-semibold text-ink">{{ __('Your API keys') }}</h3>
+                            <p class="text-sm tabular-nums text-muted" x-text="countText" data-key-count>{{ __(':count of :max keys', ['count' => $activeKeys, 'max' => $maxKeys]) }}</p>
+                        </div>
+                        <ul class="space-y-3" x-ref="keys" @submit="revokeKey">
+                            @foreach ($apiKeys->filter(fn ($key) => $key->serviceName() === null) as $key)
+                                @include('settings.api-key', ['key' => $key, 'apps' => $apiApps])
+                            @endforeach
+                        </ul>
+                        <p class="text-sm text-muted" x-show="listed === 0" @if ($apiKeys->contains(fn ($key) => $key->serviceName() === null)) x-cloak @endif>{{ __('No API keys yet.') }}</p>
                     </div>
+                    <!-- Keys an app made for itself -->
+                    @if ($serviceKeys->isNotEmpty())
+                        <div>
+                            <h3 class="font-sans tracking-normal mb-1 text-sm font-semibold text-ink">{{ __('Made by your apps') }}</h3>
+                            <p class="mb-3 text-sm text-muted">{{ __('They do not count towards your :max keys and have a request limit of their own.', ['max' => $maxKeys]) }}</p>
+                            <ul class="space-y-3" @submit="revokeKey">
+                                @foreach ($serviceKeys as $key)
+                                    @include('settings.api-key', ['key' => $key, 'apps' => $apiApps])
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
                     <!-- API documentation -->
                     <div class="rounded-xl border border-indigo-500/30 bg-indigo-500/10 p-4">
-                        <h4 class="section-title mb-1">{{ __('API documentation') }}</h4>
-                        <p class="mb-3 text-sm text-muted">{{ __("Where each app's API lives, what the scopes mean and the rate limit.") }}</p>
+                        <h3 class="section-title mb-1">{{ __('API documentation') }}</h3>
+                        <p class="mb-3 text-sm text-muted">{{ __('Where each API lives, how to send a key and what happens at the limit.') }}</p>
                         <a href="{{ route('api-docs') }}" class="btn-outline btn-sm">
                             {{ __('View API docs') }}
                         </a>
@@ -723,50 +779,80 @@
     </div>
     <script nonce="{{ Vite::cspNonce() }}">
     function apiSettings() {
+        const flashed = @js(session('api_token', ''));
         return {
-            newTokenName: '',
-            newlyCreatedToken: @js(session('api_token', '')),
+            newKeys: flashed ? [{ token: flashed, name: '', copied: false }] : [],
+            active: @js($activeKeys),
+            max: @js($maxKeys),
+            listed: @js($apiKeys->filter(fn ($key) => $key->serviceName() === null)->count()),
             isCreating: false,
-            copied: false,
-            async createToken(event) {
+            error: '',
+            get countText() {
+                return @js(__(':count of :max keys')).replace(':count', this.active).replace(':max', this.max);
+            },
+            async createKey(event) {
+                const form = event.target;
                 this.isCreating = true;
+                this.error = '';
                 try {
-                    const formData = new FormData(event.target);
-                    const response = await fetch('{{ route("api-tokens.store") }}', {
-                        method: 'POST',
-                        headers: {
-                            'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                            'Accept': 'application/json',
-                        },
-                        body: formData
-                    });
+                    const body = new FormData(form);
+                    body.append('in_page', '1');
+                    const response = await fetch(form.action, { method: 'POST', headers: { 'Accept': 'application/json' }, body });
                     const data = await response.json();
-                    if (response.ok && data.token) {
-                        this.newlyCreatedToken = data.token;
-                        this.newTokenName = '';
-                        // Reload after 10 seconds so the new token shows in the list
-                        setTimeout(() => {
-                            window.location.reload();
-                        }, 10000);
-                    } else {
-                        window.HopDialogs.alert({ message: @js(__('Could not create the token: :message')).replace(':message', data.message || @js(__('Unknown error'))) });
+                    if (typeof data.active === 'number') { this.active = data.active; this.max = data.max; }
+                    if (! response.ok || ! data.token) {
+                        this.error = response.status === 419 ? @js(__('This page has been open for too long. Reload it and try again.')) : data.message || @js(__('Something went wrong while creating the key.'));
+                        return;
                     }
+                    // The key stays in its box until it is closed; the list gets its row, with Revoke, at once.
+                    this.newKeys.unshift({ token: data.token, id: data.id, name: data.name, copied: false });
+                    this.$refs.keys.insertAdjacentHTML('afterbegin', data.row);
+                    this.listed++;
+                    form.reset();
+                    this.$nextTick(() => this.$root.querySelector('[data-new-key] input')?.focus());
                 } catch (error) {
-                    console.error('Error creating token:', error);
-                    window.HopDialogs.alert({ message: @js(__('Something went wrong while creating the token.')) });
+                    console.error('Error creating key:', error);
+                    this.error = @js(__('Something went wrong while creating the key.'));
                 } finally {
                     this.isCreating = false;
                 }
             },
-            copyToken(token) {
-                navigator.clipboard.writeText(token).then(() => {
-                    this.copied = true;
-                    setTimeout(() => {
-                        this.copied = false;
-                    }, 2000);
-                });
-            }
-        }
+            // The question is asked first (data-confirm); this runs on "yes". Without a reload, so a new key above stays readable.
+            async revokeKey(event) {
+                const form = event.target;
+                if (! form.matches('[data-revoke-key]')) return;
+                event.preventDefault();
+                const button = form.querySelector('button');
+                button.disabled = true;
+                try {
+                    const response = await fetch(form.action, { method: 'POST', headers: { 'Accept': 'application/json' }, body: new FormData(form) });
+                    // 404: it was revoked in another tab.
+                    if (! response.ok && response.status !== 404) throw new Error('HTTP ' + response.status);
+                    const data = response.ok ? await response.json() : {};
+                    const row = form.closest('[data-api-key]');
+                    this.newKeys = this.newKeys.filter(k => String(k.id) !== row.dataset.apiKey);
+                    if (this.$refs.keys.contains(row)) {
+                        this.listed--;
+                        this.active = data.active ?? Math.max(0, this.active - 1);
+                    }
+                    row.remove();
+                } catch (error) {
+                    console.error('Error revoking key:', error);
+                    button.disabled = false;
+                    window.HopDialogs.alert({ message: @js(__('The key could not be revoked. Reload the page and try again.')) });
+                }
+            },
+            async copyKey(made, root) {
+                try {
+                    await navigator.clipboard.writeText(made.token);
+                    made.copied = true;
+                    setTimeout(() => { made.copied = false; }, 2000);
+                } catch {
+                    // No clipboard here (an address without https): select it, so Ctrl+C works.
+                    [...root.querySelectorAll('[data-new-key] input')].find(i => i.value === made.token)?.focus();
+                }
+            },
+        };
     }
     </script>
 </x-app-layout>

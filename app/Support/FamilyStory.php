@@ -22,7 +22,7 @@ final class FamilyStory
             'linkhop' => [
                 'kicker' => __('Short links'),
                 'story' => __('Long links are hard to share and you never know who clicks them. LinkHop makes them short, counts every click without tracking people, and checks links for scams.'),
-                'features' => [__('Your own short links at hel.ink/l/…'), __('QR codes in PNG, SVG or JPG'), __('Clicks by country, device and referrer'), __('An API with scoped tokens, and ShareX')],
+                'features' => [__('Your own short links at hel.ink/l/…'), __('QR codes in PNG, SVG or JPG'), __('Clicks by country, device and referrer'), __('An API with keys you can limit, and ShareX')],
                 'cta' => __('Shorten a link'),
                 'steps' => [
                     [__('Paste your link'), __('Paste any long URL and choose an optional custom alias slug.')],
@@ -32,39 +32,39 @@ final class FamilyStory
                 'faqs' => [
                     [__('Where do links live?'), __('Short links are hosted at hel.ink/l/{slug}. Legacy links redirect automatically.')],
                     [__('How does LinkHop protect users?'), __('Destination targets are checked against automated security blocklists to stop phishing.')],
-                    [__('Are visitor IPs tracked?'), __('No. IP addresses are cryptographically hashed with rotating salts and purged after 30 days.')],
+                    [__('Are visitor IPs tracked?'), __('No. Only a hash of the address is kept, and it changes every day. The detailed click records are deleted after 30 days.')],
                 ],
             ],
             'biohop' => [
                 'kicker' => __('Link in bio'),
                 'story' => __('One page for everything you share: links, profiles, music, videos and a contact card, at hel.ink/b/yourname.'),
-                'features' => [__('20+ themes, or your own colors and CSS'), __('Blocks for links, embeds, maps and vCards'), __('Views and clicks per block'), __('Password or 18+ gate')],
+                'features' => [__('17 themes, or your own colors and fonts'), __('Blocks for links, embeds, maps and vCards'), __('Views and clicks per block'), __('Password or 18+ gate')],
                 'cta' => __('Create your bio'),
                 'steps' => [
                     [__('Claim your name'), __('Choose your unique handle at hel.ink/b/yourname with your HOP ID.')],
                     [__('Arrange your blocks'), __('Add links, videos, music embeds, maps, and portfolio cards with drag-and-drop.')],
-                    [__('Pick your style'), __('Select from 20+ responsive themes or fine-tune with custom CSS.')],
+                    [__('Pick your style'), __('Pick one of 17 themes, or set the colors, font and background yourself.')],
                 ],
                 'faqs' => [
                     [__('Is BioHop free?'), __('Yes, completely free with no premium tiers or paywalled themes.')],
-                    [__('Can I password-protect my page?'), __('Yes, you can enable a passcode gate or an 18+ age verification check.')],
+                    [__('Can I password-protect my page?'), __('Yes, you can set a password, or ask visitors to confirm that they are 18 or older.')],
                     [__('Are bio slugs separate from links?'), __('Yes, bio pages live under /b/ and do not conflict with short links under /l/.')],
                 ],
             ],
             'pixelhop' => [
                 'kicker' => __('Image hosting'),
-                'story' => __('Drop an image, video or PDF and get a link that previews well everywhere. Your location is removed before anyone sees the file.'),
+                'story' => __('Drop an image, video or PDF and get a link that previews well everywhere. Your location is removed from photos and videos before anyone sees them.'),
                 'features' => [__('Images, videos and PDFs'), __('Albums and direct links'), __('A photo studio that runs in your browser'), __('An API and ShareX config')],
                 'cta' => __('Upload a file'),
                 'steps' => [
                     [__('Drag & Drop'), __('Upload images, PDFs, or short clips quickly from any desktop or mobile browser.')],
-                    [__('Edit & Sanitize'), __('EXIF location metadata is automatically stripped; edit or crop in the browser studio.')],
+                    [__('Edit & Sanitize'), __('The location is removed from photos and videos; edit or crop in the browser studio.')],
                     [__('Share anywhere'), __('Copy direct image links or album URLs hosted cleanly at p.hel.ink.')],
                 ],
                 'faqs' => [
-                    [__('What files are supported?'), __('Photos (PNG, JPG, WebP, GIF, SVG), video clips, and document files (PDF).')],
+                    [__('What files are supported?'), __('Photos (JPG, PNG, WebP and GIF), videos (MP4, WebM and MOV) and PDF documents.')],
                     [__('What is the difference between pixel and p?'), __('pixel.hel.ink is your management studio; p.hel.ink serves shared media files.')],
-                    [__('Can I use ShareX?'), __('Yes, download your custom .sxcu configuration file directly from your user dashboard.')],
+                    [__('Can I use ShareX?'), __('Yes, download your custom .sxcu configuration file from the PixelHop settings.')],
                 ],
             ],
             'notehop' => [
@@ -79,14 +79,14 @@ final class FamilyStory
                 ],
                 'faqs' => [
                     [__('Can the server read my note?'), __('Not an encrypted note, which is the default: its cryptographic key is in the URL hash fragment, which browsers never send to the server. A basic note is readable by the server.')],
-                    [__('What happens if I lose the link?'), __('Because of zero-knowledge architecture, lost keys cannot be recovered by anyone.')],
-                    [__('What is burn-after-reading?'), __('The note is permanently deleted from server storage the instant it is viewed.')],
+                    [__('What happens if I lose the link?'), __('Nobody can make a new key for you. If you were signed in and saved the note to your account, open My notes, unlock your vault, and the note opens from there. Otherwise an encrypted note stays closed. A basic note has no such key: you only need its link.')],
+                    [__('What is burn-after-reading?'), __('The note is deleted from the server after it was opened once. You can also allow 3 or 10 openings.')],
                 ],
             ],
             'filehop' => [
                 'kicker' => __('File conversion'),
-                'story' => __('Turn an image, a PDF, a table or an archive into the format you need, right in your browser. Your files never leave your device: there is nothing to upload.'),
-                'features' => [__('Images to WebP, JPEG, PNG or PDF'), __('Merge, split, rotate and pick PDF pages'), __('CSV, JSON, YAML and TSV in any direction'), __('ZIP listings and SHA-256 checksums')],
+                'story' => __('Turn an image, a PDF, a table or an archive into the format you need, right in your browser. Your files are converted on your device, without an upload.'),
+                'features' => [__('Images to WebP, JPEG, PNG or PDF, iPhone photos (HEIC) included'), __('Merge, split, rotate and pick PDF pages'), __('CSV, JSON, YAML and TSV in any direction, and tables from Excel'), __('ZIP or GZIP for any file, and Send to another device')],
                 'cta' => __('Convert a file'),
                 'steps' => [
                     [__('Drop your files'), __('Drag files onto the page, paste them, or pick them; up to 50 at a time.')],
@@ -94,15 +94,15 @@ final class FamilyStory
                     [__('Convert and download'), __('Your own device does the work; download each result, or all of them in one ZIP.')],
                 ],
                 'faqs' => [
-                    [__('Are my files uploaded?'), __('No. FileHop converts in your browser tab. Watch your browser\'s network tab while it runs: nothing is sent.')],
-                    [__('Do I need an account?'), __('No. Every conversion works without one. A HOP ID only adds your account menu for now.')],
-                    [__('Which formats does FileHop handle?'), __('Images, PDF, CSV/TSV/JSON/YAML, Markdown/HTML/text and ZIP/TAR/GZIP archives. Video, audio and DOCX are not there yet.')],
+                    [__('Are my files uploaded?'), __('No. FileHop converts in your browser tab, and a conversion sends no file. In your browser\'s network tab you see parts of the app being loaded, never your file being sent. Two things do send a file, and only when you press them: Save to PixelHop and Send.')],
+                    [__('Do I need an account?'), __('No. Every conversion works without an account. With a HOP ID you get a dashboard, you can send files of up to 4 GB instead of 2 GB to another device, and where it is switched on you can save a result to PixelHop.')],
+                    [__('Which formats does FileHop handle?'), __('Images, PDF, CSV/TSV/JSON/YAML, XLSX tables, Markdown/HTML/text and ZIP/TAR/GZIP archives. Any file can be packed into a ZIP or GZIP. Video, audio and DOCX are not there yet.')],
                 ],
             ],
             'payhop' => [
                 'kicker' => __('Payment QR'),
-                'story' => __('Make a QR code that pays the right person the right amount, or split a bill between friends. It all happens in your browser tab: what you type is not sent anywhere.'),
-                'features' => [__('QR codes for several bank and wallet formats'), __('See who a code pays before you share it'), __('Split a bill by person, item, tax and tip'), __('Saved payment methods, only if you choose to')],
+                'story' => __('Make a QR code that pays the right person the right amount, or split a bill between friends. It all happens in your browser tab: what you type is not sent anywhere unless you choose to save it.'),
+                'features' => [__('QR codes for nine formats, from PayPal.me and SEPA to QRIS'), __('See who a code pays before you share it'), __('Split a bill by person, item, tax and tip'), __('Saved payment methods, only if you choose to')],
                 'cta' => __('Make a payment QR'),
                 'steps' => [
                     [__('Pick a format'), __('Choose the payment scheme and fill in the details.')],
@@ -122,21 +122,36 @@ final class FamilyStory
             if (! ($app['public'] ?? false) || ! isset($text[$slug]) || ! Apps::installed($slug)) {
                 continue;
             }
+            // The texts name addresses of hel.ink; on a hub of your own they name yours.
+            array_walk_recursive($text[$slug], function (string &$words) {
+                $words = hop_own_hosts($words);
+            });
             $url = Apps::isProduction() ? $app['url'] : rtrim((string) config('hop.apps.'.$slug.'.url', $app['url']), '/');
             $out[$slug] = $text[$slug] + [
                 'slug' => $slug,
                 'name' => $app['name'],
                 'url' => $url,
-                'public_prefix' => Apps::isProduction() ? ($app['public_prefix'] ?? $app['url']) : $url,
+                'public_prefix' => Apps::isProduction() ? ($app['public_prefix'] ?? $app['url']) : $url.(parse_url($app['public_prefix'] ?? '', PHP_URL_PATH) ?: '/'),
                 'host' => parse_url($url, PHP_URL_HOST),
                 'mark' => $app['icons']['mark']['url'],
                 'color' => $app['color'] ?? '#6366f1',
+                'ground' => self::underWhite($app['color'] ?? '#6366f1'),
                 'repo' => $app['repo'] ?? null,
                 'screenshot' => '/images/apps/'.$slug.'.webp',
             ];
         }
 
         return $out;
+    }
+
+    /** The colour of an app as the ground of white text: the same hue, no lighter than 4.5:1 allows. */
+    public static function underWhite(string $hex): string
+    {
+        $light = array_map(fn (string $c) => ($v = hexdec($c) / 255) <= 0.04045 ? $v / 12.92 : (($v + 0.055) / 1.055) ** 2.4, str_split(ltrim($hex, '#'), 2));
+        $scale = min(1, 0.175 / (0.2126 * $light[0] + 0.7152 * $light[1] + 0.0722 * $light[2] ?: 1));
+        $dark = array_map(fn (float $v) => ($v *= $scale) <= 0.0031308 ? $v * 12.92 : 1.055 * $v ** (1 / 2.4) - 0.055, $light);
+
+        return '#'.implode('', array_map(fn (float $v) => sprintf('%02x', (int) round($v * 255)), $dark));
     }
 
     /** @return array<string, mixed>|null */

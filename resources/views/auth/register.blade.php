@@ -1,4 +1,4 @@
-<x-guest-layout>
+<x-guest-layout :title="__('Create your HOP ID').' · HOP'">
     <div class="mb-6">
         @php $ssoApp = \App\Http\Controllers\SsoController::cameFrom(request()); @endphp
         <h1 class="page-title">{{ __('Create your HOP ID') }}</h1>
@@ -7,25 +7,17 @@
     @if(session('error'))
         <div class="mb-6 rounded-lg border border-red-200 bg-red-50 p-4 dark:border-red-800 dark:bg-red-900/20">
             <div class="flex items-start gap-3">
-                <svg class="h-5 w-5 text-red-600 dark:text-red-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="h-5 w-5 text-red-700 dark:text-red-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
                 <div class="flex-1">
                     <p class="text-sm font-semibold text-red-900 dark:text-red-100">{{ session('error') }}</p>
-                    @if(Str::contains(session('error'), 'exists') || Str::contains(session('error'), 'login'))
-                        <a href="{{ route('login') }}" class="btn-danger btn-sm mt-2">
-                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/>
-                            </svg>
-                            {{ __('Log in instead') }}
-                        </a>
-                    @endif
                 </div>
             </div>
         </div>
     @endif
     @php
-        $turnstileKey = config('services.turnstile.site_key');
+        $turnstileKey = \App\Services\TurnstileService::siteKey();
     @endphp
     {{-- The tick survives a failed submit (old input), and the button stays usable: pressing it without the tick says why. --}}
     <div x-data="{ tosAccepted: @js((bool) old('tos_accepted')), showTosError: false }">
@@ -48,7 +40,7 @@
                     <div class="w-full border-t border-gray-300 dark:border-gray-600"></div>
                 </div>
                 <div class="relative flex justify-center text-sm">
-                    <span class="bg-white dark:bg-gray-900 px-4 text-gray-500 dark:text-gray-400">{{ __('Or register with email') }}</span>
+                    <span class="bg-white dark:bg-gray-900 px-4 text-gray-600 dark:text-gray-400">{{ __('Or register with email') }}</span>
                 </div>
             </div>
         </div>
@@ -85,7 +77,7 @@
                     type="button"
                     @click="showPassword = !showPassword"
                     class="absolute inset-y-0 right-0 flex items-center px-3 text-xs font-medium text-muted hover:text-ink"
-                    tabindex="-1"
+                    aria-controls="password"
                 >
                     <span x-show="!showPassword">{{ __('Show') }}</span>
                     <span x-show="showPassword" x-cloak>{{ __('Hide') }}</span>
@@ -104,7 +96,7 @@
                     type="button"
                     @click="showConfirm = !showConfirm"
                     class="absolute inset-y-0 right-0 flex items-center px-3 text-xs font-medium text-muted hover:text-ink"
-                    tabindex="-1"
+                    aria-controls="password_confirmation"
                 >
                     <span x-show="!showConfirm">{{ __('Show') }}</span>
                     <span x-show="showConfirm" x-cloak>{{ __('Hide') }}</span>
@@ -132,7 +124,7 @@
                 </p>
             </div>
             <x-input-error :messages="$errors->get('tos_accepted')" class="mt-2" />
-            <p id="tos-error" x-show="showTosError" x-cloak class="mt-2 text-sm text-red-600 dark:text-red-400" role="alert">
+            <p id="tos-error" x-show="showTosError" x-cloak class="mt-2 text-sm text-red-700 dark:text-red-400" role="alert">
                 {{ __('Tick the box to agree to the Terms of Service, then press the button again.') }}
             </p>
         </div>
@@ -140,7 +132,7 @@
         <button
             type="submit"
             class="btn btn-lg btn-block btn-primary mt-5"
-            x-bind:class="tosAccepted ? '' : 'opacity-70'"
+            x-bind:class="tosAccepted ? '' : 'opacity-80'"
         >
             @if ($turnstileKey)
                 <span x-show="!waiting">{{ __('Create HOP ID') }}</span><span x-cloak x-show="waiting">{{ __('Verifying…') }}</span>

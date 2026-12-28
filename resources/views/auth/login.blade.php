@@ -1,4 +1,4 @@
-<x-guest-layout>
+<x-guest-layout :title="__('Log in').' · HOP'">
     <div class="mb-6">
         @php $ssoApp = \App\Http\Controllers\SsoController::cameFrom(request()); @endphp
         <h1 class="page-title">{{ $ssoApp ? __('Sign in to :app', ['app' => $ssoApp->name]) : __('Welcome back') }}</h1>
@@ -8,12 +8,12 @@
     @if(session('error'))
         <div class="mb-6 rounded-lg border border-red-200 bg-red-50 p-4 dark:border-red-800 dark:bg-red-900/20">
             <div class="flex items-start gap-3">
-                <svg class="h-5 w-5 text-red-600 dark:text-red-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="h-5 w-5 text-red-700 dark:text-red-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
                 <div class="flex-1">
                     <p class="text-sm font-semibold text-red-900 dark:text-red-100">{{ session('error') }}</p>
-                    @if(Str::contains(session('error'), 'not found') || Str::contains(session('error'), 'register'))
+                    @if(session('error_code') === 'google_failed')
                         <a href="{{ route('register') }}" class="btn-danger btn-sm mt-2">
                             <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
@@ -26,7 +26,7 @@
         </div>
     @endif
     @php
-        $turnstileKey = config('services.turnstile.site_key');
+        $turnstileKey = \App\Services\TurnstileService::siteKey();
         $turnstileFormAttributes = $turnstileKey ? 'x-data="turnstileForm('.e(json_encode($turnstileKey)).')" x-on:submit="handleSubmit($event)"' : '';
     @endphp
     {{-- "Continue with Google" only when Google sign-in is set up. --}}
@@ -47,7 +47,7 @@
                 <div class="w-full border-t border-gray-300 dark:border-gray-600"></div>
             </div>
             <div class="relative flex justify-center text-sm">
-                <span class="bg-white dark:bg-gray-900 px-4 text-gray-500 dark:text-gray-400">{{ __('Or continue with email') }}</span>
+                <span class="bg-white dark:bg-gray-900 px-4 text-gray-600 dark:text-gray-400">{{ __('Or continue with email') }}</span>
             </div>
         </div>
     </div>
@@ -71,7 +71,7 @@
                     type="button"
                     @click="showPassword = !showPassword"
                     class="absolute inset-y-0 right-0 flex items-center px-3 text-xs font-medium text-muted hover:text-ink"
-                    tabindex="-1"
+                    aria-controls="password"
                 >
                     <span x-show="!showPassword">{{ __('Show') }}</span>
                     <span x-show="showPassword" x-cloak>{{ __('Hide') }}</span>

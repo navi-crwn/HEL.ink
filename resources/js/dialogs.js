@@ -63,6 +63,6 @@ export function confirmOptions(el, anchor) {
 }
 
 export default function installDialogs() {
-    // For the few inline page scripts (Settings → API tokens).
+    // For the few inline page scripts (Settings → API keys).
     scope().HopDialogs = { confirm: confirmDialog, alert: alertDialog, prompt: promptDialog };
 }

@@ -77,14 +77,25 @@ final class HopEvents
             return;
         }
         self::$booted = true;
-        $endSessions = function (array $data): bool {
+        $endSessions = function (array $data, ?int $before = null): bool {
             $id = self::accountId($data);
             if ($id !== null) {
-                SessionRevoker::revoke($id);
+                SessionRevoker::revoke($id, $before);
             }
 
             return $id !== null;
         };
-        self::$handlers = ['session.revoked' => [$endSessions], 'account.deleted' => [$endSessions]];
+        self::$handlers = [
+            'session.revoked' => [fn (array $data, array $event): bool => $endSessions($data, self::sentAt($event))],
+            'account.deleted' => [fn (array $data): bool => $endSessions($data)],
+        ];
+    }
+
+    /** @param array<string, mixed> $event */
+    private static function sentAt(array $event): ?int
+    {
+        $at = is_string($event['at'] ?? null) ? strtotime($event['at']) : false;
+
+        return $at === false ? null : $at;
     }
 }

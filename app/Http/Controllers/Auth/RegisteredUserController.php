@@ -3,19 +3,22 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Mail\WelcomeEmail;
 use App\Models\User;
+use App\Rules\AddressNotKept;
 use App\Rules\AllowedEmailDomain;
 use App\Services\TurnstileService;
 use App\Support\AuthTime;
 use App\Support\Legal;
 use App\Support\Username;
+use App\Support\Wait;
+use Hop\Safety\ClientAddress;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rules;
 use Illuminate\View\View;
 
@@ -42,7 +45,7 @@ class RegisteredUserController extends Controller
         Legal::assertUsable($requiredVersion);
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['bail', 'required', 'string', 'lowercase', 'email', 'max:255', new AllowedEmailDomain, 'unique:'.User::class],
+            'email' => ['bail', 'required', 'string', 'lowercase', 'email', 'max:255', new AllowedEmailDomain, 'unique:'.User::class, new AddressNotKept],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
             'tos_accepted' => ['required', 'accepted'],
             // While the gate is inactive no version is asked for; when active,
@@ -50,12 +53,18 @@ class RegisteredUserController extends Controller
             // the client cannot name an arbitrary version.
             'terms_version' => $requiredVersion === null ? ['prohibited'] : ['required', 'in:'.$requiredVersion],
         ], [
-            'terms_version.required' => 'Please accept the current terms.',
-            'terms_version.in' => 'Please accept the current terms.',
+            'terms_version.required' => __('Please accept the current terms.'),
+            'terms_version.in' => __('Please accept the current terms.'),
         ]);
         if (! $this->turnstile->verify($request->input('cf-turnstile-response'), $request->ip())) {
             return back()
-                ->withErrors(['turnstile' => 'Security verification failed, please try again.'])
+                ->withErrors(['turnstile' => TurnstileService::message()])
+                ->withInput($request->only('name', 'email'));
+        }
+        $made = 'accounts-made:'.ClientAddress::group($request->ip());
+        if (RateLimiter::hit($made, 3600) > (int) config('abuse.register_per_ip_per_hour', 3)) {
+            return back()
+                ->withErrors(['email' => __('Several accounts were just made from your connection. Try again in :time.', ['time' => Wait::words(RateLimiter::availableIn($made))])])
                 ->withInput($request->only('name', 'email'));
         }
         $user = DB::transaction(function () use ($request, $requiredVersion): User {
@@ -74,18 +83,9 @@ class RegisteredUserController extends Controller
         });
         Auth::login($user);
         AuthTime::stamp();
-        // SMTP can take seconds per message: send both after the response.
-        defer(function () use ($user) {
-            event(new Registered($user)); // the "confirm your email" message
-            try {
-                \Mail::to($user->email)->send(new WelcomeEmail($user, false));
-            } catch (\Exception $e) {
-                \Log::error('Failed to send welcome email', [
-                    'error' => $e->getMessage(),
-                    'user_id' => $user->id,
-                ]);
-            }
-        });
+        // SMTP can take seconds: send the "confirm your email" message after the response. The welcome mail waits until
+        // the address is confirmed (VerifyEmailController), so a stranger's address gets one mail at most from a sign-up.
+        defer(fn () => event(new Registered($user)));
 
         return redirect()->route('verification.notice');
     }

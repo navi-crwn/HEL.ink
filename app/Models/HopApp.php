@@ -30,6 +30,12 @@ class HopApp extends Model
 
     protected $hidden = ['secret', 'secret_prev'];
 
+    protected static function booted(): void
+    {
+        // An app deleted from the hub gets no more events. (Its PurgeAppAccount rows: hop:events-retry, config can still name the app.)
+        static::deleted(fn (HopApp $app) => rescue(fn () => UndeliveredEvent::where('app_slug', $app->slug)->where('type', '!=', UndeliveredEvent::PURGE)->delete(), report: false));
+    }
+
     protected function casts(): array
     {
         return [

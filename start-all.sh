@@ -9,6 +9,8 @@ n=0
 while read -r slug port dir; do
   case "$slug" in ''|'#'*) continue ;; esac
   if [ ! -x "$dir/start.sh" ]; then echo "Skipping $slug: $dir/start.sh not found (not installed any more?)" >&2; continue; fi
+  # An older copy that still runs would go on answering, next to a second worker.
+  if (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null; then echo "Skipping $slug: something already answers on port $port, probably $slug started earlier. Stop that first." >&2; continue; fi
   echo "Starting $slug on port $port ($dir)"
   (cd "$dir" && exec ./start.sh) </dev/null &
   n=$((n + 1))

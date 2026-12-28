@@ -96,7 +96,8 @@ test('the dashboard renders for a fully set-up user', function () {
 test('a Google-only user without a password still gets a working dashboard', function () {
     $user = signIn(['google_id' => 'g-123', 'name' => 'Gina Google']);
     // Google sign-up stores a random placeholder password the person never knew.
-    DB::table('users')->where('id', $user->id)->update(['password' => bcrypt('TEMPORARY_GOOGLE_OAUTH_NO_PASSWORD_x')]);
+    DB::table('users')->where('id', $user->id)->update(['password' => bcrypt('TEMPORARY_GOOGLE_OAUTH_NO_PASSWORD_x'), 'password_set_at' => null]);
+    $user->refresh();
 
     $this->get('/dashboard')
         ->assertOk()
@@ -141,13 +142,14 @@ test('there is no export step, because an export leaves no trace', function () {
 });
 
 test('a Google account counts as having a password once one was set through HOP', function () {
-    $user = User::factory()->create(['google_id' => 'g-1', 'password' => 'placeholder-123']);
+    $user = User::factory()->googleOnly()->create();
     expect((new HubDashboard($user))->hasOwnPassword())->toBeFalse();
 
-    $this->actingAs($user)->put('/password', ['current_password' => 'placeholder-123', 'password' => 'a-new-Password-77!', 'password_confirmation' => 'a-new-Password-77!'])
+    $this->post('/reset-password', ['token' => Password::createToken($user), 'email' => $user->email, 'password' => 'a-new-Password-77!', 'password_confirmation' => 'a-new-Password-77!'])
         ->assertSessionHasNoErrors();
-    expect(ActivityLog::where('user_id', $user->id)->where('model', 'Password')->exists())->toBeTrue()
-        ->and((new HubDashboard($user->fresh()))->hasOwnPassword())->toBeTrue();
+    // Still so when the log has been emptied.
+    ActivityLog::query()->delete();
+    expect((new HubDashboard($user->fresh()))->hasOwnPassword())->toBeTrue();
 });
 
 test('a password reset by email leaves an activity row', function () {
@@ -232,10 +234,10 @@ test('the status line follows the watchdog', function () {
 
     // Before any check: nothing alarming for a member; the owner reads it in plain words.
     signIn();
-    $this->get('/dashboard')->assertDontSee('Status checks have not run yet')->assertDontSee('We have not checked your apps yet');
+    $this->get('/dashboard')->assertDontSee('Status checks have not run yet')->assertDontSee('Your apps have not been checked in the last few minutes');
     $owner = User::factory()->create();
     $owner->roles()->create(['role' => Role::OWNER, 'app_slug' => null]);
-    $this->actingAs($owner)->withSession(['2fa_verified' => true])->get('/dashboard')->assertSee('We have not checked your apps yet');
+    $this->actingAs($owner)->withSession(['2fa_verified' => true])->get('/dashboard')->assertSee('Your apps have not been checked in the last few minutes');
     signIn();
     foreach ($apps as $app) {
         ServiceCheck::create(['app_slug' => $app->slug, 'kind' => 'health', 'ok' => true, 'checked_at' => now()]);
@@ -309,5 +311,5 @@ test('the dashboard strings are translated in every shipped language', function 
         }
     }
     app()->setLocale('id');
-    expect(trans_choice('{1} :count app running, all normal|[2,*] :count apps running, all normal', 4, ['count' => 4]))->toBe('4 app berjalan, semuanya normal');
+    expect(trans_choice('{1} :count app running, all normal|[0,*] :count apps running, all normal', 4, ['count' => 4]))->toBe('4 app berjalan, semuanya normal');
 });

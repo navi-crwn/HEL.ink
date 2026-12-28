@@ -4,6 +4,8 @@ namespace App\Support;
 
 use App\Models\User;
 use App\Models\UsernameHistory;
+use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
 
 /**
@@ -22,24 +24,58 @@ class Username
         return strtolower(ltrim(trim((string) $raw), '@'));
     }
 
+    /** How often a person may change their own username. */
+    public const CHANGES = 3;
+
+    public const CHANGE_DAYS = 30;
+
+    /** How many changes this person has left. Every change counts, also back to a name they had before. */
+    public static function changesLeft(User $user): int
+    {
+        return max(0, self::CHANGES - self::recentChanges($user)->count());
+    }
+
+    /** When the next change is possible; null while there is one left. */
+    public static function nextChange(User $user): ?CarbonInterface
+    {
+        // The oldest of the last CHANGES has to leave the window.
+        $blocking = self::recentChanges($user)->latest('released_at')->skip(self::CHANGES - 1)->first();
+
+        return $blocking?->released_at->addDays(self::CHANGE_DAYS);
+    }
+
+    /** The answer to somebody who has no change left; null when they have. */
+    public static function tooManyChanges(User $user): ?string
+    {
+        $next = self::nextChange($user);
+
+        return $next === null ? null : __('You changed your username :count times in the last :days days. You can change it again on :date.',
+            ['count' => self::CHANGES, 'days' => self::CHANGE_DAYS, 'date' => LocalDate::day($next)]);
+    }
+
+    private static function recentChanges(User $user): Builder
+    {
+        return UsernameHistory::query()->where('user_id', $user->id)->where('released_at', '>', now()->subDays(self::CHANGE_DAYS));
+    }
+
     /** Why `name` can't be used by `for` (null = the name is fine). */
     public static function problem(string $name, ?User $for = null): ?string
     {
         if (preg_match(self::PATTERN, $name) !== 1) {
-            return 'Use 3 to 30 characters: lowercase letters, numbers, dots, dashes or underscores, starting with a letter or number.';
+            return __('Use 3 to 30 characters: lowercase letters, numbers, dots, dashes or underscores, starting with a letter or number.');
         }
         if (str_contains($name, '..') || str_ends_with($name, '.')) {
-            return 'Dots can\'t be doubled or at the end.';
+            return __('Two dots in a row, or a dot at the end, are not possible.');
         }
         if (self::isReserved($name)) {
-            return 'That username is reserved.';
+            return __('That username is reserved.');
         }
         $taken = User::query()->where('username', $name)->when($for, fn ($q) => $q->whereKeyNot($for->id))->exists();
         if ($taken) {
-            return 'That username is taken.';
+            return __('That username is taken.');
         }
         if (self::isHeld($name, $for)) {
-            return 'That username was used recently and is not available yet.';
+            return __('That username was used recently and is not available yet.');
         }
 
         return null;
@@ -67,6 +103,7 @@ class Username
         return UsernameHistory::query()
             ->where('username', $name)
             ->where('released_at', '>=', $since)
+            ->where('held', true)
             ->when($for, fn ($q) => $q->where(fn ($q) => $q->whereNull('user_id')->orWhere('user_id', '!=', $for->id)))
             ->exists();
     }

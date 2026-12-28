@@ -7,7 +7,7 @@
     $ssoApp = \App\Http\Controllers\SsoController::cameFrom(request());
     $marks = collect(\Hop\Ui\Assets::family())->keyBy('slug');
 @endphp
-<x-guest-layout>
+<x-guest-layout :title="__('Welcome to your HOP ID').' · HOP'">
     <section class="mx-auto max-w-2xl px-1 py-2" data-onboarding>
         <div class="text-center">
             <h1 class="page-title">{{ __('Welcome to your HOP ID') }}</h1>

@@ -16,7 +16,7 @@
         ['label' => __('Privacy'), 'href' => route('privacy')],
         ['label' => 'GitHub', 'href' => 'https://github.com/navi-crwn/HEL.ink'],
     ];
-    $family = \Hop\Ui\Assets::family('hub');
+    $family = \Hop\Ui\Apps::family('hub'); // the apps of this install, at its own addresses
     $loginUrl = hub_url('login');
     $registerUrl = hub_url('register');
     $dashboardUrl = hub_url('dashboard');
@@ -26,7 +26,7 @@
      stays out of the top bar there (the dashboard chrome rule). --}}
 <header class="marketing-nav sticky top-0 z-40 px-3 pt-3 sm:px-5" x-data="{ open: false }" @keydown.escape.window="open = false" x-effect="document.documentElement.classList.toggle('drawer-open', open); if (open) $nextTick(() => $refs.close && $refs.close.focus())">
     <nav class="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 rounded-2xl border border-slate-200/80 bg-white/70 px-2 shadow-xs shadow-slate-900/5 backdrop-blur-xl dark:border-white/10 dark:bg-slate-900/50 dark:shadow-none sm:px-4">
-        <a href="{{ hop_home_url() }}" aria-label="HOP ID" class="marketing-brand flex min-w-0 items-center gap-2.5 text-slate-900 dark:text-white">
+        <a href="{{ hop_home_url() }}" aria-label="{{ request()->routeIs('home') ? 'HOP ID HEL.ink' : 'HOP ID' }}" class="marketing-brand flex min-w-0 items-center gap-2.5 text-slate-900 dark:text-white">
             <x-wordmark class="h-10 w-auto" :sub="request()->routeIs('home')" />
         </a>
         <div class="hidden items-center gap-1 text-sm text-slate-600 xl:flex dark:text-white/70">
@@ -54,7 +54,7 @@
             </button>
         </div>
     </nav>
-    <div id="app-menu" x-show="open" x-cloak class="fixed inset-0 z-50 xl:hidden" role="dialog" aria-modal="true" aria-label="{{ __('Menu') }}">
+    <div id="app-menu" x-show="open" x-modal="open" x-cloak class="fixed inset-0 z-50 xl:hidden" role="dialog" aria-modal="true" aria-label="{{ __('Menu') }}">
         <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" x-show="open" x-transition.opacity.duration.200ms @click="open = false" aria-hidden="true"></div>
         <aside class="marketing-drawer" x-show="open" x-transition:enter="transition duration-200 ease-out" x-transition:enter-start="translate-x-full" x-transition:enter-end="translate-x-0" x-transition:leave="transition duration-150 ease-in" x-transition:leave-start="translate-x-0" x-transition:leave-end="translate-x-full">
             <div class="flex items-center justify-between">

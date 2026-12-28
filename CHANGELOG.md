@@ -4,6 +4,124 @@ All notable changes to HEL.ink (the HOP hub and HOP ID) are listed here, written
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-29 - Safer accounts, your own time zone, and pages that stay up
+
+Your email address, username and password are better protected, and one API key can now work for LinkHop and PixelHop.
+
+### Added
+
+- **Settings, email.** The old address gets a link that stops a change, and that takes the account back for 7 days after it. The link signs everybody out and sends a mail to choose a new password. Until those 7 days are over, nobody else can sign up with the old address.
+- **Settings, password.** With a new password you can end your API keys as well. The box shows how many you have. It is ticked when you set a new password from the reset mail, since keys keep working otherwise.
+- **For app operators.** LinkHop and BioHop can ask the hub to suspend an account that their abuse scan caught. The hub then ends its sessions and keys and tells every app. Accounts with a role are refused, and HOP_SUSPEND_APPS sets which apps may ask.
+- **Account deletion.** If an app cannot be reached when you delete your account, the hub sends the deletion again every day until the app accepts it. It used to give up after about eight hours, sixteen for LinkHop and BioHop, and your data could stay in that app. Suspensions and revoked keys are repeated the same way.
+- **Accounts page.** Admins see which apps still have to accept a deletion, a suspension or a revoked key. This includes apps that are switched off or not connected, which were skipped without a word before. The notice stays until the app has accepted; until now, any later message that arrived cleared it.
+- **Commands for self-hosters.** php artisan hop:events-retry sends the waiting account changes at once instead of at 04:30. With --forget and the name of an app it drops what waits for that app, for when you removed its data by hand.
+- **Settings, API keys: PixelHop.** One key can now work for LinkHop and PixelHop. You choose per app what the key may do, including a scope that can only upload images. Keys you made in PixelHop itself (ph_…) keep working and are still managed there.
+- **Settings, API keys: end date.** A key can end after 30 days, 90 days or a year, or have no end date. The list shows the date, and a key that has ended stays in the list, marked, until you revoke it.
+- **Settings, API keys: how many.** An account can have 10 keys and make 10 an hour, so a leaked session cannot create an endless supply. The list shows how many you have. If you already have more, they all keep working; you can add one again when you are below 10.
+- **Self-hosting: checking keys.** An app with its own database can ask the hub whether a key works (POST /api/hop/tokens/introspect), and the hub tells the apps when a key is revoked. The limits can be set in the .env file. The guide api-keys.md in the docs folder has the details.
+- **Forms, every language.** The message under a field you still have to fix is now in your language and calls the field what the page calls it, in sign-up, sign-in, password reset, settings, feedback and the admin pages. These messages were in English in all nine languages. The page numbers under long lists are translated too. Answers of the API stay in English.
+- **A file that is too large.** A form with a file larger than the server takes now opens a page in your language that says nothing was sent and what to do. Before, it was a bare English error page.
+- **For app operators: restoring an account.** When an admin restores a finding in LinkHop or BioHop, the app can ask the hub to lift the suspension its scan caused, and every app is told. A suspension that an admin decided stays until an admin lifts it. The request is described in self-hosting.md.
+- **Settings, Time zone.** The hub now keeps your time zone: it takes the one of your browser when none is saved, and you can pick another in Settings, Account. Sign-ins, activity, API keys and announcements show their dates in it. Before, nothing ever saved a zone, so every date was in UTC. The Privacy page names the zone among what is stored.
+
+### Changed
+
+- **Settings, email.** A new address counts once you open the link we send to it. Until then you sign in and reset your password with the old one, and Google keeps working. Settings shows the address that waits, with buttons to send the link again or drop the change. A typing mistake used to lock people out of their account at once.
+- **Settings, username.** You can change your username 3 times in 30 days, and the page says how many changes are left before you save. A name you used for a day or less is free for others right away.
+- **Deleted accounts.** The username of a deleted account stays unavailable for 90 days, so nobody can pass for its owner.
+- **Sign-up.** The welcome mail comes after you confirm your address. A new account used to get two mails at once, and so did a stranger whose address somebody else typed in.
+- **Emails.** One account can make the hub send at most 5 mails an hour and 10 a day to addresses that are not confirmed, and one address gets at most 3 of them a day. The pages say when to try again.
+- **Admin activity.** Deleting an account, giving or taking a role, and changes to announcements and apps now leave a line in the admin's activity log, like suspending did. A deleted account is named by its number only.
+- **Settings, Export data.** The page says beside each app how its export works. NoteHop has one now: open My notes, unlock your vault and press Export. PayHop has none yet, so your saved payment methods and bills are in none of the files. The same note stands beside Delete account, so you can copy what you need first, and the JSON file lists what it leaves out.
+- **Privacy, how long things are kept.** The page gives the real periods for backup copies. It promised that copies are deleted after 14 days; some are kept for up to two and a half years, copies in another place for about a year, and copies made before an update have no end date yet. It also says how long an old email address, a freed username and the name of a deleted link are kept, and it no longer calls the account file a complete archive of every app.
+- **Sign-in list, your address stays here.** The hub no longer sends the IP address of a sign-in to outside lookup services. It asked several of them each time, one without encryption. The place now comes from a file on the hub's own server, and without an answer there the list says Unknown. Fewer sign-ins may be marked as proxy than before. The Privacy page says this.
+- **Self-hosting: places in the sign-in list.** Put the city and network files in storage/app, or point GEOLITE_CITY_DB and GEOLITE_ASN_DB at the files LinkHop downloads. Outside services are off; each has its own SEND_VISITOR_IP_TO_ line in the .env file, with the same names as in LinkHop, and a key alone no longer switches one on. The Privacy page names every service you switch on.
+- **Privacy, your visitors and files.** The page says how LinkHop and FileHop handle visitors and files: what stays in your browser, and which two buttons in FileHop send a file.
+- **Help, FAQ, security and terms.** These pages were compared with what the apps do today and corrected, in all nine languages. Among other things they now give the right number of BioHop themes (17) and the right expiry times in NoteHop (10 minutes to 30 days), say which kinds of files PixelHop does not strip of hidden data, name the nine payment formats of PayHop, and no longer promise custom CSS or a rescan of every link each hour.
+- **Home page and app pages.** The short descriptions of the apps follow the same check. Only words changed.
+- **Welcome mail.** It is short, in the language of your account, and names the apps this hub really runs. It was in English for everybody.
+- **README and docs for self-hosters.** They say that every app needs a hub (its installer sets one up or joins yours), which apps share a database, what Imperium adds, and that a hub serves the fonts and tiles itself. The feature list is the same in all nine languages.
+- **Status.** When an app has not been checked for five minutes, the page says "not checked" and when the last check was. It went on showing the old result as operational. The launcher, Admin → Apps, the product pages and status.json follow the same rule.
+- **Failed background jobs.** Records of failed jobs are deleted after 30 days, because they can hold a visitor's address. They were kept for ever. A deletion that an app has not accepted is never thrown away.
+- **Settings, API keys.** What was called a token is now called a key everywhere. A key says in words what it may do, and keys an app made for itself (BioHop makes one to work with LinkHop) are listed apart, with what happens if you revoke them.
+- **Settings, API keys: choose what a key may do.** A new key needs at least one permission. Leaving every box empty used to give the key all of them, which was easy to do by accident. Older keys without permissions still work in LinkHop.
+- **API limits.** The limit now belongs to your account instead of each key: 60 requests a minute and 600 an hour in each app, of which 30 a minute and 300 an hour may create, change or delete something. It was 100 an hour per key. The API page lists the limits and the headers that tell you what is left.
+- **Indonesian, German and Chinese.** All pages, messages and mails now address you the same informal way: "kamu", "du" and "你". Some of them were formal. The Indonesian privacy policy and terms stay formal throughout.
+- **Password mail and confirmation mail.** Both are in your language, including the line under the button and the footer. They were in English for everybody. A mail to an address that is not confirmed no longer shows the name somebody typed at sign-up.
+
+### Fixed
+
+- **Settings, Delete account.** When a deletion fails, everything stays as it was, here and in the apps, and you read that on the page while you are still signed in. LinkHop and BioHop were asked to delete before the hub was sure, and other apps could be told of a deletion that was then undone.
+- **Account changes in the apps.** An app that could not be reached gets a profile change or a suspension with the account as it is at that moment. An old message could bring back an old name, or lock someone out whose suspension was already lifted. If the server stops right after a deletion, a suspension or a revoked key is saved, the apps still hear of it within about ten minutes; that message could get lost.
+- **Google accounts.** The hub remembers that you set a password of your own. It used to forget after 90 days, asked you to set one again and hid the two-factor invitation. Accounts without a password now see how to set one next to every field that asks for it.
+- **Two-factor.** Changing your email address and then resetting the password no longer turns two-factor off.
+- **Reset password.** Somebody else who sends wrong reset links can no longer stop you from using the right one. The same goes for wrong passwords in an app's own sign-in form.
+- **Password checks.** Confirming your password, changing it, turning two-factor on or off, making new recovery codes and deleting the account share one limit of 10 wrong passwords an hour. Some of these pages had no limit.
+- **Sign in.** The page says an account is suspended only after the right password. Anybody could find that out with just the email address.
+- **Suspended accounts.** Pressing Suspend or Reinstate always tells the apps, also when the hub had that status already. An app that missed the first message stayed out of step.
+- **Limits and bans.** An IPv6 network (a /64) counts as one visitor, so changing the address inside it gives no new tries and does not get around a ban.
+- **Account deletion.** The hub now names every file of your bio pages to BioHop, also the cover, the preview picture, the favicon, gallery pictures, audio, PDF files and the pictures of saved versions. Those could stay behind when BioHop was not reachable at that moment.
+- **Settings, Delete account.** On a phone the last step opened mostly above the screen, so you saw little more than Cancel. It now opens in the middle of the screen. A wrong password there is now explained at the top of the page; before, the page came back without a word.
+- **Two-factor sign-in.** An account without recovery codes got a server error when it entered a wrong code, and again on the Settings page. Sign-in now says the code did not work, and Settings says that no recovery codes are left.
+- **Google sign-in.** The messages after a refused Google sign-in are in your language, and the link to create an account shows only when that would help.
+- **Announcements.** A form that was refused keeps the app, the level, the dates and "publish now", and shows its error once. Changing an announcement without naming an app no longer turns it into one for all apps.
+- **Refusals in your language.** Messages about passwords, profile photos, two-factor codes, automatic sign-out, suspended accounts and the security check appeared in English whatever the language.
+- **Feedback.** Pictures between 2 and 5 MB are accepted on servers with PHP's standard limit of 2 MB. The form promised 5 MB, but PHP refused them first. The same goes for profile photos up to 6 MB.
+- **Home page.** The GitHub numbers load on a hub without a GitHub token. The hub asked for more in one go than GitHub allows without one, so numbers stayed empty or old. It now takes a few repositories an hour, and the total shows once all are in.
+- **Sign-up.** The weekly update of the list of throwaway e-mail addresses tries three times and logs why it failed. The last good list stays in use.
+- **Background jobs.** A job that was cut off by a crash or a restart runs again after a few minutes, two hours at most. It could stay blocked for a day, and the app checks with it.
+- **Settings, API keys: a new key can be revoked at once.** A key you just made appears in the list with its Revoke button right away. The page used to reload after ten seconds to show it, which could take the key away before you had copied it; now it stays until you close its box. Revoking no longer reloads the page either.
+- **Suspended and deleted accounts.** Every app now hears at once when the keys of an account stop working, also when an admin revokes them.
+- **FAQ.** The answer about the API gave an address that does not exist. It now shows the address of the LinkHop API.
+- **robots.txt.** On your own hub it names your own sitemap. It pointed search engines to the sitemap of hel.ink on every install.
+- **Dashboard.** On a window between 1100 and about 1255 pixels wide the boxes under My apps ran past the right edge and the page scrolled sideways. They now stay inside the page.
+- **Usage tiers.** The two boxes stuck out of their column on a wide screen. They now line up with the text.
+- **Dashboard, FileHop.** The card says that converting happens on your device. "Uploads: Never" was wrong once you use Save to PixelHop or Send.
+- **Settings, Two-factor.** Right after a new sign-up or a sign-in with Google, turning two-factor on now shows the confirmation and your recovery codes. You were sent to the code page instead and never saw them.
+- **Two-factor code page.** You can type a recovery code on a phone: the field no longer opens a number pad. Spaces in a code do not matter, and the page sends you on when two-factor was turned off in the meantime, where it used to fail.
+- **Sign-up.** A mistake in the form no longer counts as an account made. After three mistakes everybody on the same connection had to wait an hour. If your connection made too many accounts, the form keeps what you typed and says when to try again.
+- **Settings, sign-in list.** On a phone, a long IPv6 address no longer runs over the location next to it.
+- **Announcements.** A long web address in an announcement no longer makes the page scroll sideways.
+- **For app operators.** A silent sign-in check (prompt=none) for an account that has not confirmed its address answers login_required instead of showing a page.
+- **Password and email changes.** The window in which you change your password, email address or two-factor stays signed in. When LinkHop or BioHop runs beside the hub, it was signed out a moment later, and a sign-in made after signing out could end by itself.
+- **Sign in and sign-up.** The Show buttons beside the password fields can be reached with the keyboard.
+- **Self-hosting on a plain http address.** A hub at home that you open by its name or IP address over http shows its styles, and its menus work. The page asked for them over https, where nothing answered.
+- **Self-hosting, one database for several apps.** A suspension, a deletion or a sign-out reaches every app within seconds again. The hub, LinkHop and BioHop took jobs from the same queue, so one app often picked up a message it could not read. The hub has its own queue now ("hub", DB_QUEUE), and update.sh moves what was waiting. If your worker runs with --queue=default, change that to --queue=hub.
+- **Menu on a phone.** With a keyboard or a screen reader you stay inside the open menu, Escape closes it, and you are back on the button that opened it. A closed menu is skipped, and it no longer lies over the page while the page loads. The dialog that deletes your account holds the keyboard too.
+- **Settings and launcher.** Dates of sign-ins and activity are written in your language and in your timezone, and the lines of the activity log are translated. The date filter counts the days of your timezone.
+- **Announcements and home page.** Dates in Japanese, Chinese and the other languages have the order that language uses.
+- **All pages, colours.** Grey text, small coloured labels and links are darker in the light theme and lighter in the dark one, so they can be read everywhere. Some of them, such as the line above an announcement, were very faint.
+- **All pages, keyboard.** The element you are on with the Tab key has a solid line around it in every theme. It was a pale shadow that was hard to see.
+- **All pages, footer and language menu.** The small grey text is darker in the light theme, and voice control finds the language button by the letters it shows.
+- **Self-hosting, without captcha keys.** Sign-in and sign-up work on a hub that has no Cloudflare Turnstile keys: the new setting TURNSTILE_ENABLED=false goes without that check, the rate limits stay, and install.sh sets it when you give no keys. With the check on and no keys, the forms say what is missing. They used to refuse everybody without a word.
+- **Self-hosting, install.sh.** Run again, it keeps your address, port, database, mail server and keys, and it asks before it starts another database. It checks for the PHP extensions gd and intl before it begins, and the SQLite file is readable for its owner only. A password that begins with a single quote is saved as you typed it.
+- **Self-hosting on a plain http address, in production.** Links and styles stay on http when APP_URL begins with http.
+- **Home page, status page, help and the other pages that inform.** They answer while the database is down, also with the sessions and the cache in the database, which is the default. You stay signed in: the page only shows itself as to a guest until the database is back. Sign-in, feedback and announcements need the database.
+- **Help, FAQ, Contact and the menu on phones.** On a hub of your own they name your addresses, your mail addresses and the apps you have. They used to lead to the apps and the status page on hel.ink. The titles of the app guides are translated.
+- **Verify your e-mail.** The page names the address that sent the mail, also on a hub of your own.
+- **Two-factor codes.** A recovery code sent twice at the same moment opens one session.
+- **All pages, on phones.** Pages no longer scroll sideways, checked down to a width of 320 pixels in all nine languages: long button labels, names without a space and long titles of announcements break into a second line.
+- **Admin, Announcements.** The times you type for the start and the end count in your own timezone, and the form names it. They were read as UTC. An end in the past or before the start is refused.
+- **Settings.** A username that is refused stays in the field, next to the reason.
+- **Screen readers.** Settings, the page of an account in Admin, API documentation and the page after an account is deleted have headings in order and a main area, and the page that asks for your password again has a title.
+- **Colour sets Mist and Sand.** Labels on a coloured background can be read in the dark, and small links in Sand are a little darker.
+- **Self-hosting, update.sh and uninstall.sh.** When an update stops in the migrations, update.sh prints the commands that put the database back. It also finds the dump program of newer MariaDB packages. The SQLite file of an older install is no longer readable for other users of the computer. uninstall.sh --purge removes the copies of .env too and leaves the program's own files alone, so the folder can be installed again.
+- **Logo files, status.json and the other public files.** They no longer set a session cookie. A cache between the hub and a visitor may keep these files, and it could have given one visitor's cookie to the next.
+- **Self-hosting, uninstall.sh --purge.** It names every file and folder before it asks, and deletes only what the hub made itself. Files of your own next to them stay and are listed. It used to empty the backups and storage folders completely, and a DB_DATABASE that named a folder took that folder with it.
+- **Self-hosting, a disk that is not connected.** When the SQLite file is missing, update.sh stops and install.sh asks first. Both used to make an empty database in its place.
+- **Self-hosting, the scripts.** The commands they print can be copied when the folder has a space in its name, and install-family.sh finds apps in such a folder. start.sh and start-all.sh say so when an older copy still runs, where they used to start a second worker next to it. install-family.sh no longer picks a port that a program of another user, such as Docker, already has.
+- **Email addresses and formatted text.** The libraries that check email addresses and clean formatted text are updated. Faults in the old versions were reported on 28 December.
+- **Home page of a new hub.** A hub without apps no longer shows "0 apps", an empty list and a grey section about signing in to apps. A script error on that page is gone too.
+- **Dashboard, Account health.** The words of the × button no longer lie over the title when you point at it or reach it with the keyboard. The keyboard line in dialogs, on the × and around the first item of the sidebar is complete and clear.
+- **App pages.** The main button, the numbers and the last box on the page of each app have white text you can read: the colour of the app is darker there. The pages also open while the database is down, like the other pages that inform.
+- **install.sh, address in your network.** With an address such as http://hub.home.example:8000 the built-in server now answers other computers too. It listened on this computer only, so the address the installer printed did not open anywhere else. For an address that needs a proxy, install.sh now says so. self-hosting.md has a table of who can reach the server.
+- **Self-hosting, check against bots.** A line TURNSTILE_ENABLED= with nothing behind it counts as on. It switched the check off without a word, also with both keys set. Write false to go without it.
+- **Settings, Two-factor.** The code to turn it on may have a space, as your authenticator app shows it (123 456). Sign-in took it already.
+- **Admin, Accounts on a phone.** A long email address wraps. It pushed the whole list off the side of the screen, and on the page of one account long names in the activity did the same.
+- **Page titles.** Sign-in, sign-up, password reset, two-factor, email confirmation and the welcome page have a title of their own in the browser tab. All eight were called "HOP". The menu in the sidebar has a name for screen readers.
+- **A hub of your own.** The home page, About, Products and the page of each app name the addresses of your apps. They still named hel.ink/l/, hel.ink/b/, p.hel.ink and n.hel.ink.
+
 ## [1.7.0] - 2026-12-27 - A hub that lists only its own apps
 
 A new hub now walks its owner through the first steps, and a self-hosted hub no longer sends anyone to hel.ink.
@@ -259,4 +377,5 @@ The first stable release of the hub. Everything below existed before and from no
 
 - **Audit fixes.** Error pages follow the visitor's language and the language cookie works when sessions are shared between hosts.
 
-[Unreleased]: https://github.com/navi-crwn/HEL.ink/compare/v1.5.0...HEAD
+[Unreleased]: https://github.com/navi-crwn/HEL.ink/compare/v1.8.0...HEAD
+[1.8.0]: https://github.com/navi-crwn/HEL.ink/compare/v1.7.0...v1.8.0

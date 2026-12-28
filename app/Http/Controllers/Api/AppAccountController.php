@@ -3,22 +3,21 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Mail\WelcomeEmail;
 use App\Models\HopApp;
 use App\Models\LoginHistory;
 use App\Models\User;
+use App\Rules\AddressNotKept;
 use App\Rules\AllowedEmailDomain;
 use App\Support\HopSignature;
 use App\Support\Input;
 use App\Support\Legal;
 use App\Support\Username;
+use Hop\Safety\ClientAddress;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
@@ -60,14 +59,23 @@ class AppAccountController extends Controller
         $email = strtolower(trim(Input::text($request->json('email'))));
         $password = Input::text($request->json('password'));
         $ip = $this->visitorIp($request);
-        $emailKey = 'app-login:'.sha1($email);
-        $ipKey = 'app-login-ip:'.$ip;
+        $visitor = ClientAddress::group($ip);
+        // Per e-mail and visitor together: by e-mail alone, ten wrong passwords from anywhere would lock the owner out.
+        $emailKey = 'app-login:'.sha1($email.'|'.$visitor);
+        $ipKey = 'app-login-ip:'.$visitor;
+        // And 100 an hour for one e-mail from everywhere together, so many addresses cannot guess together. The place the
+        // owner last signed in from is not held to it.
+        $allKey = 'app-login-all:'.sha1($email);
         if (RateLimiter::tooManyAttempts($emailKey, 10) || ($ip !== '' && RateLimiter::tooManyAttempts($ipKey, 30))) {
             return response()->json(['error' => 'too_many_attempts'], 429);
         }
         $user = User::where('email', $email)->first();
+        if (RateLimiter::tooManyAttempts($allKey, 100) && ! ClientAddress::same($user?->last_login_ip, $ip)) {
+            return response()->json(['error' => 'too_many_attempts'], 429);
+        }
         if (! $user || ! $user->password || ! Hash::check($password, $user->password)) {
             RateLimiter::hit($emailKey, 15 * 60);
+            RateLimiter::hit($allKey, 3600);
             if ($ip !== '') {
                 RateLimiter::hit($ipKey, 15 * 60);
             }
@@ -75,6 +83,7 @@ class AppAccountController extends Controller
             return response()->json(['error' => 'bad_credentials'], 401);
         }
         RateLimiter::clear($emailKey);
+        $user->notePassword();
         if ($user->isSuspended()) {
             if ($ip !== '') {
                 $this->watch($ip, $user->id, $hopApp->name.' login attempt by suspended user: '.$user->email);
@@ -119,7 +128,7 @@ class AppAccountController extends Controller
         ];
         $v = Validator::make($data, [
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', new AllowedEmailDomain, 'unique:'.User::class],
+            'email' => ['required', 'string', 'email', 'max:255', new AllowedEmailDomain, 'unique:'.User::class, new AddressNotKept(__('An account with this email already exists. Sign in instead.'))],
             'password' => ['required', Rules\Password::defaults()],
             'tos_accepted' => ['accepted'],
             'terms_version' => $requiredVersion === null ? ['prohibited'] : ['required', 'in:'.$requiredVersion],
@@ -155,15 +164,8 @@ class AppAccountController extends Controller
 
             return $user;
         });
-        // SMTP can take seconds per message: send both after the response.
-        defer(function () use ($user) {
-            event(new Registered($user)); // sends the "confirm your email" message
-            try {
-                Mail::to($user->email)->send(new WelcomeEmail($user, false));
-            } catch (\Exception $e) {
-                Log::error('Failed to send welcome email', ['error' => $e->getMessage(), 'user_id' => $user->id]);
-            }
-        });
+        // SMTP can take seconds: send the "confirm your email" message after the response. The welcome mail follows when it is confirmed.
+        defer(fn () => event(new Registered($user)));
 
         $response = ['user' => $this->payload($user, $hopApp)];
         if ($terms = $this->termsPayload($user)) {
@@ -214,12 +216,15 @@ class AppAccountController extends Controller
     private function bannedIp(Request $request): ?JsonResponse
     {
         $ip = $this->visitorIp($request);
-        $ban = $ip === '' || ! Schema::hasTable('ip_bans') ? null : DB::table('ip_bans')->where('ip_address', $ip)->first();
-        if ($ban && ($ban->expires_at === null || now()->lessThanOrEqualTo($ban->expires_at))) {
-            return response()->json(['error' => 'banned'], 403);
+        if ($ip === '' || ! Schema::hasTable('ip_bans')) {
+            return null;
         }
+        // An IPv6 ban covers the /64 of the address in it; the same address can be written in more than one way.
+        $banned = DB::table('ip_bans')->where(fn ($q) => $q->where('ip_address', $ip)->orWhere('ip_address', ClientAddress::group($ip))->orWhere('ip_address', 'like', '%:%'))
+            ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>=', now()))
+            ->pluck('ip_address')->contains(fn ($address) => ClientAddress::same($address, $ip));
 
-        return null;
+        return $banned ? response()->json(['error' => 'banned'], 403) : null;
     }
 
     /** LinkHop's IP watchlist: count another attempt, or add the address. */

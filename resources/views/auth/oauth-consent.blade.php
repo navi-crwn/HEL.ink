@@ -1,4 +1,4 @@
-<x-guest-layout>
+<x-guest-layout :title="__('Accept the terms to continue').' · HOP'">
     <div class="mb-6">
         <h1 class="page-title">{{ __('Accept the terms to continue') }}</h1>
         <p class="mt-1 text-sm text-muted">{{ __('Before we can create your HOP ID with Google, please accept the HOP Terms of Service (version :version).', ['version' => $termsVersion]) }}</p>

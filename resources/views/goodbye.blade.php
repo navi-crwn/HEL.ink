@@ -12,7 +12,7 @@
 </head>
 <body class="bg-slate-50 dark:bg-slate-950">
     <div class="fixed top-4 right-4 z-50">
-        <button aria-label="Toggle theme" @click="darkMode = !darkMode" class="rounded-full bg-white dark:bg-slate-800 p-3 shadow-lg hover:shadow-xl transition-all border border-slate-200 dark:border-slate-700">
+        <button aria-label="{{ __('Toggle theme') }}" @click="darkMode = !darkMode" class="rounded-full bg-white dark:bg-slate-800 p-3 shadow-lg hover:shadow-xl transition-all border border-slate-200 dark:border-slate-700">
             <svg x-show="!darkMode" class="h-5 w-5 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
             </svg>
@@ -21,7 +21,7 @@
             </svg>
         </button>
     </div>
-    <div class="flex min-h-screen flex-col items-center justify-center px-4 py-8">
+    <main class="flex min-h-screen flex-col items-center justify-center px-4 py-8">
         <div class="w-full max-w-2xl space-y-8 text-center">
             <div class="flex flex-col items-center">
                 <img x-show="!darkMode" src="{{ route('brand.logo.dark') }}" alt="HEL.ink" class="h-20 w-20 rounded-full shadow-lg">
@@ -46,7 +46,7 @@
                     </div>
                 </div>
             </div>
-            <div class="space-y-3 pt-4 text-sm text-slate-500 dark:text-slate-400">
+            <div class="space-y-3 pt-4 text-sm text-slate-600 dark:text-slate-400">
                 <p>{{ __('If you deleted your account by mistake or changed your mind, you can create a new account anytime.') }}</p>
                 <p>{{ __('However, your previous data cannot be recovered.') }}</p>
             </div>
@@ -58,10 +58,10 @@
                     {{ __('Create your HOP ID') }}
                 </a>
             </div>
-            <div class="pt-8 text-xs text-slate-400">
+            <div class="pt-8 text-xs text-slate-600 dark:text-slate-400">
                 <p>{{ __('Thank you for using HOP. We hope to see you again someday.') }}</p>
             </div>
         </div>
-    </div>
+    </main>
 </body>
 </html>

@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Mail\WelcomeEmail;
 use App\Models\ActivityLog;
+use App\Models\EmailChange;
 use App\Models\User;
 use App\Services\AccountSessions;
+use App\Services\ApiKeys;
 use App\Services\LoginRecorder;
 use App\Services\NotificationService;
 use App\Support\AfterLogin;
@@ -19,8 +21,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Laravel\Socialite\Facades\Socialite;
 
@@ -74,10 +74,10 @@ class GoogleAuthController extends Controller
             'accept' => ['required', 'accepted'],
             'terms_version' => $requiredVersion === null ? ['prohibited'] : ['required', 'in:'.$requiredVersion],
         ], [
-            'accept.accepted' => 'Please accept the current terms.',
-            'accept.required' => 'Please accept the current terms.',
-            'terms_version.required' => 'Please accept the current terms.',
-            'terms_version.in' => 'Please accept the current terms.',
+            'accept.accepted' => __('Please accept the current terms.'),
+            'accept.required' => __('Please accept the current terms.'),
+            'terms_version.required' => __('Please accept the current terms.'),
+            'terms_version.in' => __('Please accept the current terms.'),
         ]);
         // One array key avoids Laravel session dot-notation collisions.
         $request->session()->put(self::CONSENT_KEY, [
@@ -122,7 +122,7 @@ class GoogleAuthController extends Controller
             // Accounts are matched by email, so only trust addresses Google has verified.
             $raw = (array) ($googleUser->user ?? []);
             if (! ($raw['email_verified'] ?? $raw['verified_email'] ?? false)) {
-                return redirect()->route('login')->with('error', 'Your Google email address is not verified.');
+                return $this->refuse('login', 'google_unverified', __('Your Google email address is not verified. Verify it at Google first, then try again.'));
             }
             // Two different ways to match, kept apart: the Google link and the address Google proved.
             $googleEmail = mb_strtolower(trim((string) $googleUser->email));
@@ -148,19 +148,20 @@ class GoogleAuthController extends Controller
                     // Found by the address Google proved, and the account has no link to this Google identity.
                     if ($user->hasVerifiedEmail() && $user->google_id) {
                         // Do not move a verified account to another Google account silently.
-                        return redirect()->route('login')->with('error', __('This email address is already linked to a different Google account. Sign in with your password, or reset it, instead.'));
+                        return $this->refuse('login', 'google_other_link', __('This email address is already linked to a different Google account. Sign in with your password, or reset it, instead.'));
                     }
                     if (! $user->hasVerifiedEmail()) {
                         // Google proves who owns the address, so whoever made this sign-up without proving it loses everything
                         // they could still use: password, sessions, remember-me cookies, API tokens, two-factor, any Google
-                        // link they added, pending reset links, and the apps' sessions.
+                        // link they added, pending reset links, and the apps' sessions. Two-factor stays on an account that had
+                        // a confirmed address before: it is the owner's, and the sign-in below asks for the code.
                         DB::transaction(function () use ($user, $googleUser, $gid) {
-                            $user->forceFill([
-                                'password' => Hash::make(Str::random(64)),
+                            $user->usePlaceholderPassword()->forceFill([
                                 'google_id' => $gid, 'avatar' => $googleUser->avatar,
+                            ] + ($user->provedAnAddress() ? [] : [
                                 'two_factor_secret' => null, 'two_factor_recovery_codes' => null, 'two_factor_confirmed_at' => null,
-                            ]);
-                            $user->apiTokens()->delete();
+                            ]));
+                            ApiKeys::revokeAll($user);
                             DB::table('password_reset_tokens')->where('email', $user->email)->delete();
                             AccountSessions::revoke($user);
                             $user->markEmailAsVerified();
@@ -176,7 +177,7 @@ class GoogleAuthController extends Controller
                     }
                 }
                 if ($user->isSuspended()) {
-                    return redirect()->route('suspended')->with('error', 'Your account has been suspended.');
+                    return $this->refuse('suspended', 'suspended', __('Your HOP ID is suspended, so you cannot sign in to HEL.ink or any HOP app right now.'));
                 }
                 Auth::login($user, true);
                 if ($user->hasTwoFactor()) {
@@ -186,11 +187,14 @@ class GoogleAuthController extends Controller
                 }
                 app(LoginRecorder::class)->record($user, request()->ip(), request()->userAgent(), 'google');
 
-                return redirect()->intended(AfterLogin::home($user))->with('success', 'Welcome back, '.$user->name.'!');
+                return redirect()->intended(AfterLogin::home($user))->with('success', __('Welcome back, :name!', ['name' => $user->name]));
             } else {
                 // A throwaway domain does not become an account because Google vouches for it.
                 if (EmailDomains::blocked($googleEmail)) {
-                    return redirect()->route('login')->with('error', __('This email address cannot be used. Please use another address.'));
+                    return $this->refuse('login', 'email_refused', __('This email address cannot be used. Please use another address.'));
+                }
+                if (EmailChange::keeps($googleEmail)) {
+                    return redirect()->route('login')->with('error', __('This address was on another HOP ID until a few days ago and is kept for it. Sign in with the new address of that account, or use the link we sent you to take the account back.'));
                 }
                 // New account. While a terms version is required, this branch
                 // only runs after an explicit, server-verified, single-use
@@ -199,17 +203,16 @@ class GoogleAuthController extends Controller
                 Legal::assertUsable($requiredVersion);
                 $acceptedVersion = $requiredVersion === null ? null : $this->consumeConsent();
                 if ($requiredVersion !== null && $acceptedVersion === null) {
-                    return redirect()->route('register')
-                        ->with('error', 'Please accept the terms before creating your account.');
+                    return $this->refuse('register', 'terms_required', __('Please accept the terms before creating your account.'));
                 }
                 $user = DB::transaction(function () use ($googleUser, $acceptedVersion): User {
-                    $user = User::create([
+                    $user = (new User)->fill([
                         'name' => $googleUser->name,
                         'email' => $googleUser->email,
                         'google_id' => $googleUser->id,
                         'avatar' => $googleUser->avatar,
-                        'password' => Hash::make('TEMPORARY_GOOGLE_OAUTH_NO_PASSWORD_'.Str::random(32)), // Temporary password
-                    ]);
+                    ])->usePlaceholderPassword();
+                    $user->save();
                     // Google already verified the address. email_verified_at is not
                     // mass assignable, so create() silently dropped it before.
                     $user->forceFill(['email_verified_at' => now(), 'username' => Username::suggest($user->name ?: $user->email, $user)])->save();
@@ -247,14 +250,19 @@ class GoogleAuthController extends Controller
                     return redirect()->intended(route('onboarding'));
                 }
 
-                return redirect()->route('onboarding')->with('success', 'Welcome to HOP'.', '.$user->name.'!');
+                return redirect()->route('onboarding')->with('success', __('Welcome to HOP, :name!', ['name' => $user->name]));
             }
         } catch (Exception $e) {
             \Log::error('Google OAuth Error: '.$e->getMessage());
 
-            return redirect()->route('login')
-                ->with('error', 'Unable to login with Google. You may not have registered yet. Please register first.');
+            return $this->refuse('login', 'google_failed', __('Signing in with Google did not work. Please try again. If you do not have an account yet, register first.'));
         }
+    }
+
+    /** Back to a page with a message for the person and a code for the page: pages decide by the code, the text is translated. */
+    private function refuse(string $route, string $code, string $message): RedirectResponse
+    {
+        return redirect()->route($route)->with(['error' => $message, 'error_code' => $code]);
     }
 
     /**

@@ -44,6 +44,7 @@ Your email address, username and password are better protected, and one API key 
 - **Settings, API keys: choose what a key may do.** A new key needs at least one permission. Leaving every box empty used to give the key all of them, which was easy to do by accident. Older keys without permissions still work in LinkHop.
 - **API limits.** The limit now belongs to your account instead of each key: 60 requests a minute and 600 an hour in each app, of which 30 a minute and 300 an hour may create, change or delete something. It was 100 an hour per key. The API page lists the limits and the headers that tell you what is left.
 - **Indonesian, German and Chinese.** All pages, messages and mails now address you the same informal way: "kamu", "du" and "你". Some of them were formal. The Indonesian privacy policy and terms stay formal throughout.
+- **Password mail and confirmation mail.** Both are in your language, including the line under the button and the footer. They were in English for everybody. A mail to an address that is not confirmed no longer shows the name somebody typed at sign-up.
 
 ### Fixed
 
@@ -73,6 +74,12 @@ Your email address, username and password are better protected, and one API key 
 - **Dashboard.** On a window between 1100 and about 1255 pixels wide the boxes under My apps ran past the right edge and the page scrolled sideways. They now stay inside the page.
 - **Usage tiers.** The two boxes stuck out of their column on a wide screen. They now line up with the text.
 - **Dashboard, FileHop.** The card says that converting happens on your device. "Uploads: Never" was wrong once you use Save to PixelHop or Send.
+- **Settings, Two-factor.** Right after a new sign-up or a sign-in with Google, turning two-factor on now shows the confirmation and your recovery codes. You were sent to the code page instead and never saw them.
+- **Two-factor code page.** You can type a recovery code on a phone: the field no longer opens a number pad. Spaces in a code do not matter, and the page sends you on when two-factor was turned off in the meantime, where it used to fail.
+- **Sign-up.** A mistake in the form no longer counts as an account made. After three mistakes everybody on the same connection had to wait an hour. If your connection made too many accounts, the form keeps what you typed and says when to try again.
+- **Settings, sign-in list.** On a phone, a long IPv6 address no longer runs over the location next to it.
+- **Announcements.** A long web address in an announcement no longer makes the page scroll sideways.
+- **For app operators.** A silent sign-in check (prompt=none) for an account that has not confirmed its address answers login_required instead of showing a page.
 
 ## [1.7.0] - 2026-12-27 - A hub that lists only its own apps
 

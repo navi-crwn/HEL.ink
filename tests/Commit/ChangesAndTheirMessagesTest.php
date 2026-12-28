@@ -287,7 +287,8 @@ test('a deletion that goes well is sent once, and a job that comes late sends no
         $jobs->each->handle();
         $jobs->each->handle();
     } elseif ($queue !== 'sync') {
-        $this->artisan('queue:work', ['--stop-when-empty' => true, '--sleep' => 0])->assertSuccessful();
+        // The worker stops above 128 MB, and this process holds the whole test run.
+        $this->artisan('queue:work', ['--stop-when-empty' => true, '--sleep' => 0, '--memory' => 2048])->assertSuccessful();
     }
     expect($this->sent)->toEqualCanonicalizing(['purge link.example.test', 'purge bio.example.test', 'account.deleted', 'api_tokens.revoked'])
         ->and(UndeliveredEvent::count())->toBe(0)->and(Storage::disk('public')->allFiles())->toBe([])->and(Storage::disk('local')->allFiles())->toBe([]);

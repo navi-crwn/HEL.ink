@@ -8,7 +8,7 @@ use App\Support\Seo;
 use Illuminate\Http\Response;
 
 /**
- * sitemap.xml: the pages of the public host (hel.ink), each once, with its language alternates.
+ * sitemap.xml and robots.txt. The sitemap lists the pages of the public host (hel.ink), each once, with its language alternates.
  * The URLs are built from hop.public_url, so the file is the same on the hub host and never lists it.
  */
 class SitemapController extends Controller
@@ -43,5 +43,11 @@ class SitemapController extends Controller
         }
 
         return response($xml.'</urlset>'."\n", 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
+    }
+
+    /** robots.txt: the rules in resources/robots.txt and the address of this hub's own sitemap. There must be no public/robots.txt: the web server would send that file instead. */
+    public function robots(): Response
+    {
+        return response(file_get_contents(resource_path('robots.txt'))."\nSitemap: ".Seo::url('sitemap.xml')."\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
     }
 }

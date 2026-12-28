@@ -3,7 +3,7 @@
 use App\Models\User;
 use Hop\Ui\Locales;
 
-/* NoteHop and PayHop have no export: every place that speaks of exporting or deleting has to say so. */
+/* PayHop has no export: every place that speaks of exporting or deleting has to say so. NoteHop's is in My notes. */
 
 beforeEach(function () {
     foreach (['linkhop', 'biohop', 'pixelhop', 'notehop', 'filehop', 'payhop'] as $slug) {
@@ -16,17 +16,17 @@ beforeEach(function () {
 test('the export tab and the delete section name the apps without an export', function () {
     $html = $this->withoutVite()->actingAs($this->user)->withSession(['2fa_verified' => true])->get(route('settings'))->assertOk()->getContent();
 
-    expect(substr_count($html, 'There is no export yet for NoteHop, PayHop.'))->toBe(2)   // the section and the last step
-        ->and(substr_count($html, 'No export yet'))->toBe(2)
+    expect(substr_count($html, 'There is no export yet for PayHop.'))->toBe(2)   // the section and the last step
+        ->and(substr_count($html, 'No export yet'))->toBe(1)
         ->and(substr_count($html, 'Nothing to export'))->toBe(1)   // FileHop stores no files
-        ->and($html)->toContain('NoteHop has no export yet')->toContain('PayHop has no export yet')
-        ->not->toContain('there is nothing NoteHop could export');
+        ->and($html)->toContain('https://notehop.example.com/dashboard')->toContain('unlock your vault and press Export')->toContain('PayHop has no export yet')
+        ->not->toContain('NoteHop has no export');
 });
 
 test('an app that is not on this hub is not named', function () {
     config()->set('hop.apps.payhop.enabled', false);
     $this->withoutVite()->actingAs($this->user)->withSession(['2fa_verified' => true])->get(route('settings'))->assertOk()
-        ->assertSee('There is no export yet for NoteHop.')->assertDontSee('PayHop has no export yet');
+        ->assertDontSee('There is no export yet for')->assertDontSee('PayHop has no export yet');
 });
 
 test('the last step of deleting an account opens on the screen, outside the glass card', function () {
@@ -43,8 +43,9 @@ test('a wrong password in the last step is explained, and the account stays', fu
 
 test('the JSON file says what is not in it', function () {
     $json = json_decode($this->actingAs($this->user)->withSession(['2fa_verified' => true])->post(route('settings.export.account'))->assertOk()->streamedContent(), true);
-    expect(array_keys($json['not_included']))->toEqualCanonicalizing(['notehop', 'payhop'])
-        ->and(array_keys($json['app_exports']))->not->toContain('notehop')->not->toContain('payhop');
+    expect(array_keys($json['not_included']))->toBe(['payhop'])
+        ->and($json['app_exports']['notehop'])->toBe('https://notehop.example.com/dashboard')
+        ->and(array_keys($json['app_exports']))->not->toContain('payhop');
 });
 
 test('no public page promises a complete archive', function () {

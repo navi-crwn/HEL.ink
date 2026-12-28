@@ -28,9 +28,10 @@
             </div>
             <ol class="space-y-3 ps-5 list-decimal text-xs leading-relaxed text-slate-600 dark:text-slate-400">
                 <li><strong>{{ __('Account Registration:') }}</strong> {{ __('Sign up once at :host/register using your email address or Google Sign-In. You only need one account for the entire family.', ['host' => $hubHost]) }}</li>
-                <li><strong>{{ __('Security & Two-Factor Authentication (2FA):') }}</strong> {{ __('Enable two-factor authentication in your HOP ID Settings under Security. Scan the QR code with an authenticator app (e.g. Aegis, 1Password, Google Authenticator) and save your emergency recovery codes in a safe place.') }}</li>
+                <li><strong>{{ __('Security & Two-Factor Authentication (2FA):') }}</strong> {{ __('Enable two-factor authentication in your HOP ID Settings under Two-factor. Scan the QR code with an authenticator app (e.g. Aegis, 1Password, Google Authenticator) and save your emergency recovery codes in a safe place.') }}</li>
                 <li><strong>{{ __('Opening Member Apps:') }}</strong> {{ __('From the central Launcher at :host/dashboard, click on any member app to sign in seamlessly without re-entering your credentials.', ['host' => $hubHost]) }}</li>
-                <li><strong>{{ __('Data Backup & Deletion:') }}</strong> {{ __('In Settings, "Export data" gives you your account data as JSON. NoteHop and PayHop have no export yet. If you wish to leave, "Delete account" removes your data from every connected app.') }}</li>
+                <li><strong>{{ __('Changing Your Email:') }}</strong> {{ __('The new address has to confirm the change. Your old address gets a link that stops the change, and that takes the account back for 7 days after it.') }}</li>
+                <li><strong>{{ __('Data Backup & Deletion:') }}</strong> {{ __('In Settings, "Export data" gives you your account data as JSON and links to the exports of the apps. PayHop has no export yet. If you wish to leave, "Delete account" removes your data from every connected app.') }}</li>
             </ol>
         </div>
 
@@ -44,7 +45,7 @@
                 </div>
                 <ul class="space-y-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
                     <li>&bull; <strong>{{ __('Shortening Links:') }}</strong> {{ __('Enter a destination URL, pick an optional custom slug, and click Shorten. Your short link is immediately live at hel.ink/l/{slug}.') }}</li>
-                    <li>&bull; <strong>{{ __('QR Codes:') }}</strong> {{ __('Every short link automatically generates high-resolution QR codes downloadable in SVG, PNG, and WebP format.') }}</li>
+                    <li>&bull; <strong>{{ __('QR Codes:') }}</strong> {{ __('Every short link automatically generates high-resolution QR codes downloadable in SVG, PNG or JPG format.') }}</li>
                     <li>&bull; <strong>{{ __('Password Protection:') }}</strong> {{ __('Add a passcode to any link to require visitors to enter the passphrase before being redirected.') }}</li>
                     <li>&bull; <strong>{{ __('Reporting Abuse:') }}</strong> {{ __('If you encounter a suspicious or malicious short link, click the "Report abuse" button on the error page or visit link.hel.ink/report-abuse.') }}</li>
                 </ul>
@@ -62,7 +63,7 @@
                 <ul class="space-y-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
                     <li>&bull; <strong>{{ __('Claiming Your Page:') }}</strong> {{ __('Choose your username at hel.ink/b/{yourname}. You can edit your bio page at bio.hel.ink.') }}</li>
                     <li>&bull; <strong>{{ __('Adding Blocks:') }}</strong> {{ __('Add link cards, social media links, embedded audio/video players, map locations, and contact cards in any order with drag-and-drop reordering.') }}</li>
-                    <li>&bull; <strong>{{ __('Selecting Themes:') }}</strong> {{ __('Choose from over 20 pre-built responsive themes in the editor, or customize backgrounds, button borders, and typography.') }}</li>
+                    <li>&bull; <strong>{{ __('Selecting Themes:') }}</strong> {{ __('Choose one of 17 ready-made themes in the editor, or set the background, button style and font yourself.') }}</li>
                     <li>&bull; <strong>{{ __('Gated Content:') }}</strong> {{ __('Enable an 18+ content disclaimer or a passcode protection gate in page settings for private or mature portfolios.') }}</li>
                 </ul>
                 <div class="pt-2 border-t border-slate-200/60 dark:border-white/10">
@@ -78,8 +79,8 @@
                 </div>
                 <ul class="space-y-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
                     <li>&bull; <strong>{{ __('Uploading Files:') }}</strong> {{ __('Drag and drop images, short video clips, or PDF documents into pixel.hel.ink to receive instant shareable links at p.hel.ink/{slug}.') }}</li>
-                    <li>&bull; <strong>{{ __('Metadata Sanitization:') }}</strong> {{ __('PixelHop automatically strips GPS location coordinates and camera details from images to protect your privacy.') }}</li>
-                    <li>&bull; <strong>{{ __('In-Browser Studio:') }}</strong> {{ __('Crop, resize, compress, and apply filters to uploaded images directly in your browser without desktop software.') }}</li>
+                    <li>&bull; <strong>{{ __('Metadata Sanitization:') }}</strong> {{ __('PixelHop automatically strips GPS location coordinates and camera details from JPEG, PNG and WebP photos and from videos. GIFs and the document properties of a PDF stay as they are.') }}</li>
+                    <li>&bull; <strong>{{ __('In-Browser Studio:') }}</strong> {{ __('Crop, resize, compress, convert, adjust, blur or watermark an uploaded image in your browser.') }}</li>
                     <li>&bull; <strong>{{ __('Desktop ShareX:') }}</strong> {{ __('Download your custom .sxcu config file in PixelHop settings to enable one-click screenshot uploads directly from your desktop.') }}</li>
                 </ul>
                 <div class="pt-2 border-t border-slate-200/60 dark:border-white/10">
@@ -96,8 +97,8 @@
                 <ul class="space-y-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
                     <li>&bull; <strong>{{ __('Writing Encrypted Notes:') }}</strong> {{ __('Type your note at note.hel.ink. Your browser encrypts the content with AES-GCM before it leaves your machine.') }}</li>
                     <li>&bull; <strong>{{ __('Sharing Secret Links:') }}</strong> {{ __('Copy the generated link (n.hel.ink/{slug}#k=...). The decryption key is embedded in the hash fragment and is never sent to the server.') }}</li>
-                    <li>&bull; <strong>{{ __('Self-Destruct Timers:') }}</strong> {{ __('Select "Burn after reading" for one-time viewing, or set an automatic expiration countdown (1 hour to 30 days).') }}</li>
-                    <li>&bull; <strong>{{ __('Key Responsibility:') }}</strong> {{ __('Because the server cannot decrypt your note, lost keys cannot be recovered or reset by anyone.') }}</li>
+                    <li>&bull; <strong>{{ __('Self-Destruct Timers:') }}</strong> {{ __('Let a note delete itself after 1, 3 or 10 openings, or after a time from 10 minutes to 30 days.') }}</li>
+                    <li>&bull; <strong>{{ __('Key Responsibility:') }}</strong> {{ __('Nobody can make a new key for you. If you were signed in and saved the note to your account, open My notes, unlock your vault, and the note opens from there. Otherwise an encrypted note stays closed. A basic note has no such key: you only need its link.') }}</li>
                 </ul>
                 <div class="pt-2 border-t border-slate-200/60 dark:border-white/10">
                     <a href="https://note.hel.ink/faq" class="text-xs font-semibold text-emerald-600 underline hover:text-emerald-700 dark:text-emerald-400">{{ __('Open NoteHop Help') }} &rarr;</a>
@@ -112,7 +113,7 @@
                 </div>
                 <ul class="space-y-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
                     <li>&bull; <strong>{{ __('Converting Files:') }}</strong> {{ __('Drop files on file.hel.ink, pick a format on each card, press Convert and download the result. Up to 50 files at a time.') }}</li>
-                    <li>&bull; <strong>{{ __('Private by Design:') }}</strong> {{ __('Files are converted inside your browser tab and never uploaded, so FileHop works even for documents you would not hand to a website.') }}</li>
+                    <li>&bull; <strong>{{ __('Private by Design:') }}</strong> {{ __('Files are converted inside your browser tab and are not uploaded. A file leaves your device only when you send it yourself: with Send to another device, or with Save to PixelHop.') }}</li>
                     <li>&bull; <strong>{{ __('PDF Tools:') }}</strong> {{ __('Merge several PDFs, split one into pages, rotate it, pick pages, or turn pages into PNG or JPEG images.') }}</li>
                     <li>&bull; <strong>{{ __('Hostile Files:') }}</strong> {{ __('Archives are measured before they are unpacked, so zip bombs and paths that point outside the archive are refused.') }}</li>
                 </ul>

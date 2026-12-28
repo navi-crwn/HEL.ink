@@ -17,7 +17,7 @@
                 <ul class="mt-3 list-disc space-y-1 ps-5 text-sm text-slate-700 dark:text-white/80">
                     <li>{{ __('Permanent links, bio pages, images and notes') }}</li>
                     <li>{{ __('Analytics, folders, tags, QR codes') }}</li>
-                    <li>{{ __('API keys with scopes, up to :max per account', ['max' => \Hop\Auth\ApiLimits::get('max_keys')]) }}</li>
+                    <li>{{ __('API keys for LinkHop and PixelHop, with scopes, up to :max per account', ['max' => \Hop\Auth\ApiLimits::get('max_keys')]) }}</li>
                     <li>{{ __('Fair-use limits per app; see each app\'s help page') }}</li>
                 </ul>
             </div>

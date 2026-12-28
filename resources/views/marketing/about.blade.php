@@ -13,7 +13,7 @@
             </span>
             <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl dark:text-white">{{ __('About HOP') }}</h1>
             <p class="text-lg leading-relaxed {{ $muted }}">
-                {!! __('<strong>HOP</strong> is a small, independent family of privacy-first web services. They share one account, your <strong>HOP ID</strong>, one database, and one home at <strong>HEL.ink</strong>.', ['hub' => 'hel.ink']) !!}
+                {!! __('<strong>HOP</strong> is a small, independent family of privacy-first web services. They share one account, your <strong>HOP ID</strong>, and one home at <strong>HEL.ink</strong>.', ['hub' => 'hel.ink']) !!}
             </p>
         </div>
 
@@ -40,7 +40,7 @@
                 </div>
             </div>
             <p class="mt-4 text-sm leading-relaxed {{ $muted }}">
-                {{ __('One free sign-in connects you to LinkHop, BioHop, PixelHop, NoteHop, FileHop, and PayHop. You can sign in with your email and password, or use Google Sign-In. You can enable two-factor authentication (TOTP) in settings, export all your account data at any time, or delete your account with immediate cascading removal across every app. When you log out, chained logout terminates active sessions across the entire family.') }}
+                {{ __('One free sign-in connects you to LinkHop, BioHop, PixelHop, NoteHop, FileHop, and PayHop. You can sign in with your email and password, or use Google Sign-In. You can enable two-factor authentication (TOTP) in settings, download your account data at any time, or delete your account, which removes your data from every app. When you sign out, the hub tells every app to end your session.') }}
             </p>
         </div>
 

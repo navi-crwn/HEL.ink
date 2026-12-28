@@ -487,7 +487,7 @@
                             <div class="glass-inset flex flex-wrap items-center justify-between gap-3 rounded-xl p-4">
                                 <div>
                                     <h4 class="font-medium text-ink">{{ $app->name }}</h4>
-                                    <p class="mt-1 text-sm text-muted">{{ __($app->tagline) }}</p>
+                                    <p class="mt-1 text-sm text-muted">{{ __(config('hop.export_notes.'.$app->slug) ?? $app->tagline) }}</p>
                                 </div>
                                 <a href="{{ $app->exportUrl() }}" class="btn-soft btn-sm">{{ __('Export in :app', ['app' => $app->name]) }}</a>
                             </div>

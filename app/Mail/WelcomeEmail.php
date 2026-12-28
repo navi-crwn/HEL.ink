@@ -3,57 +3,31 @@
 namespace App\Mail;
 
 use App\Models\User;
+use App\Support\HopApps;
+use Hop\Ui\Locales;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
-use Illuminate\Mail\Mailables\Attachment;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
 
+/** Sent once to a new account, in its language: what the account opens and how to protect it. */
 class WelcomeEmail extends Mailable
 {
     use Queueable, SerializesModels;
 
-    public User $user;
-
-    public bool $isGoogleUser;
-
-    /**
-     * Create a new message instance.
-     */
-    public function __construct(User $user, bool $isGoogleUser = false)
+    public function __construct(public User $user, public bool $isGoogleUser = false)
     {
-        $this->user = $user;
-        $this->isGoogleUser = $isGoogleUser;
+        $this->locale(Locales::resolve($user->locale) ?? app()->getLocale());
     }
 
-    /**
-     * Get the message envelope.
-     */
     public function envelope(): Envelope
     {
-        return new Envelope(
-            subject: 'Welcome to '.config('app.name').' - Your Account is Ready! 🎉',
-        );
+        return new Envelope(subject: __('Your :app account is ready', ['app' => config('app.name')]));
     }
 
-    /**
-     * Get the message content definition.
-     */
     public function content(): Content
     {
-        return new Content(
-            view: 'emails.welcome',
-        );
-    }
-
-    /**
-     * Get the attachments for the message.
-     *
-     * @return array<int, Attachment>
-     */
-    public function attachments(): array
-    {
-        return [];
+        return new Content(view: 'emails.welcome', with: ['apps' => collect(HopApps::all())->pluck('name')->implode(', ')]);
     }
 }

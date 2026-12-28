@@ -30,5 +30,3 @@ Disallow: /two-factor
 Disallow: /health/
 Disallow: /sanctum/
 Disallow: /_debugbar/
-
-Sitemap: https://hel.ink/sitemap.xml

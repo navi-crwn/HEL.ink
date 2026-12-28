@@ -22,8 +22,8 @@
         {{-- Nothing alarming for people while no check has run; the owner's setup card says what to do. --}}
         @if ($apps !== [] && ($summary['state'] !== 'unknown' || $setup))
             <p class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-muted" role="status">
-                <span class="inline-block h-2 w-2 shrink-0 rounded-full {{ $tone }}" aria-hidden="true"></span>
                 <span>
+                    <span class="mr-1 inline-block h-2 w-2 rounded-full align-middle {{ $tone }}" aria-hidden="true"></span>
                     @if ($summary['state'] === 'ok')
                         {{ trans_choice('{1} :count app running, all normal|[2,*] :count apps running, all normal', $summary['up'], ['count' => $summary['up']]) }}
                     @elseif ($summary['state'] === 'problem')
@@ -98,7 +98,7 @@
                     <h2 id="setup-title" class="section-title">{{ __('Set up your hub') }}</h2>
                     <p class="mt-0.5 text-sm text-muted">{{ $setup['has_apps'] ? __('A few steps are left before people can use your hub.') : __('Your hub is running. Next, choose the apps it offers.') }}</p>
                 </div>
-                <a href="{{ \App\Support\HubNav::adminAppsUrl() }}" class="btn-primary btn-sm h-auto min-h-8 max-w-full shrink whitespace-normal py-1.5 text-center leading-tight" data-setup-apps>{{ __('Go to Admin → Apps') }}</a>
+                <a href="{{ \App\Support\HubNav::adminAppsUrl() }}" class="btn-primary btn-sm" data-setup-apps>{{ __('Go to Admin → Apps') }}</a>
             </div>
             <ol class="mt-4 grid gap-2 sm:grid-cols-2">
                 @foreach ($setup['steps'] as $i => $step)

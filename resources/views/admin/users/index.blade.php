@@ -78,7 +78,7 @@
             <li class="glass rounded-2xl p-3">
                 <div class="flex items-start justify-between gap-2">
                     <div class="min-w-0">
-                        <a href="{{ route('admin.users.show', $u) }}" class="font-medium text-ink hover:underline">{{ $u->name }}</a>
+                        <a href="{{ route('admin.users.show', $u) }}" class="font-medium text-ink [overflow-wrap:anywhere] hover:underline">{{ $u->name }}</a>
                         <p class="truncate text-xs text-muted">{{ $u->email }}{{ $u->username ? ' · @'.$u->username : '' }}</p>
                     </div>
                     {!! $statusChip($u) !!}
@@ -100,7 +100,7 @@
             <tbody class="divide-glass">
                 @forelse ($users as $u)
                     <tr>
-                        <td class="px-4 py-3"><a href="{{ route('admin.users.show', $u) }}" class="font-medium text-ink hover:underline">{{ $u->name }}</a><br><span class="text-xs text-muted">{{ $u->email }}{{ $u->username ? ' · @'.$u->username : '' }}</span></td>
+                        <td class="px-4 py-3"><a href="{{ route('admin.users.show', $u) }}" class="font-medium text-ink [overflow-wrap:anywhere] hover:underline">{{ $u->name }}</a><br><span class="text-xs text-muted">{{ $u->email }}{{ $u->username ? ' · @'.$u->username : '' }}</span></td>
                         <td class="px-4 py-3 text-xs text-muted">{{ \App\Support\HubNav::roles($u) ?: '—' }}</td>
                         <td class="px-4 py-3">{!! $statusChip($u) !!}</td>
                         <td class="px-4 py-3">{!! $twoFactor($u) !!}</td>

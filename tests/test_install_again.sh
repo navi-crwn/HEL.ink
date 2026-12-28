@@ -21,7 +21,7 @@ esac'
   cp "$root/install.sh" "$root/.env.example" "$tmp/app/"; : >"$tmp/app/artisan"
 }
 inst() { rc=0; (cd "$tmp/app" && env -i HOME="$tmp" PATH="$tmp/bin:$PATH" PHP_BIN=php NO_FAMILY=1 bash ./install.sh --yes --no-star "$@" </dev/null) >"$tmp/log" 2>&1 || rc=$?; }
-has() { grep -qxF "$1" "$tmp/app/.env"; }
+has() { grep -qxF "$1" "$tmp/app/.env" && [ "$(grep -c "^${1%%=*}=" "$tmp/app/.env")" = 1 ]; }   # and no second line that says something else
 all() { [ "$rc" = 0 ] || { echo 0; return; }; for l in "$@"; do has "$l" || { echo "missing: $l" >>"$tmp/log"; echo 0; return; }; done; echo 1; }
 mode() { stat -c %a "$1" 2>/dev/null || stat -f %Lp "$1"; }
 

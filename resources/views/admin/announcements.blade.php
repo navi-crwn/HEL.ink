@@ -18,7 +18,7 @@
         @forelse ($announcements as $a)
             <div class="flex flex-wrap items-center gap-3 px-5 py-3">
                 <span class="chip-blue">{{ $a->app_slug ? (\App\Support\HopApps::find($a->app_slug)?->name ?? ucfirst($a->app_slug)) : __('All apps') }}</span>
-                <a href="{{ route('announcements.show', $a) }}" class="font-medium text-ink hover:underline">{{ $a->title }}</a>
+                <a href="{{ route('announcements.show', $a) }}" class="min-w-0 max-w-full break-words font-medium text-ink hover:underline">{{ $a->title }}</a>
                 <span class="text-xs text-muted">{{ __(ucfirst($a->level)) }} · {{ $a->isLive() ? __('Live') : ($a->published_at ? ($a->published_at->isFuture() ? __('Scheduled') : __('Ended')) : __('Draft')) }}{{ $a->published_at ? ' · '.\Hop\Ui\Format::date($a->published_at->copy()->timezone($tz), true) : '' }}</span>
                 <div class="ml-auto flex gap-2">
                     @unless ($a->published_at)

@@ -921,6 +921,7 @@
     "Export in :app": "Export in :app",
     "Nothing to export": "Nothing to export",
     "No export yet": "No export yet",
+    "Your account was not deleted.": "Your account was not deleted.",
     "There is no export yet for :apps. What you keep there is gone after this, so copy it yourself first.": "There is no export yet for :apps. What you keep there is gone after this, so copy it yourself first.",
     "NoteHop has no export yet, so your notes are not in any of these files. Copy the ones you want to keep yourself.": "NoteHop has no export yet, so your notes are not in any of these files. Copy the ones you want to keep yourself.",
     "FileHop stores no files: everything is converted in your browser.": "FileHop stores no files: everything is converted in your browser.",

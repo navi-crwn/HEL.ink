@@ -921,6 +921,7 @@
     "Export in :app": ":app でエクスポート",
     "Nothing to export": "エクスポートするものはありません",
     "No export yet": "エクスポート未対応",
+    "Your account was not deleted.": "アカウントは削除されていません。",
     "There is no export yet for :apps. What you keep there is gone after this, so copy it yourself first.": ":apps にはまだエクスポートがありません。そこに保存しているものはこの操作で消えるため、先にご自身でコピーしてください。",
     "NoteHop has no export yet, so your notes are not in any of these files. Copy the ones you want to keep yourself.": "NoteHop にはまだエクスポートがないため、ノートはこれらのファイルに含まれません。残したいノートはご自身でコピーしてください。",
     "FileHop stores no files: everything is converted in your browser.": "FileHop はファイルを保存しません。すべてブラウザ内で変換されます。",

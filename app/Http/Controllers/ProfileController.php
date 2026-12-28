@@ -139,7 +139,7 @@ class ProfileController extends Controller
         // Always require password for all users
         $request->validateWithBag('userDeletion', [
             'password' => ['bail', 'required', 'string', 'current_password'],
-        ]);
+        ], array_fill_keys(['password.required', 'password.string', 'password.current_password'], __('The password is not correct. If you signed up with Google and never set a password, use "Forgot your password" first.')));
         try {
             // Sign out first: logout() cycles the remember token with save(), which would re-insert a deleted row.
             Auth::logout();

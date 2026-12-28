@@ -921,6 +921,7 @@
     "Export in :app": "在 :app 中导出",
     "Nothing to export": "无可导出内容",
     "No export yet": "暂无导出",
+    "Your account was not deleted.": "你的账户没有被删除。",
     "There is no export yet for :apps. What you keep there is gone after this, so copy it yourself first.": ":apps 目前没有导出功能。你保存在那里的内容会在此之后消失，请先自行复制。",
     "NoteHop has no export yet, so your notes are not in any of these files. Copy the ones you want to keep yourself.": "NoteHop 目前没有导出功能，因此你的笔记不在这些文件中。请自行复制想保留的笔记。",
     "FileHop stores no files: everything is converted in your browser.": "FileHop 不存储文件：一切都在你的浏览器中转换。",

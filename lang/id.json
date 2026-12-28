@@ -921,6 +921,7 @@
     "Export in :app": "Ekspor di :app",
     "Nothing to export": "Tidak ada yang diekspor",
     "No export yet": "Belum ada ekspor",
+    "Your account was not deleted.": "Akun Anda tidak dihapus.",
     "There is no export yet for :apps. What you keep there is gone after this, so copy it yourself first.": "Belum ada ekspor untuk :apps. Yang Anda simpan di sana hilang setelah ini, jadi salin sendiri dulu.",
     "NoteHop has no export yet, so your notes are not in any of these files. Copy the ones you want to keep yourself.": "NoteHop belum punya ekspor, jadi catatan Anda tidak ada di berkas mana pun di sini. Salin sendiri catatan yang ingin Anda simpan.",
     "FileHop stores no files: everything is converted in your browser.": "FileHop tidak menyimpan berkas: semuanya dikonversi di browsermu.",

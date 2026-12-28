@@ -21,6 +21,7 @@ All notable changes to HEL.ink (the HOP hub and HOP ID) are listed here, written
 
 - **Account changes in the apps.** A profile change or suspension that reaches an app late now carries the account as it is at that moment. An old message could bring back an old name, or lock someone out whose suspension was already lifted.
 - **Account deletion.** The hub now names every file of your bio pages to BioHop, also the cover, the preview picture, the favicon, gallery pictures, audio and PDF files. Those could stay behind when BioHop was not reachable at that moment.
+- **Settings, Delete account.** On a phone the last step opened mostly above the screen, so you saw little more than Cancel. It now opens in the middle of the screen. A wrong password there is now explained at the top of the page; before, the page came back without a word.
 - **Two-factor sign-in.** An account without recovery codes got a server error when it entered a wrong code, and again on the Settings page. Sign-in now says the code did not work, and Settings says that no recovery codes are left.
 - **Google sign-in.** The messages after a refused Google sign-in are in your language, and the link to create an account shows only when that would help.
 - **Announcements.** A form that was refused keeps the app, the level, the dates and "publish now", and shows its error once. Changing an announcement without naming an app no longer turns it into one for all apps.

@@ -921,6 +921,7 @@
     "Export in :app": "Экспорт в :app",
     "Nothing to export": "Нечего экспортировать",
     "No export yet": "Экспорта пока нет",
+    "Your account was not deleted.": "Ваш аккаунт не удалён.",
     "There is no export yet for :apps. What you keep there is gone after this, so copy it yourself first.": "Для :apps экспорта пока нет. Всё, что вы там храните, после этого исчезнет, поэтому сначала скопируйте это сами.",
     "NoteHop has no export yet, so your notes are not in any of these files. Copy the ones you want to keep yourself.": "В NoteHop пока нет экспорта, поэтому ваших заметок нет ни в одном из этих файлов. Скопируйте сами те, что хотите сохранить.",
     "FileHop stores no files: everything is converted in your browser.": "FileHop не хранит файлы: всё конвертируется в вашем браузере.",

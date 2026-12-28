@@ -29,6 +29,18 @@ test('an app that is not on this hub is not named', function () {
         ->assertSee('There is no export yet for NoteHop.')->assertDontSee('PayHop has no export yet');
 });
 
+test('the last step of deleting an account opens on the screen, outside the glass card', function () {
+    $html = $this->withoutVite()->actingAs($this->user)->withSession(['2fa_verified' => true])->get(route('settings'))->assertOk()->getContent();
+    expect($html)->toMatch('#<template x-teleport="body">\s*<div x-show="showModal"#');
+});
+
+test('a wrong password in the last step is explained, and the account stays', function () {
+    $this->withoutVite()->withUnencryptedCookie('hop_lang', 'de')->actingAs($this->user)->withSession(['2fa_verified' => true])->from(route('settings'))->followingRedirects()
+        ->delete(route('profile.destroy'), ['password' => 'wrong'])->assertOk()
+        ->assertSee('Dein Konto wurde nicht gelöscht.')->assertSee('Das Passwort ist nicht korrekt.');
+    expect($this->user->fresh())->not->toBeNull();
+});
+
 test('the JSON file says what is not in it', function () {
     $json = json_decode($this->actingAs($this->user)->withSession(['2fa_verified' => true])->post(route('settings.export.account'))->assertOk()->streamedContent(), true);
     expect(array_keys($json['not_included']))->toEqualCanonicalizing(['notehop', 'payhop'])

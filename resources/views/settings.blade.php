@@ -88,6 +88,9 @@
         </nav>
         <div class="min-w-0 space-y-4">
             <x-flash />
+            @error('password', 'userDeletion')
+                <div class="glass rounded-2xl border-rose-400/40 px-4 py-3 text-sm text-rose-700 dark:text-rose-300" role="alert"><strong>{{ __('Your account was not deleted.') }}</strong> {{ $message }}</div>
+            @enderror
             <div class="glass rounded-2xl">
                 <div x-show="tab === 'account'" class="divide-glass">
                     @if ($u->isSuperAdmin())
@@ -279,6 +282,8 @@
                             <div class="flex items-start md:col-span-2">
                                 <button type="button" @click="showModal = true; $nextTick(() => startCountdown())" class="btn-danger-outline">{{ __('Delete my account') }}</button>
                             </div>
+                            {{-- In <body>: the glass card around this section would otherwise be the frame of "fixed", and on a phone the dialog opened above the screen. --}}
+                            <template x-teleport="body">
                             <div x-show="showModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-xs" @click.self="showModal = false; password = ''" @keydown.escape.window="showModal = false; password = ''">
                                 <div class="glass-strong w-full max-w-sm rounded-2xl p-5" role="dialog" aria-modal="true" aria-labelledby="delete-account-title">
                                     <h3 id="delete-account-title" class="text-base font-semibold text-rose-600 dark:text-rose-400">{{ __('Delete account') }}</h3>
@@ -304,6 +309,7 @@
                                     </form>
                                 </div>
                             </div>
+                            </template>
                         </section>
                     @endunless
                     @endif

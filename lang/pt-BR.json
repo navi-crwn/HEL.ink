@@ -921,6 +921,7 @@
     "Export in :app": "Exportar no :app",
     "Nothing to export": "Nada para exportar",
     "No export yet": "Ainda sem exportação",
+    "Your account was not deleted.": "Sua conta não foi excluída.",
     "There is no export yet for :apps. What you keep there is gone after this, so copy it yourself first.": "Ainda não há exportação para :apps. O que você guarda ali some depois disso, então copie você mesmo antes.",
     "NoteHop has no export yet, so your notes are not in any of these files. Copy the ones you want to keep yourself.": "O NoteHop ainda não tem exportação, então suas notas não estão em nenhum destes arquivos. Copie você mesmo as que quiser guardar.",
     "FileHop stores no files: everything is converted in your browser.": "O FileHop não guarda arquivos: tudo é convertido no seu navegador.",

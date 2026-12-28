@@ -27,7 +27,7 @@ if [ -z "${PHP_BIN:-}" ]; then if have php8.3; then PHP_BIN=php8.3; else PHP_BIN
 # composer_run ARGS...: composer under PHP_BIN (a phar or a script with a php shebang); other launchers run as they are.
 composer_run() {
   local c; c="$(command -v composer)" || return 127
-  if head -n 1 "$c" 2>/dev/null | grep -q php; then "$PHP_BIN" "$c" "$@"; else "$c" "$@"; fi
+  if head -n 1 "$c" 2>/dev/null | grep php >/dev/null; then "$PHP_BIN" "$c" "$@"; else "$c" "$@"; fi
 }
 
 YES=0; DRY=0; STAR=ask; INTERACTIVE=0
@@ -83,7 +83,7 @@ confirm() {
 }
 # proceed "Question": like confirm (default no), but --yes means yes. For steps the person asked for by name.
 proceed() { [ "$YES" = 1 ] && return 0; confirm "$1" n; }
-rand_hex() { if have openssl; then openssl rand -hex "$1"; else LC_ALL=C tr -dc 'a-f0-9' </dev/urandom | head -c $(( $1 * 2 )); fi; }
+rand_hex() { if have openssl; then openssl rand -hex "$1"; else od -An -N"$1" -tx1 /dev/urandom | tr -d ' \n'; fi; }
 
 # set_env FILE KEY VALUE: replace "KEY=" or "#KEY=", or append. The new content is written to a
 # temporary file next to FILE (same owner and mode, never wider than FILE) and renamed over it, so
@@ -106,21 +106,23 @@ set_env() {
 # get_env FILE KEY: the value, without the quotes and escapes set_env adds.
 get_env() {
   [ -f "$1" ] || return 0
-  local raw; raw="$(sed -n "s/^$2=//p" "$1" 2>/dev/null | head -1)"
+  local raw; raw="$(sed -n "s/^$2=//p" "$1" 2>/dev/null | sed -n 1p)"
   case "$raw" in \"*\") raw="${raw#\"}"; raw="${raw%\"}"; raw="$(printf '%s' "$raw" | sed 's/\\\([\\"$]\)/\1/g')" ;; esac
   printf '%s\n' "$raw"
 }
 # A path in a line that is printed for copying: quoted, so that a space in it does not cut it in two.
 q() { printf '%q' "$1"; }
 
+# In a pipe the last command reads to the end (no grep -q, no head): under pipefail a reader that stops early can make the
+# whole line fail. Knock first: without root, lsof does not see the program of another user, such as Docker's.
 port_free() {
+  if (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; then return 1; fi
   if have lsof; then ! lsof -nP -iTCP:"$1" -sTCP:LISTEN >/dev/null 2>&1
-  elif have ss; then ! ss -ltn "sport = :$1" 2>/dev/null | grep -q LISTEN
-  else ! (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; fi
+  elif have ss; then ! ss -ltn "sport = :$1" 2>/dev/null | grep LISTEN >/dev/null; fi
 }
 free_port() { local p="$1"; while ! port_free "$p"; do p=$((p + 1)); done; echo "$p"; }
 disk_free_mb() { df -Pm "${1:-.}" 2>/dev/null | awk 'NR==2{print $4}'; }
-version_ge() { [ "$(printf '%s\n%s\n' "$2" "$1" | sort -V | head -1)" = "$2" ]; }  # version_ge HAVE NEED
+version_ge() { [ "$(printf '%s\n%s\n' "$2" "$1" | sort -V | sed -n 1p)" = "$2" ]; }  # version_ge HAVE NEED
 open_url() { if have open; then open "$1" >/dev/null 2>&1 || true; elif have xdg-open; then xdg-open "$1" >/dev/null 2>&1 || true; else say "   $1"; fi; }
 
 # After a good install: one question, never silent, never repeated, nothing sent anywhere.
@@ -208,7 +210,7 @@ if have "$PHP_BIN"; then
   MISSING=''
   MODS="$("$PHP_BIN" -m 2>/dev/null)"
   # what composer.lock asks for (InstallScriptsTest compares the two)
-  for e in mbstring openssl pdo tokenizer xml ctype fileinfo curl dom gd intl iconv; do printf '%s\n' "$MODS" | grep -qi "^$e\$" || MISSING="$MISSING $e"; done
+  for e in mbstring openssl pdo tokenizer xml ctype fileinfo curl dom gd intl iconv; do printf '%s\n' "$MODS" | grep -i "^$e\$" >/dev/null || MISSING="$MISSING $e"; done
   [ -n "$MISSING" ] && need "PHP extensions missing:$MISSING" "Debian/Ubuntu: sudo apt install php-mbstring php-xml php-curl php-gd php-intl php-sqlite3 php-mysql   ·   macOS (brew) has them"
 else
   need "PHP is not installed" "macOS: brew install php   ·   Debian/Ubuntu: sudo apt install php-cli php-mbstring php-xml php-curl php-gd php-intl php-sqlite3"
@@ -233,7 +235,7 @@ OLD_URL=''; OLD_PUBLIC=''; OLD_PORT=''; OLD_DB=''
 if [ -f "$DIR/.env" ]; then
   old() { get_env "$DIR/.env" "$1"; }
   OLD_URL="$(old APP_URL)"; OLD_URL="${OLD_URL%/}"; OLD_PUBLIC="$(old HUB_PUBLIC_URL)"; OLD_PUBLIC="${OLD_PUBLIC%/}"
-  if [ -f "$DIR/start.sh" ]; then OLD_PORT="$(sed -n 's/.* serve .*--port=\([0-9]*\).*/\1/p' "$DIR/start.sh" | head -1)"; fi
+  if [ -f "$DIR/start.sh" ]; then OLD_PORT="$(sed -n 's/.* serve .*--port=\([0-9]*\).*/\1/p' "$DIR/start.sh" | sed -n 1p)"; fi
   [ -n "$OLD_PORT" ] || OLD_PORT="$(printf '%s' "$OLD_URL" | sed -nE 's#^http://(localhost|127\.0\.0\.1):([0-9]+)$#\2#p')"
   PORT="${PORT:-$OLD_PORT}"; NAME="${NAME:-$(old APP_NAME)}"; ADMIN="${ADMIN:-$(old SUPERADMIN_EMAIL)}"; HUB_SECRET="${HUB_SECRET:-$(old HOP_SSO_SECRET)}"
   if [ -z "$MAIL_HOST" ] && [ "$(old MAIL_MAILER)" = smtp ]; then
@@ -274,7 +276,7 @@ if [ -z "${NO_HUB_QUESTION:-}" ]; then
 
 fi
 choose DB "Database?" sqlite sqlite mysql
-if [ "$DRY" = 0 ] && ! printf '%s\n' "$MODS" | grep -qix "pdo_$DB"; then
+if [ "$DRY" = 0 ] && ! printf '%s\n' "$MODS" | grep -ix "pdo_$DB" >/dev/null; then
   if [ "$DB" = mysql ]; then DBPKG=php-mysql; else DBPKG=php-sqlite3; fi
   die "PHP cannot open a $DB database yet: the extension pdo_$DB is missing. Debian/Ubuntu: sudo apt install $DBPKG. Then run this again."
 fi

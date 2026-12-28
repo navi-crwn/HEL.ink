@@ -20,7 +20,7 @@ KEEP_DAYS="${HOP_BACKUP_KEEP_DAYS:-14}"
 case "$KEEP_DAYS" in ''|*[!0-9]*) echo "backup: HOP_BACKUP_KEEP_DAYS must be a number" >&2; exit 2 ;; esac
 
 get_env() {
-  local raw; raw="$(sed -n "s/^$1=//p" .env | head -1)"
+  local raw; raw="$(sed -n "s/^$1=//p" .env | sed -n 1p)"
   case "$raw" in \"*\") raw="${raw#\"}"; raw="${raw%\"}"; raw="$(printf '%s' "$raw" | sed 's/\\\([\\"$]\)/\1/g')" ;; esac
   printf '%s\n' "$raw"
 }
@@ -56,7 +56,7 @@ case "$(get_env DB_CONNECTION)" in
     printf '[client]\nuser=%s\npassword=%s\nhost=%s\nport=%s\n' "$(cnf_q "$(get_env DB_USERNAME)")" "$(cnf_q "$(get_env DB_PASSWORD)")" "$(cnf_q "$(get_env DB_HOST)")" "$(get_env DB_PORT)" >"$CNF"
     OUT="$DIR/hub-db-$TS.sql"
     mysqldump --defaults-extra-file="$CNF" --single-transaction --quick --routines "$DBN" >"$OUT" || { rm -f "$OUT"; echo "backup: mysqldump failed" >&2; exit 1; }
-    [ -s "$OUT" ] && tail -n 1 "$OUT" | grep -q 'Dump completed' || { rm -f "$OUT"; echo "backup: the dump is empty or incomplete" >&2; exit 1; }
+    [ -s "$OUT" ] && tail -n 1 "$OUT" | grep 'Dump completed' >/dev/null || { rm -f "$OUT"; echo "backup: the dump is empty or incomplete" >&2; exit 1; }
     chmod 600 "$OUT"
     ;;
   *) echo "backup: unsupported DB_CONNECTION '$(get_env DB_CONNECTION)'" >&2; exit 1 ;;

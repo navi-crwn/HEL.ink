@@ -107,7 +107,8 @@ Your email address, username and password are better protected, and one API key 
 - **Logo files, status.json and the other public files.** They no longer set a session cookie. A cache between the hub and a visitor may keep these files, and it could have given one visitor's cookie to the next.
 - **Self-hosting, uninstall.sh --purge.** It names every file and folder before it asks, and deletes only what the hub made itself. Files of your own next to them stay and are listed. It used to empty the backups and storage folders completely, and a DB_DATABASE that named a folder took that folder with it.
 - **Self-hosting, a disk that is not connected.** When the SQLite file is missing, update.sh stops and install.sh asks first. Both used to make an empty database in its place.
-- **Self-hosting, the scripts.** The commands they print can be copied when the folder has a space in its name, and install-family.sh finds apps in such a folder. start.sh and start-all.sh say so when an older copy still runs, where they used to start a second worker next to it.
+- **Self-hosting, the scripts.** The commands they print can be copied when the folder has a space in its name, and install-family.sh finds apps in such a folder. start.sh and start-all.sh say so when an older copy still runs, where they used to start a second worker next to it. install-family.sh no longer picks a port that a program of another user, such as Docker, already has.
+- **Email addresses and formatted text.** The libraries that check email addresses and clean formatted text are updated. Faults in the old versions were reported on 28 December.
 
 ## [1.7.0] - 2026-12-27 - A hub that lists only its own apps
 

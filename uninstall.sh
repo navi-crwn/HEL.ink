@@ -25,7 +25,7 @@ if [ -z "${PHP_BIN:-}" ]; then if have php8.3; then PHP_BIN=php8.3; else PHP_BIN
 # composer_run ARGS...: composer under PHP_BIN (a phar or a script with a php shebang); other launchers run as they are.
 composer_run() {
   local c; c="$(command -v composer)" || return 127
-  if head -n 1 "$c" 2>/dev/null | grep -q php; then "$PHP_BIN" "$c" "$@"; else "$c" "$@"; fi
+  if head -n 1 "$c" 2>/dev/null | grep php >/dev/null; then "$PHP_BIN" "$c" "$@"; else "$c" "$@"; fi
 }
 
 YES=0; DRY=0; STAR=ask; INTERACTIVE=0
@@ -81,7 +81,7 @@ confirm() {
 }
 # proceed "Question": like confirm (default no), but --yes means yes. For steps the person asked for by name.
 proceed() { [ "$YES" = 1 ] && return 0; confirm "$1" n; }
-rand_hex() { if have openssl; then openssl rand -hex "$1"; else LC_ALL=C tr -dc 'a-f0-9' </dev/urandom | head -c $(( $1 * 2 )); fi; }
+rand_hex() { if have openssl; then openssl rand -hex "$1"; else od -An -N"$1" -tx1 /dev/urandom | tr -d ' \n'; fi; }
 
 # set_env FILE KEY VALUE: replace "KEY=" or "#KEY=", or append. The new content is written to a
 # temporary file next to FILE (same owner and mode, never wider than FILE) and renamed over it, so
@@ -104,21 +104,23 @@ set_env() {
 # get_env FILE KEY: the value, without the quotes and escapes set_env adds.
 get_env() {
   [ -f "$1" ] || return 0
-  local raw; raw="$(sed -n "s/^$2=//p" "$1" 2>/dev/null | head -1)"
+  local raw; raw="$(sed -n "s/^$2=//p" "$1" 2>/dev/null | sed -n 1p)"
   case "$raw" in \"*\") raw="${raw#\"}"; raw="${raw%\"}"; raw="$(printf '%s' "$raw" | sed 's/\\\([\\"$]\)/\1/g')" ;; esac
   printf '%s\n' "$raw"
 }
 # A path in a line that is printed for copying: quoted, so that a space in it does not cut it in two.
 q() { printf '%q' "$1"; }
 
+# In a pipe the last command reads to the end (no grep -q, no head): under pipefail a reader that stops early can make the
+# whole line fail. Knock first: without root, lsof does not see the program of another user, such as Docker's.
 port_free() {
+  if (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; then return 1; fi
   if have lsof; then ! lsof -nP -iTCP:"$1" -sTCP:LISTEN >/dev/null 2>&1
-  elif have ss; then ! ss -ltn "sport = :$1" 2>/dev/null | grep -q LISTEN
-  else ! (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; fi
+  elif have ss; then ! ss -ltn "sport = :$1" 2>/dev/null | grep LISTEN >/dev/null; fi
 }
 free_port() { local p="$1"; while ! port_free "$p"; do p=$((p + 1)); done; echo "$p"; }
 disk_free_mb() { df -Pm "${1:-.}" 2>/dev/null | awk 'NR==2{print $4}'; }
-version_ge() { [ "$(printf '%s\n%s\n' "$2" "$1" | sort -V | head -1)" = "$2" ]; }  # version_ge HAVE NEED
+version_ge() { [ "$(printf '%s\n%s\n' "$2" "$1" | sort -V | sed -n 1p)" = "$2" ]; }  # version_ge HAVE NEED
 open_url() { if have open; then open "$1" >/dev/null 2>&1 || true; elif have xdg-open; then xdg-open "$1" >/dev/null 2>&1 || true; else say "   $1"; fi; }
 
 # After a good install: one question, never silent, never repeated, nothing sent anywhere.
@@ -222,7 +224,7 @@ if [ "$PURGE" = 1 ]; then
 else
   say "  Will keep:       .env  database  uploads  logs  (run with --purge to remove them too)"
 fi
-PORT="$(sed -n 's/.* serve .*--port=\([0-9]*\).*/\1/p' start.sh 2>/dev/null | head -1 || true)"
+PORT="$(sed -n 's/.* serve .*--port=\([0-9]*\).*/\1/p' start.sh 2>/dev/null | sed -n 1p || true)"
 if [ -n "$PORT" ] && ! port_free "$PORT"; then warn "Something answers on port $PORT, probably HEL.ink. Stop it first (Ctrl+C in its window, or stop its service)."; fi
 if [ "$IS_HUB" = 1 ]; then warn "This is the hub. The other HOP apps sign in through it: they stop working without it."; fi
 if [ "$IS_HUB" = 1 ] && [ -f family.list ] && grep -qvE '^[[:space:]]*(#|$|hub )' family.list; then

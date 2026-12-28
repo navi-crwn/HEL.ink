@@ -131,12 +131,23 @@ final class FamilyStory
                 'host' => parse_url($url, PHP_URL_HOST),
                 'mark' => $app['icons']['mark']['url'],
                 'color' => $app['color'] ?? '#6366f1',
+                'ground' => self::underWhite($app['color'] ?? '#6366f1'),
                 'repo' => $app['repo'] ?? null,
                 'screenshot' => '/images/apps/'.$slug.'.webp',
             ];
         }
 
         return $out;
+    }
+
+    /** The colour of an app as the ground of white text: the same hue, no lighter than 4.5:1 allows. */
+    public static function underWhite(string $hex): string
+    {
+        $light = array_map(fn (string $c) => ($v = hexdec($c) / 255) <= 0.04045 ? $v / 12.92 : (($v + 0.055) / 1.055) ** 2.4, str_split(ltrim($hex, '#'), 2));
+        $scale = min(1, 0.175 / (0.2126 * $light[0] + 0.7152 * $light[1] + 0.0722 * $light[2] ?: 1));
+        $dark = array_map(fn (float $v) => ($v *= $scale) <= 0.0031308 ? $v * 12.92 : 1.055 * $v ** (1 / 2.4) - 0.055, $light);
+
+        return '#'.implode('', array_map(fn (float $v) => sprintf('%02x', (int) round($v * 255)), $dark));
     }
 
     /** @return array<string, mixed>|null */

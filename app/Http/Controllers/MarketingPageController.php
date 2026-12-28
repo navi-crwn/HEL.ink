@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Services\Watchdog;
 use App\Support\FamilyStory;
+use Illuminate\Database\QueryException;
 
 class MarketingPageController extends Controller
 {
@@ -72,7 +73,14 @@ class MarketingPageController extends Controller
     {
         $story = FamilyStory::find($app);
         abort_unless($story, 404);
+        // The page does not need the database: without it the line about the status says "Not checked".
+        try {
+            $status = $watchdog->summary()[$app] ?? null;
+        } catch (QueryException $e) {
+            report($e);
+            $status = null;
+        }
 
-        return view('marketing.app', ['app' => $story, 'slug' => $app, 'status' => $watchdog->summary()[$app] ?? null]);
+        return view('marketing.app', ['app' => $story, 'slug' => $app, 'status' => $status]);
     }
 }

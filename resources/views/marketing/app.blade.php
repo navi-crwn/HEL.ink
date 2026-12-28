@@ -14,7 +14,7 @@
             <p class="max-w-2xl text-lg leading-relaxed {{ $muted }}">{{ $app['story'] }}</p>
 
             <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
-                <a href="{{ hop_app_url($slug, $app['url']) }}" class="inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white shadow-md transition hover:opacity-90" style="background-color: {{ $app['color'] }}">
+                <a href="{{ hop_app_url($slug, $app['url']) }}" class="inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white shadow-md transition hover:brightness-90" style="background-color: {{ $app['ground'] }}">
                     {{ $app['cta'] }} &rarr;
                 </a>
                 {{-- Only these apps have a features page of their own (FileHop and PayHop answer 404 or the home shell there). --}}
@@ -77,7 +77,7 @@
         <div class="hop-bento mt-8">
             @foreach ($app['features'] as $idx => $feature)
                 <div class="flex items-start gap-4" data-spot>
-                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-white font-bold text-sm shadow-sm" style="background-color: {{ $app['color'] }}">
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-white font-bold text-sm shadow-sm" style="background-color: {{ $app['ground'] }}">
                         0{{ $idx + 1 }}
                     </span>
                     <div>
@@ -132,9 +132,9 @@
 
     {{-- Final CTA --}}
     <section class="mx-auto max-w-5xl px-4 pb-16 pt-6 sm:px-6">
-        <div class="rounded-3xl p-8 sm:p-12 text-white shadow-xl" style="background: linear-gradient(135deg, {{ $app['color'] }}dd, #0f172a)">
+        <div class="rounded-3xl p-8 sm:p-12 text-white shadow-xl" style="background: linear-gradient(135deg, {{ $app['ground'] }}, #0f172a)">
             <h2 class="text-3xl font-extrabold tracking-tight sm:text-4xl">{{ __('Get started with :app today', ['app' => $app['name']]) }}</h2>
-            <p class="mt-3 max-w-xl text-sm text-white/80 leading-relaxed">
+            <p class="mt-3 max-w-xl text-sm leading-relaxed">
                 {{ __('Free forever. One HOP ID connects you to every app in the HOP family with zero setup fees or third-party tracking.') }}
             </p>
             <div class="mt-6 flex flex-wrap gap-3">

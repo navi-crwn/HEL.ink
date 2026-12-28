@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Jobs\SendHopEvent;
 use App\Models\ActivityLog;
+use App\Models\HopAudit;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\ApiKeys;
@@ -53,7 +54,8 @@ class AdminUserController extends Controller
         if ($user->isOwner() || $user->is($request->user()) || $this->outranks($user, $request->user())) {
             return back()->withErrors(['user' => __('This account cannot be suspended.')]);
         }
-        Suspension::suspend($user);
+        $ended = Suspension::suspend($user);
+        self::audit($request->user(), $user, 'suspend', $ended);
         ActivityLog::log('suspended', 'User', $user->id, 'Suspended by '.$request->user()->email);
 
         return back()->with('status', __(':email is suspended. Its sessions and API keys are ended, and the apps are told to end theirs.', ['email' => $user->email]));
@@ -65,9 +67,21 @@ class AdminUserController extends Controller
             return back()->withErrors(['user' => __('Only the owner can reinstate an account that holds a role.')]);
         }
         Suspension::activate($user);
+        self::audit($request->user(), $user, 'activate');
         ActivityLog::log('activated', 'User', $user->id, 'Reinstated by '.$request->user()->email);
 
         return back()->with('status', __(':email is active again.', ['email' => $user->email]));
+    }
+
+    /**
+     * The log the signed API reads too: an app that restores one of its findings may lift what its scan did, never what an
+     * admin decided (HopAccountController::activate).
+     *
+     * @param  array<string, int>  $params
+     */
+    private static function audit(User $admin, User $user, string $action, array $params = []): void
+    {
+        HopAudit::create(['actor' => mb_substr($admin->id.':'.$admin->username, 0, 64), 'app_slug' => 'hub', 'action' => $action, 'target_type' => 'user', 'target_id' => (string) $user->id, 'params' => $params]);
     }
 
     public function role(Request $request, User $user): RedirectResponse

@@ -103,7 +103,8 @@ return [
             'sort_order' => 60,
         ],
     ],
-    // Apps that may suspend an account by themselves (POST /api/hop/accounts/suspend): the ones with an abuse scan.
+    // Apps that may suspend an account by themselves (POST /api/hop/accounts/suspend) and lift that again
+    // (POST /api/hop/accounts/activate): the ones with an abuse scan.
     // Comma-separated slugs in HOP_SUSPEND_APPS; empty turns it off.
     'suspend_apps' => array_values(array_filter(array_map('trim', explode(',', (string) env('HOP_SUSPEND_APPS', 'linkhop,biohop'))))),
     // What an app uses the key for that it made for itself, shown beside it in Settings (English, translated on render).

@@ -4,6 +4,8 @@ All notable changes to HEL.ink (the HOP hub and HOP ID) are listed here, written
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-29 - Safer accounts, your own time zone, and pages that stay up
+
 Your email address, username and password are better protected, and one API key can now work for LinkHop and PixelHop.
 
 ### Added
@@ -375,4 +377,5 @@ The first stable release of the hub. Everything below existed before and from no
 
 - **Audit fixes.** Error pages follow the visitor's language and the language cookie works when sessions are shared between hosts.
 
-[Unreleased]: https://github.com/navi-crwn/HEL.ink/compare/v1.5.0...HEAD
+[Unreleased]: https://github.com/navi-crwn/HEL.ink/compare/v1.8.0...HEAD
+[1.8.0]: https://github.com/navi-crwn/HEL.ink/compare/v1.7.0...v1.8.0

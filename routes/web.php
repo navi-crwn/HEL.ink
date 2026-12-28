@@ -7,6 +7,7 @@ use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\ApiTokenController;
 use App\Http\Controllers\BrandAssetController;
 use App\Http\Controllers\ChangelogController;
+use App\Http\Controllers\EmailChangeController;
 use App\Http\Controllers\FeedbackController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LauncherController;
@@ -105,6 +106,11 @@ Route::domain(config('hop.hub_host'))->group(function () use ($marketing) {
         Route::post('/feedback', [FeedbackController::class, 'store'])->middleware('throttle:60,1,feedback')->name('feedback.store');
         Route::get('/feedback/sent', [FeedbackController::class, 'sent'])->name('feedback.sent');
     });
+    // The link in the mail to the old address: no sign-in, a page with one button (mail filters open links by themselves).
+    Route::middleware(NoIndex::class)->group(function () {
+        Route::get('/email-change/{change}/undo', [EmailChangeController::class, 'showUndo'])->whereNumber('change')->middleware('throttle:20,1,email-undo')->name('email-change.undo');
+        Route::post('/email-change/{change}/undo', [EmailChangeController::class, 'undo'])->whereNumber('change')->middleware('throttle:10,1,email-undo-do')->name('email-change.undo.do');
+    });
     Route::get('/csrf-token', fn () => response()->json(['token' => csrf_token()])->header('Cache-Control', 'no-store, private'))
         ->middleware('throttle:30,1,csrf-token')->name('csrf.token');
 
@@ -119,6 +125,10 @@ Route::domain(config('hop.hub_host'))->group(function () use ($marketing) {
         Route::get('/dashboard', LauncherController::class)->name('dashboard');
         Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
         Route::patch('/profile', [ProfileController::class, 'update'])->middleware('throttle:6,1,profile-write')->name('profile.update');
+        // A new address waits for the link we mail there (see EmailChanges); this link works only signed in to the account.
+        Route::get('/email-change/{change}/confirm', [EmailChangeController::class, 'confirm'])->whereNumber('change')->middleware('throttle:10,1,email-change')->name('email-change.confirm');
+        Route::post('/email-change/resend', [EmailChangeController::class, 'resend'])->middleware('throttle:6,1,email-change-resend')->name('email-change.resend');
+        Route::delete('/email-change', [EmailChangeController::class, 'drop'])->name('email-change.drop');
         Route::get('/profile/username-check', [ProfileController::class, 'usernameCheck'])->middleware('throttle:60,1,username-check')->name('profile.username-check');
         Route::post('/profile/avatar', [ProfileController::class, 'storeAvatar'])->middleware('throttle:20,1,avatar')->name('profile.avatar');
         Route::delete('/profile/avatar', [ProfileController::class, 'destroyAvatar'])->name('profile.avatar.destroy');

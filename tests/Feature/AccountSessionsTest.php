@@ -3,10 +3,12 @@
 use App\Jobs\SendHopEvent;
 use App\Models\ActivityLog;
 use App\Models\ApiToken;
+use App\Models\EmailChange;
 use App\Models\HopApp;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\AccountSessions;
+use App\Services\EmailChanges;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -179,6 +181,8 @@ test('changing the e-mail address ends the other sessions', function () {
 
     $this->actingAs($user)->withSession(['2fa_verified' => true])->patch('/profile', ['name' => $user->name, 'email' => 'after@example.com', 'username' => $user->username, 'current_password' => 'password'])
         ->assertSessionHasNoErrors();
+    expect(sessionCount($user))->toBe(1);
+    EmailChanges::confirm(EmailChange::sole());
 
     expect($user->fresh()->email)->toBe('after@example.com')
         ->and(sessionCount($user))->toBe(0);

@@ -2,9 +2,11 @@
 
 use App\Mail\EmailChangedNotice;
 use App\Models\ApiToken;
+use App\Models\EmailChange;
 use App\Models\HopApp;
 use App\Models\Role;
 use App\Models\User;
+use App\Services\EmailChanges;
 use Hop\Ui\Locales;
 use Illuminate\Support\Defer\DeferredCallbackCollection;
 use Illuminate\Support\Facades\Crypt;
@@ -221,8 +223,11 @@ test('(5) changing the e-mail needs the current password, drops the Google link,
 
     $this->actingAs($user)->withSession(['2fa_verified' => true])->patch('/profile', $base + ['current_password' => 'right-password-1'])->assertSessionHasNoErrors();
 
+    app(DeferredCallbackCollection::class)->invoke();
+    Mail::assertSent(EmailChangedNotice::class, fn ($m) => $m->hasTo('before@example.com') && ! $m->done);
+    expect($user->fresh()->google_id)->toBe('G-OLD')->and(EmailChanges::confirm(EmailChange::sole()))->toBeTrue();
     $user = $user->fresh();
-    expect($user->email)->toBe('after@example.com')->and($user->google_id)->toBeNull()->and($user->hasVerifiedEmail())->toBeFalse()
+    expect($user->email)->toBe('after@example.com')->and($user->google_id)->toBeNull()->and($user->hasVerifiedEmail())->toBeTrue()
         ->and(DB::table('sessions')->where('user_id', $user->id)->count())->toBe(0);
     app(DeferredCallbackCollection::class)->invoke();
     Mail::assertSent(EmailChangedNotice::class, fn ($m) => $m->hasTo('before@example.com') && $m->maskedEmail === 'a•••@e•••.com');
@@ -296,10 +301,13 @@ test('(R2-3) the notice masks the new address and is written in the account\'s l
     expect(EmailChangedNotice::mask('jane@example.com'))->toBe('j•••@e•••.com')
         ->and(EmailChangedNotice::mask('x@mail.example.co.uk'))->toBe('x•••@m•••.uk');
 
-    $html = (new EmailChangedNotice('Jan', 'jan.new@beispiel.de', 'de'))->render();
+    $jan = User::factory()->create(['name' => 'Jan']);
+    $change = EmailChange::create(['user_id' => $jan->id, 'old_email' => $jan->email, 'new_email' => 'jan.new@beispiel.de', 'expires_at' => now()->addDay()]);
+    $change->update(['confirmed_at' => now()]);
+    $html = (new EmailChangedNotice($change, 'de'))->render();
     expect($html)->toContain('Hallo Jan,')->toContain('j•••@b•••.de')->not->toContain('jan.new@beispiel.de');
     foreach (Locales::codes() as $code) {
-        $mail = new EmailChangedNotice('Jan', 'jan.new@beispiel.de', $code);
+        $mail = new EmailChangedNotice($change, $code);
         if ($code !== 'en') {
             expect($mail->render())->not->toContain('The email address of your')->not->toContain('If this was you');
         }

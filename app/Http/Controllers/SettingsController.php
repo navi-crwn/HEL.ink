@@ -2,11 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ApiToken;
+use App\Models\EmailChange;
 use App\Models\FeedbackReport;
 use App\Models\LoginHistory;
+use App\Models\UsernameHistory;
 use App\Support\HopApps;
 use App\Support\Input;
 use App\Support\Reminders;
+use App\Support\Username;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -57,6 +61,10 @@ class SettingsController extends Controller
             'activityTypes' => $activityTypes,
             'activityType' => $activityType,
             'apps' => HopApps::all(),
+            'emailChange' => EmailChange::waitingFor($user),
+            'usernameChangesLeft' => Username::changesLeft($user),
+            'usernameBlocked' => Username::tooManyChanges($user),
+            'workingApiKeys' => ApiToken::working($user->id),
         ]);
     }
 
@@ -82,6 +90,10 @@ class SettingsController extends Controller
         $data = [
             'exported_at' => now()->toIso8601String(),
             'account' => $user->only(['username', 'name', 'email', 'bio', 'website', 'location', 'locale', 'timezone', 'show_owner', 'created_at', 'email_verified_at', 'last_login_at']),
+            // An address change that waits, or that the old address can still undo.
+            'email_changes' => EmailChange::where('user_id', $user->id)->orderBy('id')->get(['old_email', 'new_email', 'created_at', 'expires_at', 'confirmed_at']),
+            // Names this account left; other people cannot take them for hop.username_hold_days.
+            'earlier_usernames' => UsernameHistory::where('user_id', $user->id)->orderBy('id')->get(['username', 'released_at']),
             'roles' => $user->roleNames(),
             'login_history' => $user->loginHistories()->latest('logged_in_at')->get(['kind', 'logged_in_at', 'ip_address', 'country', 'city', 'device', 'browser', 'provider']),
             'activity_log' => $user->activityLogs()->latest()->get(['created_at', 'action', 'model', 'description']),

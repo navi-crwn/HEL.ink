@@ -28,6 +28,18 @@ test('a session without the two-factor mark sees the confirmation and the recove
     expect($user->fresh()->hasTwoFactor())->toBeTrue();
 });
 
+test('the code to turn it on may have a space, as the authenticator shows it', function () {
+    $user = tfUser(false);
+    $code = (new Google2FA)->getCurrentOtp(TF_SECRET);
+    $this->withoutVite()->actingAs($user)->from('/settings')->post('/settings/2fa/confirm', ['code' => substr($code, 0, 3).' '.substr($code, 3)])->assertSessionHasNoErrors();
+    expect($user->fresh()->hasTwoFactor())->toBeTrue();
+    $this->actingAs($other = tfUser(false))->post('/settings/2fa/confirm', ['code' => ['x']])->assertSessionHasErrors('code');
+
+    // The browser must let it through as well.
+    preg_match('/<input[^>]*name="code"[^>]*>/', $this->actingAs($other)->get('/settings')->assertOk()->getContent(), $field);
+    expect($field[0])->not->toContain('maxlength')->not->toContain('pattern');
+});
+
 test('a wrong code gives no mark', function () {
     $this->actingAs(tfUser(false))->from('/settings')->post('/settings/2fa/confirm', ['code' => '000000'])
         ->assertSessionHasErrors('code')->assertSessionMissing('2fa_verified');

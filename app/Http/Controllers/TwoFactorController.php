@@ -7,6 +7,7 @@ use App\Rules\AccountPassword;
 use App\Services\AccountSessions;
 use App\Support\AfterLogin;
 use App\Support\AuthTime;
+use App\Support\Input;
 use App\Support\Wait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -42,6 +43,8 @@ class TwoFactorController extends Controller
 
     public function confirm(Request $request)
     {
+        // Authenticator apps show "123 456", and phone keyboards like to add a space.
+        $request->merge(['code' => preg_replace('/\s+/u', '', Input::text($request->input('code')))]);
         $request->validate([
             'code' => 'required|string|size:6',
         ]);

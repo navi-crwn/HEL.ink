@@ -1,5 +1,5 @@
 <x-guest-layout>
-    <x-slot:title>{{ __('Account suspended') }} · HOP ID</x-slot:title>
+    <x-slot:title>{{ __('Account suspended') }} · HOP</x-slot:title>
     <div class="mb-6 text-center">
         <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-red-100 dark:bg-red-900/20">
             <svg class="h-8 w-8 text-red-700 dark:text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">

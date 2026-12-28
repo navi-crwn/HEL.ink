@@ -1,4 +1,4 @@
-<x-guest-layout>
+<x-guest-layout :title="__('Set a new password').' · HOP'">
     <div class="mb-6">
         <h1 class="page-title">{{ __('Set a new password') }}</h1>
         <p class="mt-1 text-sm text-muted">{{ __('For your HOP ID: the same password then works on :hub and every HOP app.', ['hub' => config('app.name')]) }}</p>

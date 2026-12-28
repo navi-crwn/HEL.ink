@@ -1,4 +1,4 @@
-<x-guest-layout>
+<x-guest-layout :title="__('Log in').' · HOP'">
     <div class="mb-6">
         @php $ssoApp = \App\Http\Controllers\SsoController::cameFrom(request()); @endphp
         <h1 class="page-title">{{ $ssoApp ? __('Sign in to :app', ['app' => $ssoApp->name]) : __('Welcome back') }}</h1>

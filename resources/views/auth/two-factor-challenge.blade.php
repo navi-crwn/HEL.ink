@@ -1,4 +1,4 @@
-<x-guest-layout>
+<x-guest-layout :title="__('Two-factor code').' · HOP'">
     <div class="mb-6">
         <h1 class="page-title">{{ __('Two-factor code') }}</h1>
         <p class="mt-1 text-sm text-muted">{{ __('Please confirm access to your account by entering the authentication code provided by your authenticator application.') }}</p>

@@ -53,7 +53,7 @@
                         {{-- Menu, HOP family and the foot scroll together (one scroll area), so on a short screen or in the phone
                              drawer the foot down to "Part of" can always be reached. --}}
                         <div class="focus-inside flex min-h-0 flex-1 flex-col overflow-y-auto px-3 pb-3" data-side-scroll>
-                            <nav>
+                            <nav aria-label="{{ __('Menu') }}">
                                 @include('components.partials.nav')
                             </nav>
                             {{-- The foot (contract L-9, made lighter): the secondary links under one "More", then "Part of HEL.ink".

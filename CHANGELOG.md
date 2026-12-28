@@ -21,7 +21,7 @@ Your email address, username and password are better protected, and one API key 
 - **Forms, every language.** The message under a field you still have to fix is now in your language and calls the field what the page calls it, in sign-up, sign-in, password reset, settings, feedback and the admin pages. These messages were in English in all nine languages. The page numbers under long lists are translated too. Answers of the API stay in English.
 - **A file that is too large.** A form with a file larger than the server takes now opens a page in your language that says nothing was sent and what to do. Before, it was a bare English error page.
 - **For app operators: restoring an account.** When an admin restores a finding in LinkHop or BioHop, the app can ask the hub to lift the suspension its scan caused, and every app is told. A suspension that an admin decided stays until an admin lifts it. The request is described in self-hosting.md.
-- **Settings, Time zone.** The hub now keeps your time zone: it takes the one of your browser when none is saved, and you can pick another in Settings, Account. Sign-ins, activity and announcements are shown in it. Before, nothing ever saved a zone and every time was in UTC.
+- **Settings, Time zone.** The hub now keeps your time zone: it takes the one of your browser when none is saved, and you can pick another in Settings, Account. Sign-ins, activity, API keys and announcements show their dates in it. Before, nothing ever saved a zone, so every date was in UTC. The Privacy page names the zone among what is stored.
 
 ### Changed
 
@@ -95,11 +95,11 @@ Your email address, username and password are better protected, and one API key 
 - **Self-hosting, without captcha keys.** Sign-in and sign-up work on a hub that has no Cloudflare Turnstile keys: the new setting TURNSTILE_ENABLED=false goes without that check, the rate limits stay, and install.sh sets it when you give no keys. With the check on and no keys, the forms say what is missing. They used to refuse everybody without a word.
 - **Self-hosting, install.sh.** Run again, it keeps your address, port, database, mail server and keys, and it asks before it starts another database. It checks for the PHP extensions gd and intl before it begins, and the SQLite file is readable for its owner only. A password that begins with a single quote is saved as you typed it.
 - **Self-hosting on a plain http address, in production.** Links and styles stay on http when APP_URL begins with http.
-- **Home page, status page and the other public pages.** They answer while the database is down, also with the sessions and the cache in the database, which is the default. You stay signed in: the page only shows itself as to a guest until the database is back.
+- **Home page, status page, help and the other pages that inform.** They answer while the database is down, also with the sessions and the cache in the database, which is the default. You stay signed in: the page only shows itself as to a guest until the database is back. Sign-in, feedback and announcements need the database.
 - **Help, FAQ, Contact and the menu on phones.** On a hub of your own they name your addresses, your mail addresses and the apps you have. They used to lead to the apps and the status page on hel.ink. The titles of the app guides are translated.
 - **Verify your e-mail.** The page names the address that sent the mail, also on a hub of your own.
 - **Two-factor codes.** A recovery code sent twice at the same moment opens one session.
-- **All pages, on phones.** No page scrolls sideways any more, down to a width of 320 pixels and in all nine languages: long button labels, names without a space and long titles of announcements break into a second line.
+- **All pages, on phones.** Pages no longer scroll sideways, checked down to a width of 320 pixels in all nine languages: long button labels, names without a space and long titles of announcements break into a second line.
 - **Admin, Announcements.** The times you type for the start and the end count in your own timezone, and the form names it. They were read as UTC. An end in the past or before the start is refused.
 - **Settings.** A username that is refused stays in the field, next to the reason.
 - **Screen readers.** Settings, the page of an account in Admin, API documentation and the page after an account is deleted have headings in order and a main area, and the page that asks for your password again has a title.
@@ -112,7 +112,7 @@ Your email address, username and password are better protected, and one API key 
 - **Email addresses and formatted text.** The libraries that check email addresses and clean formatted text are updated. Faults in the old versions were reported on 28 December.
 - **Home page of a new hub.** A hub without apps no longer shows "0 apps", an empty list and a grey section about signing in to apps. A script error on that page is gone too.
 - **Dashboard, Account health.** The words of the × button no longer lie over the title when you point at it or reach it with the keyboard. The keyboard line in dialogs, on the × and around the first item of the sidebar is complete and clear.
-- **App pages.** The main button, the numbers and the last box on the page of each app have white text you can read: the colour of the app is darker there. The pages also open while the database is down, as the other public pages already did.
+- **App pages.** The main button, the numbers and the last box on the page of each app have white text you can read: the colour of the app is darker there. The pages also open while the database is down, like the other pages that inform.
 - **install.sh, address in your network.** With an address such as http://hub.home.example:8000 the built-in server now answers other computers too. It listened on this computer only, so the address the installer printed did not open anywhere else. For an address that needs a proxy, install.sh now says so. self-hosting.md has a table of who can reach the server.
 - **Self-hosting, check against bots.** A line TURNSTILE_ENABLED= with nothing behind it counts as on. It switched the check off without a word, also with both keys set. Write false to go without it.
 - **Settings, Two-factor.** The code to turn it on may have a space, as your authenticator app shows it (123 456). Sign-in took it already.

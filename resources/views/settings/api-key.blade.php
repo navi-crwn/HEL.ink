@@ -18,16 +18,16 @@
             <p class="mt-1 text-sm text-muted">{{ __(config("hop.service_keys.{$service}", ':app made this key for itself. If you revoke it, :app can no longer use your other apps with it.'), ['app' => $serviceApp]) }}</p>
         @endif
         <div class="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
-            <span class="tabular-nums">{{ __('Created :date', ['date' => \Hop\Ui\Format::date($key->created_at)]) }}</span>
+            <span class="tabular-nums">{{ __('Created :date', ['date' => \Hop\Ui\Format::date(\App\Support\LocalDate::here($key->created_at))]) }}</span>
             @if ($key->last_used_at)
                 <span>{{ __('Last used :when', ['when' => \Hop\Ui\Format::ago($key->last_used_at)]) }}</span>
             @else
                 <span>{{ __('Never used') }}</span>
             @endif
             @if ($expired)
-                <span class="font-medium text-rose-700 dark:text-rose-400">{{ __('Expired on :date', ['date' => \Hop\Ui\Format::date($key->expires_at)]) }}</span>
+                <span class="font-medium text-rose-700 dark:text-rose-400">{{ __('Expired on :date', ['date' => \Hop\Ui\Format::date(\App\Support\LocalDate::here($key->expires_at))]) }}</span>
             @elseif ($key->expires_at)
-                <span class="tabular-nums">{{ __('Expires on :date', ['date' => \Hop\Ui\Format::date($key->expires_at)]) }}</span>
+                <span class="tabular-nums">{{ __('Expires on :date', ['date' => \Hop\Ui\Format::date(\App\Support\LocalDate::here($key->expires_at))]) }}</span>
             @else
                 <span>{{ __('Does not expire') }}</span>
             @endif

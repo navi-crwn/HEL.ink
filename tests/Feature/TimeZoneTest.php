@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Announcement;
+use App\Models\ApiToken;
 use App\Models\User;
 use App\Support\LocalDate;
 use Illuminate\Support\Carbon;
@@ -51,4 +52,14 @@ test('the times of an announcement are in the zone the form named, also before o
     $this->post('/admin/announcements', ['title' => 'Maintenance', 'body' => 'x', 'level' => 'info', 'published_at' => '2026-12-29T09:00', 'timezone' => 'Asia/Jakarta'])->assertSessionHasNoErrors();
     expect(Announcement::firstOrFail()->published_at->toIso8601String())->toBe('2026-12-29T02:00:00+00:00')
         ->and($owner->refresh()->timezone)->toBe('Asia/Jakarta');
+});
+
+test('a day is the day of the reader: announcements and API keys', function () {
+    Announcement::create(['title' => 'Late news', 'body' => 'x', 'level' => 'info', 'published_at' => '2026-12-01 20:00:00']);
+    $this->withoutVite()->get('/announcements')->assertOk()->assertSee('Dec 1, 2026');
+    $user = User::factory()->create(['timezone' => 'Asia/Jakarta']);
+    ApiToken::generate($user->id, 'laptop')['model']->forceFill(['created_at' => '2026-12-02 20:00:00'])->save();
+    $this->actingAs($user)->withSession(['2fa_verified' => true])->get('/announcements')->assertOk()->assertSee('Dec 2, 2026');
+    $this->get('/announcements/'.Announcement::firstOrFail()->id)->assertOk()->assertSee('Dec 2, 2026');
+    $this->get('/settings')->assertOk()->assertSee('Created Dec 3, 2026');
 });

@@ -19,6 +19,14 @@ final class LocalDate
         return self::knownZone((string) $user->timezone) ?? (string) config('app.timezone');
     }
 
+    /** The moment on the clock of whoever reads the page: a member's own zone, the hub's for a guest. */
+    public static function here(?CarbonInterface $at): ?CarbonInterface
+    {
+        $reader = auth()->user();
+
+        return $at?->copy()->setTimezone($reader ? self::zone($reader) : (string) config('app.timezone'));
+    }
+
     /** The name of a zone as the list of zones writes it (older names such as Asia/Calcutta count), or null. */
     public static function knownZone(string $name): ?string
     {

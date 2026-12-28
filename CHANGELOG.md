@@ -93,6 +93,11 @@ Your email address, username and password are better protected, and one API key 
 - **Self-hosting, without captcha keys.** Sign-in and sign-up work on a hub that has no Cloudflare Turnstile keys: the new setting TURNSTILE_ENABLED=false goes without that check, the rate limits stay, and install.sh sets it when you give no keys. With the check on and no keys, the forms say what is missing. They used to refuse everybody without a word.
 - **Self-hosting, install.sh.** Run again, it keeps your address, port, database, mail server and keys, and it asks before it starts another database. It checks for the PHP extensions gd and intl before it begins, and the SQLite file is readable for its owner only. A password that begins with a single quote is saved as you typed it.
 - **Self-hosting on a plain http address, in production.** Links and styles stay on http when APP_URL begins with http.
+- **Home page, status page and the other public pages.** They answer while the database is down, also with the sessions and the cache in the database, which is the default. You stay signed in: the page only shows itself as to a guest until the database is back.
+- **Help, FAQ, Contact and the menu on phones.** On a hub of your own they name your addresses, your mail addresses and the apps you have. They used to lead to the apps and the status page on hel.ink. The titles of the app guides are translated.
+- **Verify your e-mail.** The page names the address that sent the mail, also on a hub of your own.
+- **Two-factor codes.** A recovery code sent twice at the same moment opens one session.
+- **Dashboard, on phones.** The button in the setup card no longer makes the page scroll sideways in Russian.
 
 ## [1.7.0] - 2026-12-27 - A hub that lists only its own apps
 

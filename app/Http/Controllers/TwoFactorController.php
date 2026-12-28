@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use App\Rules\AccountPassword;
 use App\Services\AccountSessions;
 use App\Support\AfterLogin;
@@ -9,6 +10,7 @@ use App\Support\AuthTime;
 use App\Support\Wait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use PragmaRX\Google2FA\Google2FA;
 
@@ -149,14 +151,17 @@ class TwoFactorController extends Controller
             return back()->withErrors(['code' => __('That code did not work. Check the time on your phone and enter the newest code.')]);
         }
         if (! $valid) {
-            $recoveryCodes = $user->recoveryCodes();
-            $valid = in_array($code, $recoveryCodes, true);
-            if ($valid) {
-                $recoveryCodes = array_values(array_diff($recoveryCodes, [$code]));
-                $user->update([
-                    'two_factor_recovery_codes' => encrypt(json_encode($recoveryCodes)),
-                ]);
-            }
+            // Under a lock, on the row as it is now: one code sent twice at the same moment opens one session.
+            $valid = DB::transaction(function () use ($user, $code) {
+                $fresh = User::query()->lockForUpdate()->findOrFail($user->getKey());
+                $recoveryCodes = $fresh->recoveryCodes();
+                if (! in_array($code, $recoveryCodes, true)) {
+                    return false;
+                }
+                $fresh->update(['two_factor_recovery_codes' => encrypt(json_encode(array_values(array_diff($recoveryCodes, [$code]))))]);
+
+                return true;
+            });
         }
         if ($valid) {
             $request->session()->put('2fa_verified', true);

@@ -61,7 +61,7 @@
                 </p>
                 <div class="mt-4 pt-2 border-t border-slate-200/60 dark:border-white/10">
                     <!--email_off-->
-                    <a href="mailto:support@hel.ink" class="text-xs font-semibold font-mono text-indigo-600 underline underline-offset-2 hover:text-indigo-700 dark:text-indigo-400">support@hel.ink</a>
+                    <a href="mailto:{{ config('mail.addresses.support') }}" class="text-xs font-semibold font-mono text-indigo-600 underline underline-offset-2 hover:text-indigo-700 dark:text-indigo-400">{{ config('mail.addresses.support') }}</a>
                     <!--/email_off-->
                 </div>
             </div>
@@ -82,7 +82,7 @@
                 </p>
                 <div class="mt-4 flex items-center justify-between pt-2 border-t border-slate-200/60 dark:border-white/10">
                     <!--email_off-->
-                    <a href="mailto:security@hel.ink" class="text-xs font-semibold font-mono text-rose-700 underline underline-offset-2 hover:text-rose-800 dark:text-rose-400">security@hel.ink</a>
+                    <a href="mailto:{{ config('mail.addresses.security') }}" class="text-xs font-semibold font-mono text-rose-700 underline underline-offset-2 hover:text-rose-800 dark:text-rose-400">{{ config('mail.addresses.security') }}</a>
                     <!--/email_off-->
                     <a href="https://github.com/navi-crwn/HEL.ink/security/advisories/new" target="_blank" rel="noopener noreferrer" class="text-xs font-medium text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">
                         {{ __('Advisory form') }} &rarr;
@@ -105,11 +105,13 @@
                     {{ __('Report malicious links, phishing attempts, impersonation bio pages, or copyright infringement.') }}
                 </p>
                 <div class="mt-4 pt-2 border-t border-slate-200/60 dark:border-white/10 flex items-center justify-between">
-                    <a href="https://link.hel.ink/report-abuse" class="text-xs font-semibold text-amber-700 underline underline-offset-2 hover:text-amber-800 dark:text-amber-400">
+                    @if (\Hop\Ui\Apps::installed('linkhop'))
+                    <a href="{{ hop_app_address('linkhop') }}/report-abuse" class="text-xs font-semibold text-amber-700 underline underline-offset-2 hover:text-amber-800 dark:text-amber-400">
                         {{ __('Abuse report form') }} &rarr;
                     </a>
+                    @endif
                     <!--email_off-->
-                    <a href="mailto:security@hel.ink" class="text-xs font-mono text-slate-600 hover:text-slate-900 dark:text-slate-400">security@hel.ink</a>
+                    <a href="mailto:{{ config('mail.addresses.security') }}" class="text-xs font-mono text-slate-600 hover:text-slate-900 dark:text-slate-400">{{ config('mail.addresses.security') }}</a>
                     <!--/email_off-->
                 </div>
             </div>
@@ -130,7 +132,7 @@
                 </p>
                 <div class="mt-4 pt-2 border-t border-slate-200/60 dark:border-white/10">
                     <!--email_off-->
-                    <a href="mailto:feedback@hel.ink" class="text-xs font-semibold font-mono text-emerald-700 underline underline-offset-2 hover:text-emerald-800 dark:text-emerald-400">feedback@hel.ink</a>
+                    <a href="mailto:{{ config('mail.addresses.feedback') }}" class="text-xs font-semibold font-mono text-emerald-700 underline underline-offset-2 hover:text-emerald-800 dark:text-emerald-400">{{ config('mail.addresses.feedback') }}</a>
                     <!--/email_off-->
                 </div>
             </div>

@@ -98,7 +98,7 @@
                     <h2 id="setup-title" class="section-title">{{ __('Set up your hub') }}</h2>
                     <p class="mt-0.5 text-sm text-muted">{{ $setup['has_apps'] ? __('A few steps are left before people can use your hub.') : __('Your hub is running. Next, choose the apps it offers.') }}</p>
                 </div>
-                <a href="{{ \App\Support\HubNav::adminAppsUrl() }}" class="btn-primary btn-sm whitespace-nowrap" data-setup-apps>{{ __('Go to Admin → Apps') }}</a>
+                <a href="{{ \App\Support\HubNav::adminAppsUrl() }}" class="btn-primary btn-sm h-auto min-h-8 max-w-full shrink whitespace-normal py-1.5 text-center leading-tight" data-setup-apps>{{ __('Go to Admin → Apps') }}</a>
             </div>
             <ol class="mt-4 grid gap-2 sm:grid-cols-2">
                 @foreach ($setup['steps'] as $i => $step)

@@ -4,7 +4,7 @@
         <div class="mt-6 space-y-4 text-slate-700 dark:text-white/80">
             <p>{{ __('HOP is a family of separate apps that feel like one: one account, one sign-in, one sign-out.') }}</p>
             <h2 class="pt-4 text-xl font-semibold text-slate-900 dark:text-white">{{ __('One account: HOP ID') }}</h2>
-            <p>{!! __('Your account lives at the hub, <strong>hub.hel.ink</strong>: email and password or Google, two-factor codes, your profile, API keys, your data download and account deletion. The apps keep no passwords.') !!}</p>
+            <p>{!! hop_own_hosts(__('Your account lives at the hub, <strong>hub.hel.ink</strong>: email and password or Google, two-factor codes, your profile, API keys, your data download and account deletion. The apps keep no passwords.')) !!}</p>
             <h2 class="pt-4 text-xl font-semibold text-slate-900 dark:text-white">{{ __('Signing in to an app') }}</h2>
             <ol class="list-decimal space-y-1 ps-5">
                 <li>{{ __('You press Sign in on an app, for example LinkHop.') }}</li>

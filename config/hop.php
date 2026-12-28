@@ -103,6 +103,9 @@ return [
             'sort_order' => 60,
         ],
     ],
+    // Apps that may suspend an account by themselves (POST /api/hop/accounts/suspend): the ones with an abuse scan.
+    // Comma-separated slugs in HOP_SUSPEND_APPS; empty turns it off.
+    'suspend_apps' => array_values(array_filter(array_map('trim', explode(',', (string) env('HOP_SUSPEND_APPS', 'linkhop,biohop'))))),
     // Where an app's bearer-token API and its documentation live, for the API page and the token
     // form. `scopes` is the prefix of that app's token scopes (ApiToken::SCOPES). An app that is
     // not listed has no such API: the page says so and its scopes are not offered.

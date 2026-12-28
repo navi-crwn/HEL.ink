@@ -10,6 +10,7 @@ use App\Models\HopUserNote;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\AccountSessions;
+use App\Services\Suspension;
 use App\Services\UserDeletion;
 use App\Support\Input;
 use Carbon\CarbonImmutable;
@@ -251,19 +252,11 @@ class HopAdminController extends Controller
 
         switch ($action) {
             case 'suspend':
-                // As the hub's own page does: a suspended account keeps no API tokens. One transaction, tokens first,
-                // so a failure cannot leave a suspended account with live tokens (and no audit row is written).
-                $params = DB::transaction(function () use ($user) {
-                    $deleted = $user->apiTokens()->delete();
-                    $sessions = AccountSessions::revoke($user);
-                    $user->update(['status' => User::STATUS_SUSPENDED]);
-
-                    return ['tokens_deleted' => $deleted, 'sessions_deleted' => $sessions];
-                });
-                AccountSessions::announce($user);
+                // As the hub's own page does: no sessions and no API tokens are left. A failure writes no audit row.
+                $params = Suspension::suspend($user);
                 break;
             case 'activate':
-                $user->update(['status' => User::STATUS_ACTIVE]);
+                Suspension::activate($user);
                 break;
             case 'revoke_sessions':
                 // The remember token is rotated too, or the remember cookie would bring the person straight back in.

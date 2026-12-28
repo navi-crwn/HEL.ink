@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AppAccountController;
+use App\Http\Controllers\Api\HopAccountController;
 use App\Http\Controllers\Api\HopAdminController;
 use App\Http\Controllers\Api\HopAnnouncementController;
 use App\Http\Controllers\Api\HopController;
@@ -45,6 +46,8 @@ Route::middleware(['hop.signed', 'throttle:600,1,hop'])->prefix('hop')->group(fu
     Route::get('/profiles', [HopController::class, 'profiles']);
     Route::get('/apps', [HopController::class, 'apps']);
     Route::get('/health', [HopAdminController::class, 'health']);
+    // An app's abuse scan stops an account everywhere; only the apps in hop.suspend_apps.
+    Route::post('/accounts/suspend', [HopAccountController::class, 'suspend']);
     // The admin API: only for an app registered with the admin_client capability (Imperium).
     Route::middleware('hop.admin_client')->group(function () {
         Route::get('/manifest', [HopAdminController::class, 'manifest']);

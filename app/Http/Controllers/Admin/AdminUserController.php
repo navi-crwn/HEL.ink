@@ -7,13 +7,12 @@ use App\Jobs\SendHopEvent;
 use App\Models\ActivityLog;
 use App\Models\Role;
 use App\Models\User;
-use App\Services\AccountSessions;
+use App\Services\Suspension;
 use App\Services\UserDeletion;
 use App\Support\EventRegistry;
 use App\Support\Input;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 /**
@@ -52,12 +51,7 @@ class AdminUserController extends Controller
         if ($user->isOwner() || $user->is($request->user()) || $this->outranks($user, $request->user())) {
             return back()->withErrors(['user' => 'This account cannot be suspended.']);
         }
-        DB::transaction(function () use ($user) {
-            $user->apiTokens()->delete();
-            AccountSessions::revoke($user);
-            $user->forceFill(['status' => User::STATUS_SUSPENDED])->save();
-        });
-        AccountSessions::announce($user);
+        Suspension::suspend($user);
         ActivityLog::log('suspended', 'User', $user->id, 'Suspended by '.$request->user()->email);
 
         return back()->with('status', $user->email.' suspended. Its sessions and API tokens are ended; the apps are told to drop theirs.');
@@ -68,7 +62,7 @@ class AdminUserController extends Controller
         if ($this->outranks($user, $request->user())) {
             return back()->withErrors(['user' => 'Only the owner can reinstate an account that holds a role.']);
         }
-        $user->forceFill(['status' => User::STATUS_ACTIVE])->save();
+        Suspension::activate($user);
         ActivityLog::log('activated', 'User', $user->id, 'Reinstated by '.$request->user()->email);
 
         return back()->with('status', $user->email.' is active again.');

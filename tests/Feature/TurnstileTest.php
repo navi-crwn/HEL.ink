@@ -108,3 +108,22 @@ test('a refusal is shown on a page without the widget too', function () {
     $html = $this->withoutVite()->withSession(['errors' => (new ViewErrorBag)->put('default', new MessageBag(['turnstile' => ['The security check failed. Please try again.']]))])->get('/login')->getContent();
     expect($html)->toContain('The security check failed. Please try again.');
 });
+
+test('only false and 0 switch the check off, a line left empty does not', function (string $value, bool $on) {
+    $before = [getenv('TURNSTILE_ENABLED'), $_ENV['TURNSTILE_ENABLED'] ?? null, $_SERVER['TURNSTILE_ENABLED'] ?? null];
+    $_ENV['TURNSTILE_ENABLED'] = $_SERVER['TURNSTILE_ENABLED'] = $value;
+    putenv('TURNSTILE_ENABLED='.$value);
+    try {
+        $enabled = (require config_path('services.php'))['turnstile']['enabled'];
+    } finally {
+        putenv($before[0] === false ? 'TURNSTILE_ENABLED' : 'TURNSTILE_ENABLED='.$before[0]);
+        foreach ([1 => '_ENV', 2 => '_SERVER'] as $i => $name) {
+            if ($before[$i] === null) {
+                unset($GLOBALS[$name]['TURNSTILE_ENABLED']);
+            } else {
+                $GLOBALS[$name]['TURNSTILE_ENABLED'] = $before[$i];
+            }
+        }
+    }
+    expect($enabled)->toBe($on);
+})->with([['', true], ['true', true], ['1', true], ['off', true], ['false', false], ['0', false]]);

@@ -21,7 +21,7 @@ return [
     // The check against bots on sign-in, sign-up, password reset and guest feedback. Without keys those forms are refused in
     // production, so that a lost key never switches it off by itself; TURNSTILE_ENABLED=false goes without it on purpose.
     'turnstile' => [
-        'enabled' => (bool) env('TURNSTILE_ENABLED', true),
+        'enabled' => env('TURNSTILE_ENABLED', true) === '' || env('TURNSTILE_ENABLED', true),   // left empty is not "off"
         'site_key' => env('TURNSTILE_SITE_KEY'),
         'secret' => env('TURNSTILE_SECRET_KEY'),
     ],

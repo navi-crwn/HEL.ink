@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Auth;
 
 use App\Models\User;
+use Hop\Safety\ClientAddress;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
@@ -25,23 +26,25 @@ class LoginRequest extends FormRequest
         ];
     }
 
-    public function authenticate(): void
+    /** Signs the person in. Returns the account's status: a suspended account is not signed in, although the password was right. */
+    public function authenticate(): string
     {
         $this->ensureIsNotRateLimited();
-        if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
+        $status = null;
+        $signedIn = Auth::attemptWhen($this->only('email', 'password'), function (User $user) use (&$status) {
+            $status = (string) $user->status; // asked only when the password is right
+
+            return ! $user->isSuspended();
+        }, $this->boolean('remember'));
+        if (! $signedIn && $status === null) {
             RateLimiter::hit($this->throttleKey());
             throw ValidationException::withMessages([
                 'email' => trans('auth.failed'),
             ]);
         }
         RateLimiter::clear($this->throttleKey());
-        $user = Auth::user();
-        if ($user instanceof User && $user->isSuspended()) {
-            Auth::logout();
-            throw ValidationException::withMessages([
-                'email' => 'Akun Anda sedang disuspend. Hubungi admin.',
-            ]);
-        }
+
+        return (string) $status;
     }
 
     public function ensureIsNotRateLimited(): void
@@ -61,6 +64,6 @@ class LoginRequest extends FormRequest
 
     public function throttleKey(): string
     {
-        return Str::transliterate(Str::lower($this->string('email')).'|'.$this->ip());
+        return Str::transliterate(Str::lower($this->string('email')).'|'.ClientAddress::group($this->ip()));
     }
 }

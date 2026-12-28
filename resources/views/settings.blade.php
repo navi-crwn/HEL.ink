@@ -96,7 +96,7 @@
                     <section class="grid gap-4 p-5 md:grid-cols-3 md:gap-8">
                         <div>
                             <h3 class="section-title">{{ __('HOP ID profile') }}</h3>
-                            <p class="mt-1 text-xs text-muted">{{ __('One profile for every HOP app: :apps. Changing the email asks you to verify it again.', ['apps' => collect($apps)->pluck('name')->join(', ')]) }}</p>
+                            <p class="mt-1 text-xs text-muted">{{ __('One profile for every HOP app: :apps. A new email address counts once you open the link we send there.', ['apps' => collect($apps)->pluck('name')->join(', ')]) }}</p>
                         </div>
                         <div class="space-y-5 md:col-span-2">
                             {{-- A photo that does not load (file missing, storage not linked) falls back to the initial, like the top bar. --}}
@@ -141,7 +141,7 @@
                                           try {
                                               const r = await fetch(@js(route('profile.username-check')) + '?u=' + encodeURIComponent(v), { headers: { 'Accept': 'application/json' } });
                                               const d = await r.json();
-                                              this.ok = d.ok; this.message = d.ok ? @js(__(':username is available.')).replace(':username', '@' + d.username) : d.message;
+                                              this.ok = d.ok; this.message = d.message;
                                           } catch (e) { this.ok = null; }
                                       },
                                   }">
@@ -160,15 +160,27 @@
                                         <label for="fsettin-3" class="label">{{ __('Username') }}</label>
                                         <div class="relative">
                                             <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-muted">@</span>
-                                            <input id="fsettin-3" type="text" name="username" value="{{ \App\Support\Input::text(old('username', $u->username)) }}" class="input pl-7" required autocomplete="username" minlength="3" maxlength="30" x-model="value" @input.debounce.400ms="check()" spellcheck="false">
+                                            <input id="fsettin-3" type="text" name="username" value="{{ $usernameBlocked ? $u->username : \App\Support\Input::text(old('username', $u->username)) }}" class="input pl-7" required autocomplete="username" minlength="3" maxlength="30" x-model="value" @input.debounce.400ms="check()" spellcheck="false" @readonly($usernameBlocked)>
                                         </div>
                                         <p class="help" :class="ok === false && 'help-error'" x-text="message">{{ __('Your handle in every HOP app: 3 to 30 lowercase letters, numbers, dots, dashes or underscores.') }}</p>
+                                        {{-- Said before one is used up, not after. --}}
+                                        <p class="help" data-username-changes>{{ $usernameBlocked ?? __('You can change it :count times in :days days. Changes left: :left.', ['count' => \App\Support\Username::CHANGES, 'days' => \App\Support\Username::CHANGE_DAYS, 'left' => $usernameChangesLeft]) }}</p>
                                         @error('username')<p class="help-error">{{ $message }}</p>@enderror
                                     </div>
                                     <div>
                                         <label for="fsettin-2" class="label">{{ __('Email') }}</label>
                                         <input id="fsettin-2" type="email" name="email" value="{{ \App\Support\Input::text(old('email', $u->email)) }}" class="input" required autocomplete="email">
                                         @error('email')<p class="help-error">{{ $message }}</p>@enderror
+                                        @if ($emailChange)
+                                            <div class="glass-inset mt-2 space-y-2 rounded-xl p-3 text-sm" role="status" data-email-waiting>
+                                                <p class="break-words text-ink">{{ __('Waiting for you to confirm :email.', ['email' => $emailChange->new_email]) }}</p>
+                                                <p class="text-xs text-muted">{{ __('Open the link we sent there by :date. Until then you sign in with :old.', ['date' => \App\Support\LocalDate::format($emailChange->expires_at), 'old' => $u->email]) }}</p>
+                                                <div class="flex flex-wrap gap-2">
+                                                    <button type="submit" form="email-change-resend" class="btn-outline btn-sm">{{ __('Send the link again') }}</button>
+                                                    <button type="submit" form="email-change-drop" class="btn-ghost btn-sm">{{ __('Keep my old address') }}</button>
+                                                </div>
+                                            </div>
+                                        @endif
                                     </div>
                                     <div>
                                         <label for="fsettin-2b" class="label">{{ __('Current password (only to change your email)') }}</label>
@@ -198,6 +210,10 @@
                                     <button type="submit" class="btn-primary">{{ __('Save profile') }}</button>
                                 </div>
                             </form>
+                            @if ($emailChange)
+                                <form id="email-change-resend" method="POST" action="{{ route('email-change.resend') }}" class="hidden">@csrf</form>
+                                <form id="email-change-drop" method="POST" action="{{ route('email-change.drop') }}" class="hidden">@csrf @method('DELETE')</form>
+                            @endif
                         </div>
                     </section>
                     <section class="grid gap-4 p-5 md:grid-cols-3 md:gap-8">
@@ -232,6 +248,9 @@
                                     <input id="fsettin-pw-5" type="password" name="password_confirmation" class="input" required autocomplete="new-password">
                                 </div>
                             </div>
+                            @if ($workingApiKeys > 0)
+                                <x-end-api-keys :count="$workingApiKeys" />
+                            @endif
                             <div class="form-actions">
                                 <button type="submit" class="btn-outline">{{ __('Update password') }}</button>
                             </div>

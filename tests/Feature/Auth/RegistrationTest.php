@@ -7,6 +7,7 @@ use Illuminate\Foundation\Http\Middleware\InvokeDeferredCallbacks;
 use Illuminate\Support\Defer\DeferredCallbackCollection;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\URL;
 
 test('registration screen can be rendered', function () {
     $response = $this->get('/register');
@@ -63,5 +64,10 @@ test('sign-up emails are sent after the response, not before it', function () {
     $deferred->invoke();
     $user = User::where('email', 'slow@example.com')->first();
     Notification::assertSentTo($user, VerifyEmail::class);
-    Mail::assertSent(WelcomeEmail::class);
+    // One mail to an address nobody confirmed; the welcome follows once it is.
+    Mail::assertNotSent(WelcomeEmail::class);
+    $this->actingAs($user)->withoutMiddleware(InvokeDeferredCallbacks::class)
+        ->get(URL::temporarySignedRoute('verification.verify', now()->addHour(), ['id' => $user->id, 'hash' => sha1($user->email)]));
+    $deferred->invoke();
+    Mail::assertSent(WelcomeEmail::class, fn ($m) => $m->hasTo('slow@example.com'));
 });

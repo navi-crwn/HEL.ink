@@ -4,6 +4,29 @@ All notable changes to HEL.ink (the HOP hub and HOP ID) are listed here, written
 
 ## [Unreleased]
 
+### Added
+
+- **Settings, email.** The old address gets a link that stops a change, and that takes the account back for 7 days after it. The link signs everybody out and sends a mail to choose a new password. Until those 7 days are over, nobody else can sign up with the old address.
+- **Settings, password.** With a new password you can end your API keys as well. The box shows how many you have. It is ticked when you set a new password from the reset mail, since keys keep working otherwise.
+- **For app operators.** LinkHop and BioHop can ask the hub to suspend an account that their abuse scan caught. The hub then ends its sessions and keys and tells every app. Accounts with a role are refused, and HOP_SUSPEND_APPS sets which apps may ask.
+
+### Changed
+
+- **Settings, email.** A new address counts once you open the link we send to it. Until then you sign in and reset your password with the old one, and Google keeps working. Settings shows the address that waits, with buttons to send the link again or drop the change. A typing mistake used to lock people out of their account at once.
+- **Settings, username.** You can change your username 3 times in 30 days, and the page says how many changes are left before you save. A name you used for a day or less is free for others right away.
+- **Deleted accounts.** The username of a deleted account stays unavailable for 90 days, so nobody can pass for its owner.
+- **Sign-up.** The welcome mail comes after you confirm your address. A new account used to get two mails at once, and so did a stranger whose address somebody else typed in.
+- **Emails.** One account can make the hub send at most 5 mails an hour and 10 a day to addresses that are not confirmed, and one address gets at most 3 of them a day. The pages say when to try again.
+
+### Fixed
+
+- **Two-factor.** Changing your email address and then resetting the password no longer turns two-factor off.
+- **Reset password.** Somebody else who sends wrong reset links can no longer stop you from using the right one. The same goes for wrong passwords in an app's own sign-in form.
+- **Password checks.** Confirming your password, changing it, turning two-factor on or off, making new recovery codes and deleting the account share one limit of 10 wrong passwords an hour. Some of these pages had no limit.
+- **Sign in.** The page says an account is suspended only after the right password. Anybody could find that out with just the email address.
+- **Suspended accounts.** Pressing Suspend or Reinstate always tells the apps, also when the hub had that status already. An app that missed the first message stayed out of step.
+- **Limits and bans.** An IPv6 network (a /64) counts as one visitor, so changing the address inside it gives no new tries and does not get around a ban.
+
 ## [1.7.0] - 2026-12-27 - A hub that lists only its own apps
 
 A new hub now walks its owner through the first steps, and a self-hosted hub no longer sends anyone to hel.ink.

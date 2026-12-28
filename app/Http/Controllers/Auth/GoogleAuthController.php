@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Mail\WelcomeEmail;
 use App\Models\ActivityLog;
+use App\Models\EmailChange;
 use App\Models\User;
 use App\Services\AccountSessions;
 use App\Services\LoginRecorder;
@@ -153,13 +154,15 @@ class GoogleAuthController extends Controller
                     if (! $user->hasVerifiedEmail()) {
                         // Google proves who owns the address, so whoever made this sign-up without proving it loses everything
                         // they could still use: password, sessions, remember-me cookies, API tokens, two-factor, any Google
-                        // link they added, pending reset links, and the apps' sessions.
+                        // link they added, pending reset links, and the apps' sessions. Two-factor stays on an account that had
+                        // a confirmed address before: it is the owner's, and the sign-in below asks for the code.
                         DB::transaction(function () use ($user, $googleUser, $gid) {
                             $user->forceFill([
                                 'password' => Hash::make(Str::random(64)),
                                 'google_id' => $gid, 'avatar' => $googleUser->avatar,
+                            ] + ($user->provedAnAddress() ? [] : [
                                 'two_factor_secret' => null, 'two_factor_recovery_codes' => null, 'two_factor_confirmed_at' => null,
-                            ]);
+                            ]));
                             $user->apiTokens()->delete();
                             DB::table('password_reset_tokens')->where('email', $user->email)->delete();
                             AccountSessions::revoke($user);
@@ -191,6 +194,9 @@ class GoogleAuthController extends Controller
                 // A throwaway domain does not become an account because Google vouches for it.
                 if (EmailDomains::blocked($googleEmail)) {
                     return redirect()->route('login')->with('error', __('This email address cannot be used. Please use another address.'));
+                }
+                if (EmailChange::keeps($googleEmail)) {
+                    return redirect()->route('login')->with('error', __('This address was on another HOP ID until a few days ago and is kept for it. Sign in with the new address of that account, or use the link we sent you to take the account back.'));
                 }
                 // New account. While a terms version is required, this branch
                 // only runs after an explicit, server-verified, single-use

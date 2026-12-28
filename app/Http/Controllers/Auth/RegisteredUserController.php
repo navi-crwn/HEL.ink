@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Mail\WelcomeEmail;
 use App\Models\User;
+use App\Rules\AddressNotKept;
 use App\Rules\AllowedEmailDomain;
 use App\Services\TurnstileService;
 use App\Support\AuthTime;
@@ -42,7 +42,7 @@ class RegisteredUserController extends Controller
         Legal::assertUsable($requiredVersion);
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['bail', 'required', 'string', 'lowercase', 'email', 'max:255', new AllowedEmailDomain, 'unique:'.User::class],
+            'email' => ['bail', 'required', 'string', 'lowercase', 'email', 'max:255', new AllowedEmailDomain, 'unique:'.User::class, new AddressNotKept],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
             'tos_accepted' => ['required', 'accepted'],
             // While the gate is inactive no version is asked for; when active,
@@ -74,18 +74,9 @@ class RegisteredUserController extends Controller
         });
         Auth::login($user);
         AuthTime::stamp();
-        // SMTP can take seconds per message: send both after the response.
-        defer(function () use ($user) {
-            event(new Registered($user)); // the "confirm your email" message
-            try {
-                \Mail::to($user->email)->send(new WelcomeEmail($user, false));
-            } catch (\Exception $e) {
-                \Log::error('Failed to send welcome email', [
-                    'error' => $e->getMessage(),
-                    'user_id' => $user->id,
-                ]);
-            }
-        });
+        // SMTP can take seconds: send the "confirm your email" message after the response. The welcome mail waits until
+        // the address is confirmed (VerifyEmailController), so a stranger's address gets one mail at most from a sign-up.
+        defer(fn () => event(new Registered($user)));
 
         return redirect()->route('verification.notice');
     }

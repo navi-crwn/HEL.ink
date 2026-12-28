@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
+use App\Rules\AccountPassword;
 use App\Services\AccountSessions;
+use App\Services\ApiKeys;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -38,13 +40,13 @@ class PasswordController extends Controller
     public function update(Request $request): RedirectResponse
     {
         $validated = $request->validateWithBag('updatePassword', [
-            'current_password' => ['bail', 'required', 'string', 'current_password'],
+            'current_password' => ['bail', 'required', 'string', new AccountPassword($request->user())],
             'password' => ['required', Password::defaults(), 'confirmed'],
         ]);
         // Check if new password is same as current password
         if (Hash::check($validated['password'], $request->user()->password)) {
             return back()->withErrors([
-                'password' => 'Your new password must be different from your current password. Please choose a new password.',
+                'password' => __('Choose a password that is different from your current one.'),
             ], 'updatePassword');
         }
         $request->user()->update([
@@ -53,7 +55,12 @@ class PasswordController extends Controller
         ActivityLog::log('updated', 'Password', $request->user()->id, 'Changed password');
         // Whoever knew the old password is out: every other session and remember-me cookie ends, and the apps follow.
         AccountSessions::end($request->user(), $request->session()->getId());
+        // API keys are not sessions: they keep working unless the person says otherwise.
+        $keys = $request->boolean('end_api_keys') ? ApiKeys::revokeAll($request->user()) : 0;
+        if ($keys > 0) {
+            ActivityLog::log('deleted', 'ApiToken', $request->user()->id, 'Ended all API keys with the password change: '.$keys);
+        }
 
-        return back()->with('status', 'password-updated');
+        return back()->with('status', $keys > 0 ? __('Password changed. All your API keys were ended.') : 'password-updated');
     }
 }

@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Rules\AccountPassword;
 use App\Services\AccountSessions;
 use App\Support\AfterLogin;
 use App\Support\AuthTime;
+use App\Support\Wait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 use PragmaRX\Google2FA\Google2FA;
 
 class TwoFactorController extends Controller
@@ -15,11 +17,8 @@ class TwoFactorController extends Controller
     public function enable(Request $request)
     {
         $request->validate([
-            'password' => 'required|string',
+            'password' => ['bail', 'required', 'string', new AccountPassword($request->user())],
         ]);
-        if (! Hash::check($request->password, $request->user()->password)) {
-            return back()->withErrors(['password' => 'The provided password is incorrect.']);
-        }
         // A confirmed setup is never overwritten: that would move 2FA to another authenticator without the old code.
         // An unconfirmed one may be started again. Turning it off (disable) or, for the owner, hop:reset-2fa comes first.
         if ($request->user()->two_factor_confirmed_at) {
@@ -52,10 +51,15 @@ class TwoFactorController extends Controller
         if (! $user->two_factor_secret) {
             return back()->withErrors(['code' => __('There is no setup waiting for a code. Turn on two-factor to start again.')])->with('active_tab', '2fa');
         }
+        $key = 'two-factor-confirm:'.$user->id;
+        if (RateLimiter::hit($key, 15 * 60) > 10) {
+            return back()->withErrors(['code' => __('Too many wrong codes. Try again in :time.', ['time' => Wait::words(RateLimiter::availableIn($key))])])->with('active_tab', '2fa');
+        }
         $google2fa = new Google2FA;
         $secret = decrypt($user->two_factor_secret);
         $valid = $google2fa->verifyKey($secret, $request->code);
         if ($valid) {
+            RateLimiter::clear($key);
             $user->update([
                 'two_factor_confirmed_at' => now(),
             ]);
@@ -85,11 +89,8 @@ class TwoFactorController extends Controller
     public function disable(Request $request)
     {
         $request->validate([
-            'password' => 'required|string',
+            'password' => ['bail', 'required', 'string', new AccountPassword($request->user())],
         ]);
-        if (! Hash::check($request->password, $request->user()->password)) {
-            return back()->withErrors(['password' => 'The provided password is incorrect.']);
-        }
         $request->user()->update([
             'two_factor_secret' => null,
             'two_factor_recovery_codes' => null,
@@ -103,11 +104,8 @@ class TwoFactorController extends Controller
     public function regenerateRecoveryCodes(Request $request)
     {
         $request->validate([
-            'password' => 'required|string',
+            'password' => ['bail', 'required', 'string', new AccountPassword($request->user())],
         ]);
-        if (! Hash::check($request->password, $request->user()->password)) {
-            return back()->withErrors(['password' => 'The provided password is incorrect.']);
-        }
         $recoveryCodes = [];
         for ($i = 0; $i < 8; $i++) {
             $recoveryCodes[] = strtoupper(substr(md5(random_bytes(16)), 0, 10));

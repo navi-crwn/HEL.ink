@@ -23,6 +23,9 @@
             <x-text-input id="password_confirmation" class="input-lg" type="password" name="password_confirmation" required autocomplete="new-password" />
             <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
         </div>
+        @if ($apiKeys > 0)
+            <x-end-api-keys :count="$apiKeys" :checked="! $errors->any() || old('end_api_keys')" />
+        @endif
         <x-primary-button class="btn-lg btn-block mt-6">{{ __('Save new password') }}</x-primary-button>
     </form>
 </x-guest-layout>

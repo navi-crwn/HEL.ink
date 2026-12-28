@@ -24,6 +24,13 @@
             </div>
         </div>
     @endif
+    @error('email')
+        <div class="mb-4 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800 dark:border-red-900/30 dark:bg-red-900/20 dark:text-red-200" role="alert">{{ $message }}</div>
+    @else
+        @if (\App\Services\MailAllowance::addressIsFull(auth()->user()->email))
+            <p class="mb-4 text-sm text-gray-600 dark:text-gray-400" role="status">{{ __('This address has had all the emails we send it in a day. If the link has not arrived, look in the spam folder and ask for a new one tomorrow.') }}</p>
+        @endif
+    @enderror
     <div class="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
         <form method="POST" action="{{ route('verification.send') }}" class="w-full sm:w-auto">
             @csrf

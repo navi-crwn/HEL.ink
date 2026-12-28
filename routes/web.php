@@ -51,6 +51,7 @@ $brand = function () use ($brandFile) {
 $marketing = function () {
     Route::get('/changelog', ChangelogController::class)->name('changelog');
     Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
+    Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
     Route::get('/about', [MarketingPageController::class, 'about'])->name('about');
     Route::get('/contact', [MarketingPageController::class, 'contact'])->name('contact');
     Route::get('/privacy', [MarketingPageController::class, 'privacy'])->name('privacy');

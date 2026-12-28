@@ -7,7 +7,7 @@
                 <li>{!! __('Open <a class="underline" href=":url">hub.hel.ink/register</a>.', ['url' => hub_url('register')]) !!}</li>
                 <li>{{ __('Sign up with your email and a password, or continue with Google.') }}</li>
                 <li>{{ __('Confirm your email address with the link we send.') }}</li>
-                <li>{!! __('Recommended: turn on two-factor codes in <strong>Settings → Security</strong>.') !!}</li>
+                <li>{!! __('Recommended: turn on two-factor codes in <strong>Settings → Two-factor</strong>.') !!}</li>
                 <li>{{ __('Open any app from the launcher. You are already signed in.') }}</li>
             </ol>
             <h2 class="pt-4 text-xl font-semibold text-slate-900 dark:text-white">{{ __('Signed up with Google?') }}</h2>

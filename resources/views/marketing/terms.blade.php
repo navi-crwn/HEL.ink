@@ -29,7 +29,7 @@
                 <div>
                     <h3 class="font-bold text-slate-900 dark:text-white">{{ __('1.1 HOP ID and Authentication') }}</h3>
                     <p class="mt-1 text-xs leading-relaxed {{ $muted }}">
-                        {{ __('You are responsible for maintaining the confidentiality of your account credentials, including passwords, passkeys, and two-factor authentication recovery codes. You must not share credentials or permit unauthorized third parties to access your account.') }}
+                        {{ __('You are responsible for maintaining the confidentiality of your account credentials, including passwords and two-factor authentication recovery codes. You must not share credentials or permit unauthorized third parties to access your account.') }}
                     </p>
                 </div>
                 <div>
@@ -47,13 +47,13 @@
                 <div>
                     <h3 class="font-bold text-slate-900 dark:text-white">{{ __('1.4 Mandatory Content Warning & Classification (18+ & Sensitive Content)') }}</h3>
                     <p class="mt-1 text-xs leading-relaxed {{ $muted }}">
-                        {{ __('Content creators across all HOP applications (LinkHop, BioHop, PixelHop, NoteHop) have an affirmative obligation to classify any content that contains mature, 18+ adult, sexually suggestive, violent, or sensitive material using the unified 3-level classification system (None, Sensitive, Adult 18+). Flagged content presents an interstitial warning gate with age verification prior to viewing, redirecting, or decrypting, and is strictly excluded from public explore feeds and search indexing. Failure to classify adult content is a violation of these Master Terms and may result in moderation actions or HOP ID suspension.') }}
+                        {{ __('Content creators across all HOP applications (LinkHop, BioHop, PixelHop, NoteHop) have an affirmative obligation to classify any content that contains mature, 18+ adult, sexually suggestive, violent, or sensitive material using the unified 3-level classification system (None, Sensitive, Adult 18+). Flagged content presents an interstitial warning gate with age verification prior to viewing, redirecting, or decrypting, and is kept out of search engines. Failure to classify adult content is a violation of these Master Terms and may result in moderation actions or HOP ID suspension.') }}
                     </p>
                 </div>
                 <div>
                     <h3 class="font-bold text-slate-900 dark:text-white">{{ __('1.5 Data Ownership, Export, and Deletion') }}</h3>
                     <p class="mt-1 text-xs leading-relaxed {{ $muted }}">
-                        {{ __('You retain ownership of the content you publish or store. You may export your complete account data as JSON at any time from your settings. Deleting your HOP ID permanently erases your profile and all associated content across every HOP application.') }}
+                        {{ __('You retain ownership of the content you publish or store. You may download your account data as JSON at any time from your settings, which also link to the exports of the apps that have one. Deleting your HOP ID permanently erases your profile and all associated content across every HOP application.') }}
                     </p>
                 </div>
             </div>
@@ -89,7 +89,7 @@
                     <ul class="mt-3 space-y-2 text-xs text-slate-600 dark:text-slate-400">
                         <li>&bull; {{ __('You are solely responsible for the links, embeds, text, images, and contact information published on your bio page.') }}</li>
                         <li>&bull; {{ __('Pages containing mature or sensitive material must enable the built-in age/content warning gate. Impersonation of brands or individuals is prohibited.') }}</li>
-                        <li>&bull; {{ __('Custom CSS and theme customizations must not conceal safety indicators or spoof authentication prompts.') }}</li>
+                        <li>&bull; {{ __('Theme customizations must not conceal safety indicators or spoof authentication prompts.') }}</li>
                     </ul>
                 </div>
 
@@ -101,7 +101,7 @@
                     </div>
                     <ul class="mt-3 space-y-2 text-xs text-slate-600 dark:text-slate-400">
                         <li>&bull; {{ __('You may host images, short clips, and document files (PDF) within fair upload quotas. Shared files are served at p.hel.ink.') }}</li>
-                        <li>&bull; {{ __('For visitor privacy, location (GPS) and personal EXIF metadata are stripped from uploaded imagery before public delivery.') }}</li>
+                        <li>&bull; {{ __('For visitor privacy, location (GPS) and personal EXIF metadata are removed from JPEG, PNG and WebP photos and from videos when you upload them. GIFs and the properties of a PDF are kept as they are.') }}</li>
                         <li>&bull; {{ __('You must own the rights to files you upload. Verified DMCA copyright notices with proof of ownership result in immediate file removal.') }}</li>
                     </ul>
                 </div>
@@ -113,9 +113,9 @@
                         <h3 class="font-bold text-slate-900 dark:text-white">NoteHop (note.hel.ink)</h3>
                     </div>
                     <ul class="mt-3 space-y-2 text-xs text-slate-600 dark:text-slate-400">
-                        <li>&bull; {{ __('Zero-knowledge encryption: Note text and files are encrypted in your browser with AES-GCM before transmission. The decryption key never touches our server.') }}</li>
+                        <li>&bull; {{ __('Zero-knowledge encryption: The text and files of an encrypted note, which is the default, are encrypted in your browser with AES-GCM before transmission. The key does not reach our server. A basic note is not encrypted this way, and the server can read it.') }}</li>
                         <li>&bull; {{ __('Key custody: Because the server has no access to your key, HOP administrators cannot recover, decrypt, or reset lost note links or keys.') }}</li>
-                        <li>&bull; {{ __('Self-destructing and expired notes are permanently purged from server memory upon redemption or timer completion.') }}</li>
+                        <li>&bull; {{ __('Notes that reached their last opening or their time limit are deleted from the server within minutes.') }}</li>
                     </ul>
                 </div>
 
@@ -126,7 +126,7 @@
                         <h3 class="font-bold text-slate-900 dark:text-white">FileHop (file.hel.ink)</h3>
                     </div>
                     <ul class="mt-3 space-y-2 text-xs text-slate-600 dark:text-slate-400">
-                        <li>&bull; {{ __('Files are converted in your browser, on your own device. They are never uploaded, so HOP cannot see, recover or restore a file or a result: keep your originals.') }}</li>
+                        <li>&bull; {{ __('Files are converted in your browser, on your own device. A conversion does not upload them, so HOP cannot see, recover or restore a file or a result: keep your originals.') }}</li>
                         <li>&bull; {{ __('Use FileHop only on files you have the right to use and convert.') }}</li>
                         <li>&bull; {{ __('Results are provided as they are. Check an important result before you rely on it.') }}</li>
                     </ul>

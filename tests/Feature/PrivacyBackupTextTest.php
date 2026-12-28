@@ -5,7 +5,8 @@ use Hop\Ui\Locales;
 /*
  * What the privacy page says about backup copies has to be what happens: daily copies 14 days (hub, scripts/backup.sh)
  * to 23 (LinkHop's copy of the shared database: 7 days of all copies, then 16 of one a day), thinned copies up to about
- * two and a half years, and no end date yet for copies made before an update or kept in another place.
+ * two and a half years, about one year for copies kept in another place (14 daily, 8 weekly and 12 monthly ones), and no
+ * end date yet for copies made before an update.
  */
 
 $start = 'Backup copies are not edited, so deleted data stays in them';
@@ -13,7 +14,7 @@ $start = 'Backup copies are not edited, so deleted data stays in them';
 test('the privacy page gives the real backup periods and no single 14 days promise', function () {
     $html = $this->get('/privacy')->assertOk()->getContent();
 
-    expect($html)->toContain('after 14 to 23 days')->toContain('two and a half years')->toContain('no fixed end date yet')
+    expect($html)->toContain('after 14 to 23 days')->toContain('two and a half years')->toContain('deleted after about a year')->toContain('no fixed end date yet')
         ->not->toContain('deleted automatically after 14 days')->not->toContain('six months')
         ->not->toContain('Deleting it immediately');
 });

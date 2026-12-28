@@ -27,15 +27,17 @@ g clone -q "$tmp/origin" "$tmp/app"; cd "$tmp/app"
 (cd "$tmp/origin" && : >two && g add two && g commit -qm two)
 printf 'APP_NAME="My hub"\nDB_CONNECTION=sqlite\nDB_DATABASE=%s/app/database/database.sqlite\nDB_QUEUE=hub\n' "$tmp" >.env
 "$php" -r '$p = new PDO("sqlite:database/database.sqlite"); $p->exec("CREATE TABLE users(id); INSERT INTO users VALUES (1),(2)");'
-before=$(rows database/database.sqlite)
+before=$(rows database/database.sqlite); chmod 644 database/database.sqlite
+mode() { stat -c %a "$1" 2>/dev/null || stat -f %Lp "$1"; }
 
 run() { rc=0; env PATH="$tmp/bin:$PATH" PHP_BIN="$tmp/bin/php" bash "$@" </dev/null >"$tmp/log" 2>&1 || rc=$?; }
 run ./update.sh --yes
 check "an update that stops in the migrations says how to go back" "$([ "$rc" != 0 ] && grep -q 'Put the database back' "$tmp/log" && [ "$(rows database/database.sqlite)" != "$before" ] && echo 1 || echo 0)"
+check "an old database file is closed to other users of the computer" "$([ "$(mode database/database.sqlite)" = 640 ] && echo 1 || echo 0)"
 grep -E '^ +cd .* && rm -f .*sqlite' "$tmp/log" >"$tmp/restore.sh" || true
 (cd / && bash "$tmp/restore.sh")
 check "the printed commands put the old database back" "$([ -s "$tmp/restore.sh" ] && [ "$(rows database/database.sqlite)" = "$before" ] && echo 1 || echo 0)"
-check "the copy is for the owner of the files only" "$([ "$(stat -c %a backups/*.sqlite 2>/dev/null || stat -f %Lp backups/*.sqlite)" = 600 ] && echo 1 || echo 0)"
+check "the copy is for the owner of the files only" "$([ "$(mode backups/*.sqlite)" = 600 ] && echo 1 || echo 0)"
 
 mkdir -p storage/app/public/avatars vendor; : >storage/app/public/avatars/1.jpg; : >storage/logs/laravel.log; : >.env.backup-1; : >family.list; : >database/database.sqlite-wal
 run ./uninstall.sh --yes --dry-run --purge
